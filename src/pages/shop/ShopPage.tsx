@@ -27,11 +27,16 @@ export default function ShopPage() {
   const { itemCount } = useShopCart();
 
   useEffect(() => {
+    document.title = "فروشگاه آنلاین پسته و خشکبار | Peste Online";
+    const description = "خرید آنلاین پسته ایرانی در بسته‌بندی‌های ۵۰۰ گرم، ۱، ۲ و ۵ کیلوگرمی.";
+    let meta = document.querySelector('meta[name="description"]');
+    if (!meta) { meta = document.createElement("meta"); meta.setAttribute("name", "description"); document.head.appendChild(meta); }
+    meta.setAttribute("content", description);
     let active = true;
     supabase.from("shop_products")
       .select("id,name,slug,category,short_description,cover_image,is_featured,variants:shop_product_variants(id,weight_grams,price_toman,compare_at_price_toman,stock_quantity,is_active)")
       .eq("is_active", true)
-      .eq("variants.is_active", true)
+      .eq("variants.is_active", true).gt("variants.price_toman", 0)
       .order("sort_order", { ascending: true })
       .then(({ data, error: queryError }) => {
         if (!active) return;
@@ -82,7 +87,7 @@ export default function ShopPage() {
           filtered.length === 0 ? <div className="rounded-2xl bg-white border border-slate-200 p-12 text-center"><ShoppingBag className="mx-auto text-slate-300" size={36}/><p className="font-bold mt-4">محصولی برای نمایش وجود ندارد</p><p className="text-sm text-slate-500 mt-2">به‌زودی محصولات فروشگاه در این بخش قرار می‌گیرند.</p></div> :
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
             {filtered.map((product) => {
-              const available = product.variants.filter((variant) => variant.is_active);
+              const available = product.variants.filter((variant) => variant.is_active && variant.price_toman > 0);
               const fromPrice = available.length ? Math.min(...available.map((variant) => variant.price_toman)) : 0;
               return <Link key={product.id} to={`/shop/${product.slug}`} className="group rounded-2xl overflow-hidden bg-white border border-slate-200 hover:border-emerald-300 hover:shadow-xl transition">
                 <div className="aspect-[4/3] bg-slate-100 overflow-hidden">{product.cover_image ? <img src={product.cover_image} alt={product.name} className="w-full h-full object-cover group-hover:scale-105 transition duration-500"/> : <div className="w-full h-full grid place-items-center text-6xl">🥜</div>}</div>

@@ -22,19 +22,25 @@ export default function ProductPage() {
     let active = true;
     supabase.from("shop_products")
       .select("id,name,slug,category,short_description,description,cover_image,gallery_urls,variants:shop_product_variants(id,weight_grams,price_toman,compare_at_price_toman,stock_quantity,sku,is_active)")
-      .eq("slug", slug).eq("is_active", true).eq("variants.is_active", true).maybeSingle()
+      .eq("slug", slug).eq("is_active", true).eq("variants.is_active", true).gt("variants.price_toman", 0).maybeSingle()
       .then(({ data, error: queryError }) => {
         if (!active) return;
         if (queryError) setError(queryError.message);
         const next = data as Product | null;
         setProduct(next);
+        if (next) {
+          document.title = `${next.name} | فروشگاه Peste Online`;
+          let meta = document.querySelector('meta[name="description"]');
+          if (!meta) { meta = document.createElement("meta"); meta.setAttribute("name", "description"); document.head.appendChild(meta); }
+          meta.setAttribute("content", next.short_description || next.name);
+        }
         setSelected(next?.variants?.find((item) => item.stock_quantity > 0)?.id || next?.variants?.[0]?.id || "");
         setLoading(false);
       });
     return () => { active = false; };
   }, [slug]);
 
-  const variant = product?.variants?.find((item) => item.id === selected);
+  const variant = product?.variants?.find((item) => item.id === selected && item.price_toman > 0);
   const add = () => {
     if (!product || !variant || variant.stock_quantity <= 0) return;
     addItem({ variantId: variant.id, productId: product.id, slug: product.slug, name: product.name, image: product.cover_image, weightGrams: variant.weight_grams, priceToman: variant.price_toman });

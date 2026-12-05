@@ -10,6 +10,7 @@ const outputPath = path.join(rootDirectory, "public", "sitemap.xml");
 
 const staticPaths = [
   "/",
+  "/shop",
   "/akbari",
   "/ahmad-aghaei",
   "/fandoghi",
@@ -138,6 +139,38 @@ async function getDatabaseArticles() {
   }
 }
 
+
+async function getDatabaseShopProducts() {
+  const supabaseUrl = process.env.VITE_PUBLIC_SUPABASE_URL;
+  const anonKey = process.env.VITE_PUBLIC_SUPABASE_ANON_KEY;
+
+  if (!supabaseUrl || !anonKey) return [];
+
+  try {
+    const endpoint = new URL("/rest/v1/shop_products", supabaseUrl);
+    endpoint.searchParams.set("select", "slug,updated_at");
+    endpoint.searchParams.set("is_active", "eq.true");
+    endpoint.searchParams.set("order", "updated_at.desc");
+    endpoint.searchParams.set("limit", "1000");
+
+    const response = await fetch(endpoint, {
+      headers: { apikey: anonKey, Authorization: `Bearer ${anonKey}`, Accept: "application/json" },
+      signal: AbortSignal.timeout(15000),
+    });
+    if (!response.ok) throw new Error(`Supabase returned ${response.status} ${response.statusText}`);
+    const records = await response.json();
+    return records
+      .filter((product) => typeof product.slug === "string" && product.slug.trim())
+      .map((product) => ({
+        path: `/shop/${encodeURIComponent(product.slug.trim())}`,
+        lastModified: product.updated_at?.slice(0, 10) || null,
+      }));
+  } catch (error) {
+    console.warn(`Sitemap: shop products could not be loaded: ${error instanceof Error ? error.message : String(error)}`);
+    return [];
+  }
+}
+
 function createUrlXml(url, lastModified = null) {
   const lines = [
     "  <url>",
@@ -162,8 +195,9 @@ for (const routePath of staticPaths) {
 
 const builtInArticles = await getBuiltInArticles();
 const databaseArticles = await getDatabaseArticles();
+const databaseShopProducts = await getDatabaseShopProducts();
 
-for (const article of [...builtInArticles, ...databaseArticles]) {
+for (const article of [...builtInArticles, ...databaseArticles, ...databaseShopProducts]) {
   const normalizedPath = normalizePath(article.path);
 
   urls.set(

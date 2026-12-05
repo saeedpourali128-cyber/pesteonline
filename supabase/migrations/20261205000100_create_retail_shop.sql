@@ -140,7 +140,7 @@ for delete to authenticated using ((select private.is_pesteonline_admin()));
 drop policy if exists shop_variants_public_read on public.shop_product_variants;
 create policy shop_variants_public_read on public.shop_product_variants
 for select to anon, authenticated using (
-  is_active = true and exists (
+  is_active = true and price_toman > 0 and exists (
     select 1 from public.shop_products p
     where p.id = product_id and p.is_active = true
   )
