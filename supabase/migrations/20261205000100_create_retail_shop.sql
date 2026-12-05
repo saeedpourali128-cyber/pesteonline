@@ -184,3 +184,7 @@ grant select on public.shop_order_items to authenticated;
 -- Intentionally no public order/payment insert policy. A future Edge Function must
 -- validate stock and prices server-side, create the order, initiate the chosen
 -- Iranian payment gateway, and verify its callback before marking an order paid.
+
+-- Edge Functions use the service role only on the server; never expose this key in the browser.
+grant select, insert, update, delete on public.shop_products, public.shop_product_variants to service_role;
+grant select, insert, update, delete on public.shop_orders, public.shop_order_items to service_role;
