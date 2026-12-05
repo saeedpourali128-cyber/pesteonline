@@ -16,6 +16,7 @@ const RequestPriceModal = lazy(
   () => import("./RequestPriceModal"),
 );
 import ScrollReveal from "@/components/base/ScrollReveal";
+import { DEFAULT_PRICE_TABLE_DESIGN, normalizePriceTableDesign, PRICE_TABLE_DESIGN_KEY, type PriceTableDesign } from "@/lib/price-table-design";
 
 interface PistachioPrice {
   id: number;
@@ -114,6 +115,7 @@ const varietyColors: Record<string, { bar: string; bg: string; badge: string; te
 
 export default function PriceTable() {
   const [prices, setPrices] = useState<PistachioPrice[]>([]);
+  const [tableDesign, setTableDesign] = useState<PriceTableDesign>(DEFAULT_PRICE_TABLE_DESIGN);
   const [loading, setLoading] = useState(true);
   const [activeChart, setActiveChart] = useState<string | null>(null);
   const [showRequestForm, setShowRequestForm] = useState(false);
@@ -121,6 +123,10 @@ export default function PriceTable() {
   const tableRef = useRef<HTMLElement>(null);
 
   const [lastUpdate, setLastUpdate] = useState<string>("");
+
+  useEffect(() => {
+    supabase.from("site_settings").select("setting_value").eq("setting_key", PRICE_TABLE_DESIGN_KEY).maybeSingle().then(({ data, error }) => { if (!error) setTableDesign(normalizePriceTableDesign(data?.setting_value)); });
+  }, []);
 
   useEffect(() => {
     supabase
@@ -269,18 +275,13 @@ export default function PriceTable() {
   };
 
   const grouped = useMemo(() => {
-    const varietyOrder: string[] = [];
+    if (tableDesign.layout === "flat") return displayItems.map((item) => ({ type: item.type + " · " + item.size, items: [item] }));
     const map: Record<string, PriceDisplayItem[]> = {};
-    displayItems.forEach((p) => {
-      if (!map[p.type]) {
-        map[p.type] = [];
-        varietyOrder.push(p.type);
-      }
-      map[p.type].push(p);
-    });
-    return varietyOrder.map((t) => ({ type: t, items: map[t] }));
-  }, [displayItems]);
-
+    displayItems.forEach((item) => { if (!map[item.type]) map[item.type] = []; map[item.type].push(item); });
+    const names = Object.keys(map);
+    const saved = tableDesign.groupOrder.filter((name) => names.includes(name));
+    return [...saved, ...names.filter((name) => !saved.includes(name))].map((name) => ({ type: name, items: map[name] }));
+  }, [displayItems, tableDesign]);
   const selectedItem = displayItems.find(
     (p) => `${p.type}-${p.size}` === activeChart
   );
@@ -479,23 +480,23 @@ export default function PriceTable() {
                 const colors = varietyColors[group.type] || varietyColors["اکبری"];
 
                 return (
-                  <div key={group.type}>
+                  <div key={group.type} className={tableDesign.layout === "cards" ? "m-3 overflow-hidden rounded-2xl border border-background-200 bg-white shadow-sm" : ""}>
                     {/* Subtle gap between groups */}
-                    {gi > 0 && (
+                    {gi > 0 && tableDesign.layout === "grouped" && (
                       <div className="h-2 bg-background-100/80 min-w-[400px] md:min-w-0" />
                     )}
 
                     {/* Group Header */}
-                    <div
+                    {tableDesign.layout !== "flat" && <div
                       className="flex items-center gap-3 px-4 md:px-6 py-2.5 bg-emerald-50/90 border-r-4 border-emerald-500 border-b border-emerald-200/60 min-w-[400px] md:min-w-0"
                     >
                       <span className="text-sm md:text-base font-extrabold text-emerald-800">
                         {group.type}
                       </span>
-                      <span className={`text-[11px] md:text-xs rounded-full px-2.5 py-0.5 font-semibold ${colors.badge}`}>
+                      {tableDesign.showGroupCount && <span className={`text-[11px] md:text-xs rounded-full px-2.5 py-0.5 font-semibold ${colors.badge}`}>
                         {group.items.length} سایز
-                      </span>
-                    </div>
+                      </span>}
+                    </div>}
 
                     {/* Size Rows */}
                     {group.items.map((item) => {
@@ -512,9 +513,7 @@ export default function PriceTable() {
                         >
                           {/* Variety Name + Size */}
                           <div className="flex-1 min-w-0 flex items-center justify-start gap-1.5 md:gap-2.5 pr-3 md:pr-5">
-                            <span className="text-sm md:text-base font-bold text-foreground-900 whitespace-nowrap">
-                              {item.type}
-                            </span>
+                            {tableDesign.showRepeatedVariety && <span className="text-sm md:text-base font-bold text-foreground-900 whitespace-nowrap">{item.type}</span>}
                             <span className={`inline-block px-2 md:px-2.5 py-0.5 md:py-1 rounded-md text-[11px] md:text-xs font-semibold ${colors.badge}`}>
                               {item.size}
                             </span>

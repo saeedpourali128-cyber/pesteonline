@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import type { PistachioPrice } from "../types";
+import PriceTableDesignPanel from "./PriceTableDesignPanel";
 
 const DEFAULT_SOURCE = "میانگین بازار ایران";
 
@@ -363,6 +364,8 @@ export default function AdminPrices() {
           </p>
         </div>
       </section>
+
+      <PriceTableDesignPanel />
 
       <div className="rounded-2xl bg-white border border-slate-200 shadow-sm overflow-hidden">
         <div className="p-4 border-b border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-3">
