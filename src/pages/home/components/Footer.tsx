@@ -49,6 +49,7 @@ export default function Footer() {
             <div>
               <h4 className="text-sm font-bold text-white mb-4">دسترسی سریع</h4>
               <nav className="flex flex-col gap-2.5">
+                <a href="/shop" className="text-sm text-emerald-300 hover:text-white transition-colors cursor-pointer font-bold">فروشگاه آنلاین</a>
                 <a href="/#prices" className="text-sm text-foreground-400 hover:text-white transition-colors cursor-pointer">قیمت‌ها</a>
                 <a href="/#charts" className="text-sm text-foreground-400 hover:text-white transition-colors cursor-pointer">نمودارها</a>
                 <a href="/news" className="text-sm text-foreground-400 hover:text-white transition-colors cursor-pointer">اخبار</a>

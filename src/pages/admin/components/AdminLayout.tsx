@@ -1,11 +1,13 @@
 import { useState } from "react";
 import { NavLink, Outlet } from "react-router-dom";
-import { BarChart3, BookOpenText, ChevronLeft, FileText, LayoutDashboard, LogOut, Menu, Palette, Settings, Tags, X } from "lucide-react";
+import { BarChart3, BookOpenText, ChevronLeft, FileText, LayoutDashboard, LogOut, Menu, Palette, Settings, Tags, X, ShoppingBag, ClipboardList } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 
 const items = [
   { to: "/admin", label: "داشبورد", icon: LayoutDashboard, end: true },
   { to: "/admin/prices", label: "قیمت‌های روز", icon: Tags },
+  { to: "/admin/shop", label: "محصولات فروشگاه", icon: ShoppingBag },
+  { to: "/admin/orders", label: "سفارش‌های فروشگاه", icon: ClipboardList },
   { to: "/admin/articles", label: "مقالات و اخبار", icon: FileText },
   { to: "/admin/analysis", label: "تحلیل بازار", icon: BookOpenText },
   { to: "/admin/design", label: "طراحی و ظاهر", icon: Palette },

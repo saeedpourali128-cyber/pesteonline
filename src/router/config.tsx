@@ -4,6 +4,12 @@ import type { RouteObject } from "react-router-dom";
 import Home from "../pages/home/page";
 
 const ExportLandingPage = lazy(() => import("../pages/export/ExportLandingPage"));
+const ShopPage = lazy(() => import("../pages/shop/ShopPage"));
+const ShopProductPage = lazy(() => import("../pages/shop/ProductPage"));
+const ShopCartPage = lazy(() => import("../pages/shop/CartPage"));
+const ShopCheckoutPage = lazy(() => import("../pages/shop/CheckoutPage"));
+const AdminShop = lazy(() => import("../pages/admin/shop/page"));
+const AdminOrders = lazy(() => import("../pages/admin/orders/page"));
 const NotFound = lazy(() => import("../pages/NotFound"));
 
 const ExpertAnalysisArchive = lazy(
@@ -80,6 +86,10 @@ function withSuspense(element: ReactNode) {
 
 const routes: RouteObject[] = [
   { path: "/", element: <Home /> },
+  { path: "/shop", element: withSuspense(<ShopPage />) },
+  { path: "/shop/:slug", element: withSuspense(<ShopProductPage />) },
+  { path: "/cart", element: withSuspense(<ShopCartPage />) },
+  { path: "/checkout", element: withSuspense(<ShopCheckoutPage />) },
   ...(["en", "ar", "ru", "zh"] as const).flatMap((language) => [
     { path: `/${language}`, element: withSuspense(<ExportLandingPage language={language} />) },
     { path: `/${language}/products/:slug`, element: withSuspense(<ExportLandingPage language={language} />) },
@@ -170,6 +180,8 @@ const routes: RouteObject[] = [
     children: [
       { index: true, element: withSuspense(<AdminDashboard />) },
       { path: "prices", element: withSuspense(<AdminPrices />) },
+      { path: "shop", element: withSuspense(<AdminShop />) },
+      { path: "orders", element: withSuspense(<AdminOrders />) },
       { path: "articles", element: withSuspense(<AdminArticles />) },
       { path: "analysis", element: withSuspense(<AdminMarketAnalysis />) },
       { path: "design", element: withSuspense(<AdminDesign />) },
