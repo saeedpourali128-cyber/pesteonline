@@ -8,6 +8,7 @@ import ExpertAnalysis from "./components/ExpertAnalysis";
 import FAQSection from "./components/FAQSection";
 import Footer from "./components/Footer";
 import BackToTop from "./components/BackToTop";
+import ExportLeadSection from "./components/ExportLeadSection";
 import { useSiteDesign, type SiteSectionId } from "@/lib/site-design";
 
 const SECTION_COMPONENTS: Record<
@@ -16,7 +17,7 @@ const SECTION_COMPONENTS: Record<
 > = {
   hero: <HeroSection />,
   prices: <PriceTable />,
- charts: <DeferredHistoricalCharts />,
+  charts: <DeferredHistoricalCharts />,
   marketNotes: <MarketNotes />,
   news: <LatestNews />,
   analysis: <ExpertAnalysis />,
@@ -51,6 +52,7 @@ export default function Home() {
                 className={`site-section-shell site-section-${section.width}`}
                 data-section={section.id}
               >
+                {section.id === "prices" && <ExportLeadSection />}
                 {content}
               </div>
             );

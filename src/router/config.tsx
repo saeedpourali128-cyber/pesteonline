@@ -3,6 +3,7 @@ import type { RouteObject } from "react-router-dom";
 
 import Home from "../pages/home/page";
 
+const ExportLandingPage = lazy(() => import("../pages/export/ExportLandingPage"));
 const NotFound = lazy(() => import("../pages/NotFound"));
 
 const ExpertAnalysisArchive = lazy(
@@ -78,11 +79,11 @@ function withSuspense(element: ReactNode) {
 }
 
 const routes: RouteObject[] = [
-  {
-    path: "/",
-    element: <Home />,
-  },
-
+  { path: "/", element: <Home /> },
+  ...(["en", "ar", "ru", "zh"] as const).flatMap((language) => [
+    { path: `/${language}`, element: withSuspense(<ExportLandingPage language={language} />) },
+    { path: `/${language}/products/:slug`, element: withSuspense(<ExportLandingPage language={language} />) },
+  ]),
   {
     path: "/akbari",
     element: withSuspense(
@@ -119,7 +120,6 @@ const routes: RouteObject[] = [
       <PistachioTypePage pistachioType="kernel" />,
     ),
   },
-
   {
     path: "/price-history/akbari",
     element: withSuspense(
@@ -156,24 +156,10 @@ const routes: RouteObject[] = [
       <PistachioArchivePage pistachioType="kernel" />,
     ),
   },
-
-  {
-    path: "/news",
-    element: withSuspense(<NewsPage />),
-  },
-  {
-    path: "/analysis",
-    element: withSuspense(<AnalysisPage />),
-  },
-  {
-    path: "/articles/:slug",
-    element: withSuspense(<ArticlePage />),
-  },
-  {
-    path: "/expert-analysis",
-    element: withSuspense(<ExpertAnalysisArchive />),
-  },
-
+  { path: "/news", element: withSuspense(<NewsPage />) },
+  { path: "/analysis", element: withSuspense(<AnalysisPage />) },
+  { path: "/articles/:slug", element: withSuspense(<ArticlePage />) },
+  { path: "/expert-analysis", element: withSuspense(<ExpertAnalysisArchive />) },
   {
     path: "/admin",
     element: withSuspense(
@@ -182,41 +168,16 @@ const routes: RouteObject[] = [
       </AdminAuth>,
     ),
     children: [
-      {
-        index: true,
-        element: withSuspense(<AdminDashboard />),
-      },
-      {
-        path: "prices",
-        element: withSuspense(<AdminPrices />),
-      },
-      {
-        path: "articles",
-        element: withSuspense(<AdminArticles />),
-      },
-      {
-        path: "analysis",
-        element: withSuspense(<AdminMarketAnalysis />),
-      },
-      {
-        path: "design",
-        element: withSuspense(<AdminDesign />),
-      },
-      {
-        path: "analytics",
-        element: withSuspense(<AdminAnalytics />),
-      },
-      {
-        path: "settings",
-        element: withSuspense(<AdminSettings />),
-      },
+      { index: true, element: withSuspense(<AdminDashboard />) },
+      { path: "prices", element: withSuspense(<AdminPrices />) },
+      { path: "articles", element: withSuspense(<AdminArticles />) },
+      { path: "analysis", element: withSuspense(<AdminMarketAnalysis />) },
+      { path: "design", element: withSuspense(<AdminDesign />) },
+      { path: "analytics", element: withSuspense(<AdminAnalytics />) },
+      { path: "settings", element: withSuspense(<AdminSettings />) },
     ],
   },
-
-  {
-    path: "*",
-    element: withSuspense(<NotFound />),
-  },
+  { path: "*", element: withSuspense(<NotFound />) },
 ];
 
 export default routes;
