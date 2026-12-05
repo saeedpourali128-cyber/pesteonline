@@ -513,7 +513,7 @@ export default function PriceTable() {
                         >
                           {/* Variety Name + Size */}
                           <div className="flex-1 min-w-0 flex items-center justify-start gap-1.5 md:gap-2.5 pr-3 md:pr-5">
-                            {tableDesign.showRepeatedVariety && <span className="text-sm md:text-base font-bold text-foreground-900 whitespace-nowrap">{item.type}</span>}
+                            {(tableDesign.showRepeatedVariety || tableDesign.layout === "flat") && <span className="text-sm md:text-base font-bold text-foreground-900 whitespace-nowrap">{item.type}</span>}
                             <span className={`inline-block px-2 md:px-2.5 py-0.5 md:py-1 rounded-md text-[11px] md:text-xs font-semibold ${colors.badge}`}>
                               {item.size}
                             </span>
