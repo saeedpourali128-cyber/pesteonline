@@ -17,20 +17,11 @@ const staticPaths = [
   "/kaleh-ghouchi",
   "/badami",
   "/kernel",
-  "/price-history/akbari",
-  "/price-history/ahmad-aghaei",
-  "/price-history/fandoghi",
-  "/price-history/kaleh-ghouchi",
-  "/price-history/badami",
-  "/price-history/kernel",
   "/news",
-  "/analysis",
-  "/expert-analysis",
 ];
 
 const builtInArticleFiles = [
   path.join(rootDirectory, "src", "mocks", "newsArticles.ts"),
-  path.join(rootDirectory, "src", "mocks", "analysisArticles.ts"),
 ];
 
 function normalizePath(value) {

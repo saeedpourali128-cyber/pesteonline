@@ -17,7 +17,6 @@ const PistachioTypePage = lazy(
 );
 
 const NewsPage = lazy(() => import("../pages/news/page"));
-const AnalysisPage = lazy(() => import("../pages/analysis/page"));
 const ArticlePage = lazy(() => import("../pages/article/page"));
 
 const AdminAuth = lazy(
@@ -34,10 +33,6 @@ const AdminDashboard = lazy(
 
 const AdminArticles = lazy(
   () => import("../pages/admin/articles/page"),
-);
-
-const AdminDesign = lazy(
-  () => import("../pages/admin/design/page"),
 );
 
 const AdminAnalytics = lazy(
@@ -128,7 +123,6 @@ const routes: RouteObject[] = [
       { path: "shop", element: withSuspense(<AdminShop />) },
       { path: "orders", element: withSuspense(<AdminOrders />) },
       { path: "articles", element: withSuspense(<AdminArticles />) },
-      { path: "design", element: withSuspense(<AdminDesign />) },
       { path: "analytics", element: withSuspense(<AdminAnalytics />) },
       { path: "settings", element: withSuspense(<AdminSettings />) },
     ],
