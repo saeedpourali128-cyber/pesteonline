@@ -11,6 +11,10 @@ const outputPath = path.join(rootDirectory, "public", "sitemap.xml");
 const staticPaths = [
   "/",
   "/shop",
+  "/en",
+  "/ar",
+  "/ru",
+  "/zh",
   "/akbari",
   "/ahmad-aghaei",
   "/fandoghi",
@@ -160,6 +164,10 @@ async function getDatabaseShopProducts() {
     console.warn(`Sitemap: shop products could not be loaded: ${error instanceof Error ? error.message : String(error)}`);
     return [];
   }
+}
+
+function shouldIndexArticleSlug(slug) {
+  return !/(?:gheymat|nerkh|navasan|pishbini|price|forecast|analysis|bazaar)/iu.test(slug);
 }
 
 function createUrlXml(url, lastModified = null) {
