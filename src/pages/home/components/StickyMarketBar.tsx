@@ -1,34 +1,5 @@
-import { useState, useEffect } from "react";
-
+import { Link } from "react-router-dom";
+import { ShoppingBag } from "lucide-react";
 export default function StickyMarketBar() {
-  const [scrolled, setScrolled] = useState(false);
-
-  useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 10);
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
-
-  return (
-    <nav
-      aria-label="ناوبری اصلی"
-      className={`fixed top-0 start-0 end-0 z-50 transition-all duration-300 ${
-        scrolled
-          ? "bg-white/95 backdrop-blur-md shadow-[0_1px_3px_rgba(0,0,0,0.06)]"
-          : "bg-white/90"
-      }`}
-    >
-      <div className="flex items-center justify-center h-14 px-4 md:px-6 max-w-full">
-        <div className="flex items-center gap-2">
-          <span className="text-lg md:text-xl font-black text-foreground-950 tracking-tighter">
-            Peste<span className="text-primary-600">Online</span>
-          </span>
-          <span className="hidden sm:block w-px h-5 bg-foreground-200"></span>
-          <span className="text-xs md:text-sm text-foreground-700 font-semibold whitespace-nowrap">
-            مرجع تخصصی قیمت پسته
-          </span>
-        </div>
-      </div>
-    </nav>
-  );
+ return <nav aria-label="ناوبری اصلی" className="fixed inset-x-0 top-0 z-50 border-b border-[#e8e5dc] bg-[#faf9f5]/95 backdrop-blur"><div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4"><Link to="/" className="text-lg font-black text-[#173c2e]">Peste<span className="text-[#b68a2b]">Online</span></Link><Link to="/shop" className="inline-flex items-center gap-2 rounded-full bg-[#176b4a] px-4 py-2 text-xs font-black text-white"><ShoppingBag size={15}/> فروشگاه</Link></div></nav>;
 }

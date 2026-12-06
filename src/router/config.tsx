@@ -12,16 +12,8 @@ const AdminShop = lazy(() => import("../pages/admin/shop/page"));
 const AdminOrders = lazy(() => import("../pages/admin/orders/page"));
 const NotFound = lazy(() => import("../pages/NotFound"));
 
-const ExpertAnalysisArchive = lazy(
-  () => import("../pages/expert-analysis/page"),
-);
-
 const PistachioTypePage = lazy(
   () => import("../pages/pistachio-type/page"),
-);
-
-const PistachioArchivePage = lazy(
-  () => import("../pages/pistachio-type/archive-page"),
 );
 
 const NewsPage = lazy(() => import("../pages/news/page"));
@@ -40,10 +32,6 @@ const AdminDashboard = lazy(
   () => import("../pages/admin/dashboard/page"),
 );
 
-const AdminPrices = lazy(
-  () => import("../pages/admin/prices/page"),
-);
-
 const AdminArticles = lazy(
   () => import("../pages/admin/articles/page"),
 );
@@ -54,10 +42,6 @@ const AdminDesign = lazy(
 
 const AdminAnalytics = lazy(
   () => import("../pages/admin/analytics/page"),
-);
-
-const AdminMarketAnalysis = lazy(
-  () => import("../pages/admin/analysis/page"),
 );
 
 const AdminSettings = lazy(
@@ -130,46 +114,8 @@ const routes: RouteObject[] = [
       <PistachioTypePage pistachioType="kernel" />,
     ),
   },
-  {
-    path: "/price-history/akbari",
-    element: withSuspense(
-      <PistachioArchivePage pistachioType="akbari" />,
-    ),
-  },
-  {
-    path: "/price-history/ahmad-aghaei",
-    element: withSuspense(
-      <PistachioArchivePage pistachioType="ahmad-aghaei" />,
-    ),
-  },
-  {
-    path: "/price-history/fandoghi",
-    element: withSuspense(
-      <PistachioArchivePage pistachioType="fandoghi" />,
-    ),
-  },
-  {
-    path: "/price-history/kaleh-ghouchi",
-    element: withSuspense(
-      <PistachioArchivePage pistachioType="kaleh-ghouchi" />,
-    ),
-  },
-  {
-    path: "/price-history/badami",
-    element: withSuspense(
-      <PistachioArchivePage pistachioType="badami" />,
-    ),
-  },
-  {
-    path: "/price-history/kernel",
-    element: withSuspense(
-      <PistachioArchivePage pistachioType="kernel" />,
-    ),
-  },
   { path: "/news", element: withSuspense(<NewsPage />) },
-  { path: "/analysis", element: withSuspense(<AnalysisPage />) },
   { path: "/articles/:slug", element: withSuspense(<ArticlePage />) },
-  { path: "/expert-analysis", element: withSuspense(<ExpertAnalysisArchive />) },
   {
     path: "/admin",
     element: withSuspense(
@@ -179,11 +125,9 @@ const routes: RouteObject[] = [
     ),
     children: [
       { index: true, element: withSuspense(<AdminDashboard />) },
-      { path: "prices", element: withSuspense(<AdminPrices />) },
       { path: "shop", element: withSuspense(<AdminShop />) },
       { path: "orders", element: withSuspense(<AdminOrders />) },
       { path: "articles", element: withSuspense(<AdminArticles />) },
-      { path: "analysis", element: withSuspense(<AdminMarketAnalysis />) },
       { path: "design", element: withSuspense(<AdminDesign />) },
       { path: "analytics", element: withSuspense(<AdminAnalytics />) },
       { path: "settings", element: withSuspense(<AdminSettings />) },
