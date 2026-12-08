@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { ArrowLeft, ArrowUpLeft, BadgeCheck, Boxes, Globe2, Instagram, Leaf, MessageCircle, PackageCheck, ShieldCheck, Truck } from "lucide-react";
+import { ArrowLeft, ArrowUpLeft, BadgeCheck, Boxes, Globe2, Instagram, Leaf, MessageCircle, ShieldCheck, Truck } from "lucide-react";
 
 const whatsapp = "https://wa.me/989300299373";
 const instagram = "https://instagram.com/saeedpourali10";
