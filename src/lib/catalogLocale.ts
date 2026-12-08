@@ -50,3 +50,11 @@ export const productImage = (category: string) => {
  };
  return images[category] || images.other;
 };
+
+export const localizedProductName = (language: CatalogLanguage, category: string, name: string) => {
+ if (language === "fa") return name;
+ const grade = name.match(/\\d{1,2}\\s*[-–/]\\s*\\d{1,2}/);
+ return categoryName(language, category) + (grade ? " " + grade[0] : "");
+};
+export const localizedProductText = (language: CatalogLanguage, category: string, fallback: string) =>
+ language === "fa" ? fallback : productNarrative(language, category);
