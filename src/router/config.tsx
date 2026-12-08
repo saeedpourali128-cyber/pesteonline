@@ -6,7 +6,6 @@ const ExportLandingPage = lazy(() => import("../pages/export/ExportLandingPage")
 const ShopPage = lazy(() => import("../pages/shop/ShopPage"));
 const ShopProductPage = lazy(() => import("../pages/shop/ProductPage"));
 const AdminShop = lazy(() => import("../pages/admin/shop/page"));
-const AdminOrders = lazy(() => import("../pages/admin/orders/page"));
 const NotFound = lazy(() => import("../pages/NotFound"));
 const PistachioTypePage = lazy(() => import("../pages/pistachio-type/page"));
 const NewsPage = lazy(() => import("../pages/news/page"));
@@ -49,7 +48,6 @@ const routes: RouteObject[] = [
     children: [
       { index: true, element: withSuspense(<AdminDashboard />) },
       { path: "shop", element: withSuspense(<AdminShop />) },
-      { path: "orders", element: withSuspense(<AdminOrders />) },
       { path: "articles", element: withSuspense(<AdminArticles />) },
       { path: "analytics", element: withSuspense(<AdminAnalytics />) },
       { path: "settings", element: withSuspense(<AdminSettings />) },
