@@ -1,4 +1,4 @@
-import { lazy, Suspense, type ReactNode } from "react";
+import { lazy, Suspense } from "react";
 import { Navigate, type RouteObject } from "react-router-dom";
 import Home from "../pages/home/page";
 
@@ -17,42 +17,35 @@ const AdminArticles = lazy(() => import("../pages/admin/articles/page"));
 const AdminAnalytics = lazy(() => import("../pages/admin/analytics/page"));
 const AdminSettings = lazy(() => import("../pages/admin/settings/page"));
 
-function RouteLoader() {
-  return <div className="flex min-h-[45vh] items-center justify-center" dir="rtl" role="status"><div className="text-sm text-gray-500">در حال بارگذاری...</div></div>;
-}
-function withSuspense(element: ReactNode) {
-  return <Suspense fallback={<RouteLoader />}>{element}</Suspense>;
-}
-
 const routes: RouteObject[] = [
   { path: "/", element: <Home /> },
-  { path: "/shop", element: withSuspense(<ShopPage />) },
-  { path: "/shop/:slug", element: withSuspense(<ShopProductPage />) },
+  { path: "/shop", element: <Suspense fallback={<div className="flex min-h-[45vh] items-center justify-center" dir="rtl" role="status"><div className="text-sm text-gray-500">در حال بارگذاری...</div></div>}><ShopPage /></Suspense> },
+  { path: "/shop/:slug", element: <Suspense fallback={<div className="flex min-h-[45vh] items-center justify-center" dir="rtl" role="status"><div className="text-sm text-gray-500">در حال بارگذاری...</div></div>}><ShopProductPage /></Suspense> },
   { path: "/cart", element: <Navigate to="/shop" replace /> },
   { path: "/checkout", element: <Navigate to="/shop" replace /> },
   ...(["en", "ar", "ru", "zh"] as const).flatMap((language) => [
-    { path: `/${language}`, element: withSuspense(<ExportLandingPage language={language} />) },
-    { path: `/${language}/products/:slug`, element: withSuspense(<ExportLandingPage language={language} />) },
+    { path: `/${language}`, element: <Suspense fallback={<div className="flex min-h-[45vh] items-center justify-center" dir="rtl" role="status"><div className="text-sm text-gray-500">در حال بارگذاری...</div></div>}><ExportLandingPage language={language} /></Suspense> },
+    { path: `/${language}/products/:slug`, element: <Suspense fallback={<div className="flex min-h-[45vh] items-center justify-center" dir="rtl" role="status"><div className="text-sm text-gray-500">در حال بارگذاری...</div></div>}><ExportLandingPage language={language} /></Suspense> },
   ]),
-  { path: "/akbari", element: withSuspense(<PistachioTypePage pistachioType="akbari" />) },
-  { path: "/ahmad-aghaei", element: withSuspense(<PistachioTypePage pistachioType="ahmad-aghaei" />) },
-  { path: "/fandoghi", element: withSuspense(<PistachioTypePage pistachioType="fandoghi" />) },
-  { path: "/kaleh-ghouchi", element: withSuspense(<PistachioTypePage pistachioType="kaleh-ghouchi" />) },
-  { path: "/badami", element: withSuspense(<PistachioTypePage pistachioType="badami" />) },
-  { path: "/kernel", element: withSuspense(<PistachioTypePage pistachioType="kernel" />) },
-  { path: "/news", element: withSuspense(<NewsPage />) },
-  { path: "/articles/:slug", element: withSuspense(<ArticlePage />) },
+  { path: "/akbari", element: <Suspense fallback={<div className="flex min-h-[45vh] items-center justify-center" dir="rtl" role="status"><div className="text-sm text-gray-500">در حال بارگذاری...</div></div>}><PistachioTypePage pistachioType="akbari" /></Suspense> },
+  { path: "/ahmad-aghaei", element: <Suspense fallback={<div className="flex min-h-[45vh] items-center justify-center" dir="rtl" role="status"><div className="text-sm text-gray-500">در حال بارگذاری...</div></div>}><PistachioTypePage pistachioType="ahmad-aghaei" /></Suspense> },
+  { path: "/fandoghi", element: <Suspense fallback={<div className="flex min-h-[45vh] items-center justify-center" dir="rtl" role="status"><div className="text-sm text-gray-500">در حال بارگذاری...</div></div>}><PistachioTypePage pistachioType="fandoghi" /></Suspense> },
+  { path: "/kaleh-ghouchi", element: <Suspense fallback={<div className="flex min-h-[45vh] items-center justify-center" dir="rtl" role="status"><div className="text-sm text-gray-500">در حال بارگذاری...</div></div>}><PistachioTypePage pistachioType="kaleh-ghouchi" /></Suspense> },
+  { path: "/badami", element: <Suspense fallback={<div className="flex min-h-[45vh] items-center justify-center" dir="rtl" role="status"><div className="text-sm text-gray-500">در حال بارگذاری...</div></div>}><PistachioTypePage pistachioType="badami" /></Suspense> },
+  { path: "/kernel", element: <Suspense fallback={<div className="flex min-h-[45vh] items-center justify-center" dir="rtl" role="status"><div className="text-sm text-gray-500">در حال بارگذاری...</div></div>}><PistachioTypePage pistachioType="kernel" /></Suspense> },
+  { path: "/news", element: <Suspense fallback={<div className="flex min-h-[45vh] items-center justify-center" dir="rtl" role="status"><div className="text-sm text-gray-500">در حال بارگذاری...</div></div>}><NewsPage /></Suspense> },
+  { path: "/articles/:slug", element: <Suspense fallback={<div className="flex min-h-[45vh] items-center justify-center" dir="rtl" role="status"><div className="text-sm text-gray-500">در حال بارگذاری...</div></div>}><ArticlePage /></Suspense> },
   {
     path: "/admin",
-    element: withSuspense(<AdminAuth><AdminLayout /></AdminAuth>),
+    element: <Suspense fallback={<div className="flex min-h-[45vh] items-center justify-center" dir="rtl" role="status"><div className="text-sm text-gray-500">در حال بارگذاری...</div></div>}><AdminAuth><AdminLayout /></AdminAuth></Suspense>,
     children: [
-      { index: true, element: withSuspense(<AdminDashboard />) },
-      { path: "shop", element: withSuspense(<AdminShop />) },
-      { path: "articles", element: withSuspense(<AdminArticles />) },
-      { path: "analytics", element: withSuspense(<AdminAnalytics />) },
-      { path: "settings", element: withSuspense(<AdminSettings />) },
+      { index: true, element: <Suspense fallback={<div className="flex min-h-[45vh] items-center justify-center" dir="rtl" role="status"><div className="text-sm text-gray-500">در حال بارگذاری...</div></div>}><AdminDashboard /></Suspense> },
+      { path: "shop", element: <Suspense fallback={<div className="flex min-h-[45vh] items-center justify-center" dir="rtl" role="status"><div className="text-sm text-gray-500">در حال بارگذاری...</div></div>}><AdminShop /></Suspense> },
+      { path: "articles", element: <Suspense fallback={<div className="flex min-h-[45vh] items-center justify-center" dir="rtl" role="status"><div className="text-sm text-gray-500">در حال بارگذاری...</div></div>}><AdminArticles /></Suspense> },
+      { path: "analytics", element: <Suspense fallback={<div className="flex min-h-[45vh] items-center justify-center" dir="rtl" role="status"><div className="text-sm text-gray-500">در حال بارگذاری...</div></div>}><AdminAnalytics /></Suspense> },
+      { path: "settings", element: <Suspense fallback={<div className="flex min-h-[45vh] items-center justify-center" dir="rtl" role="status"><div className="text-sm text-gray-500">در حال بارگذاری...</div></div>}><AdminSettings /></Suspense> },
     ],
   },
-  { path: "*", element: withSuspense(<NotFound />) },
+  { path: "*", element: <Suspense fallback={<div className="flex min-h-[45vh] items-center justify-center" dir="rtl" role="status"><div className="text-sm text-gray-500">در حال بارگذاری...</div></div>}><NotFound /></Suspense> },
 ];
 export default routes;
