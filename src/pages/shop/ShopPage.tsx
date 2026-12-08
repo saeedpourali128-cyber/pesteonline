@@ -1,86 +1,26 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { Search, MessageCircle, ArrowLeft, Leaf } from "lucide-react";
+import { Search, MessageCircle, ArrowLeft, Leaf, Globe2 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
-
-type Product = {
-  id: string; name: string; slug: string; category: string;
-  short_description: string; cover_image: string | null; is_featured: boolean;
-};
-
+import { catalogCopy, catalogLanguages, categoryLabels, categoryName, languageDirection, languageFromUrl, languageQuery, productImage, type CatalogLanguage } from "@/lib/catalogLocale";
+type Product = { id:string; name:string; slug:string; category:string; short_description:string; cover_image:string|null; is_featured:boolean };
 const WHATSAPP = "https://wa.me/989300299373";
-const categories = [
-  { value: "all", label: "همه محصولات" },
-  { value: "akbari", label: "اکبری" },
-  { value: "ahmad-aghaei", label: "احمدآقایی" },
-  { value: "fandoghi", label: "فندقی" },
-  { value: "kaleh-ghouchi", label: "کله‌قوچی" },
-  { value: "badami", label: "بادامی" },
-  { value: "pistachio-kernels", label: "مغز پسته" },
-  { value: "other", label: "سایر محصولات" },
-];
-
+const categories = ["all","akbari","ahmad-aghaei","fandoghi","kaleh-ghouchi","badami","pistachio-kernels","other"];
 export default function ShopPage() {
-  const [products, setProducts] = useState<Product[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-  const [category, setCategory] = useState("all");
-  const [search, setSearch] = useState("");
-
-  useEffect(() => {
-    document.title = "کاتالوگ عمده‌فروشی پسته ایرانی | Peste Online";
-    const params = new URLSearchParams(window.location.search);
-    const requestedCategory = params.get("category");
-    if (requestedCategory && categories.some((item) => item.value === requestedCategory)) setCategory(requestedCategory);
-    let active = true;
-    supabase.from("shop_products")
-      .select("id,name,slug,category,short_description,cover_image,is_featured")
-      .eq("is_active", true)
-      .order("sort_order", { ascending: true })
-      .then(({ data, error: queryError }) => {
-        if (!active) return;
-        if (queryError) setError(queryError.message);
-        setProducts((data || []) as Product[]);
-        setLoading(false);
-      });
-    return () => { active = false; };
-  }, []);
-
-  const filtered = useMemo(() => products.filter((product) =>
-    (category === "all" || product.category === category) &&
-    (product.name.toLowerCase().includes(search.trim().toLowerCase()) ||
-      product.short_description.toLowerCase().includes(search.trim().toLowerCase()))
-  ), [products, category, search]);
-
-  return <main dir="rtl" className="min-h-screen bg-[#101b17] text-[#f4f0e5]">
-    <header className="border-b border-white/10 bg-[#0b1411]">
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-5">
-        <Link to="/" className="text-xl font-black">PESTE<span className="text-[#d7b86e]">ONLINE</span></Link>
-        <a href={WHATSAPP} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full bg-[#d7b86e] px-5 py-3 text-sm font-black text-[#17231b]"><MessageCircle size={17}/> استعلام خرید عمده</a>
-      </div>
-    </header>
-    <section className="border-b border-white/10 bg-gradient-to-l from-[#263b2d] via-[#17251d] to-[#0b1411]">
-      <div className="mx-auto max-w-7xl px-4 py-16 md:py-24">
-        <p className="text-xs font-black tracking-[.3em] text-[#d7b86e]">WHOLESALE PISTACHIO CATALOG</p>
-        <h1 className="mt-4 text-4xl font-black md:text-6xl">کاتالوگ عمده‌فروشی پسته ایرانی</h1>
-        <p className="mt-5 max-w-3xl text-sm leading-9 text-white/60 md:text-base">انواع پسته و مغز پسته را بررسی کنید. برای دریافت سایزبندی، مشخصات فنی، موجودی و قیمت روز، مستقیماً با واحد فروش در ارتباط باشید.</p>
-        <div className="mt-8 flex flex-wrap gap-3 text-xs text-white/60"><span className="rounded-full border border-white/15 px-4 py-2">تأمین عمده</span><span className="rounded-full border border-white/15 px-4 py-2">سفارش صادراتی</span><span className="rounded-full border border-white/15 px-4 py-2">استعلام مستقیم</span></div>
-      </div>
-    </section>
-    <section className="mx-auto max-w-7xl px-4 py-12">
-      <div className="mb-7 flex flex-col justify-between gap-4 md:flex-row md:items-end">
-        <div><p className="text-[10px] font-black tracking-[.3em] text-[#d7b86e]">PRODUCT COLLECTION</p><h2 className="mt-2 text-3xl font-black">محصولات قابل تأمین</h2></div>
-        <label className="flex w-full items-center gap-3 rounded-xl border border-white/10 bg-white/5 px-4 py-3 md:max-w-sm"><Search size={18} className="text-white/40"/><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="جستجوی محصول..." className="w-full bg-transparent text-sm outline-none placeholder:text-white/35"/></label>
-      </div>
-      <div className="mb-7 flex gap-2 overflow-x-auto pb-2">{categories.map((item) => <button key={item.value} onClick={() => setCategory(item.value)} className={`shrink-0 rounded-full px-4 py-2 text-sm font-bold ${category === item.value ? "bg-[#d7b86e] text-[#17231b]" : "border border-white/10 bg-white/5 text-white/65"}`}>{item.label}</button>)}</div>
-      {loading ? <p className="py-20 text-center text-white/50">در حال دریافت کاتالوگ...</p> :
-        error ? <div className="rounded-2xl border border-amber-300/20 bg-amber-300/10 p-6 text-amber-100">دریافت محصولات از پایگاه داده انجام نشد. تنظیمات اتصال و Migration دیتابیس باید بررسی شود. ({error})</div> :
-        filtered.length === 0 ? <div className="rounded-2xl border border-white/10 bg-white/5 p-12 text-center"><Leaf className="mx-auto text-[#d7b86e]" size={34}/><p className="mt-4 font-bold">در این دسته محصولی برای نمایش ثبت نشده است.</p><p className="mt-2 text-sm text-white/45">برای بررسی امکان تأمین، از طریق واتساپ پیام دهید.</p></div> :
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{filtered.map((product) => <Link key={product.id} to={`/shop/${product.slug}`} className="group overflow-hidden rounded-3xl border border-white/10 bg-[#19271f] transition hover:-translate-y-1 hover:border-[#d7b86e]/50">
-          <div className="aspect-[5/4] overflow-hidden bg-gradient-to-br from-[#b5a16b] to-[#334d32]">{product.cover_image ? <img src={product.cover_image} alt={product.name} className="h-full w-full object-cover transition duration-700 group-hover:scale-105"/> : <div className="grid h-full place-items-center text-7xl">🥜</div>}</div>
-          <div className="p-6"><p className="text-[10px] font-black tracking-[.25em] text-[#d7b86e]">{categories.find((item) => item.value === product.category)?.label || "پسته ایرانی"}</p><h3 className="mt-3 text-2xl font-black">{product.name}</h3><p className="mt-3 min-h-14 text-sm leading-7 text-white/55">{product.short_description}</p><div className="mt-6 flex items-center justify-between border-t border-white/10 pt-4"><span className="text-xs font-bold text-[#d7b86e]">مشاهده مشخصات و گالری</span><ArrowLeft size={18} className="text-[#d7b86e]"/></div></div>
-        </Link>)}</div>}
-    </section>
-    <footer className="border-t border-white/10 bg-[#0b1411] py-8 text-center text-xs text-white/40">Peste Online • Iranian Pistachio Wholesale & Export</footer>
-  </main>;
+ const [products,setProducts]=useState<Product[]>([]); const [loading,setLoading]=useState(true); const [error,setError]=useState(""); const [category,setCategory]=useState("all"); const [search,setSearch]=useState("");
+ const [language]=useState<CatalogLanguage>(languageFromUrl); const t=catalogCopy(language); const dir=languageDirection(language);
+ useEffect(()=>{ document.title=t.catalog+" | Peste Online"; document.documentElement.lang=language; document.documentElement.dir=dir;
+  const params=new URLSearchParams(window.location.search); const requested=params.get("category"); if(requested&&categories.includes(requested))setCategory(requested);
+  let active=true; supabase.from("shop_products").select("id,name,slug,category,short_description,cover_image,is_featured").eq("is_active",true).order("sort_order",{ascending:true}).then(({data,error:queryError})=>{if(!active)return;if(queryError)setError(queryError.message);setProducts((data||[]) as Product[]);setLoading(false);});
+  return ()=>{active=false;document.documentElement.lang="fa";document.documentElement.dir="rtl";};
+ },[dir,language,t.catalog]);
+ const filtered=useMemo(()=>products.filter(p=>(category==="all"||p.category===category)&&(p.name.toLowerCase().includes(search.trim().toLowerCase())||(p.short_description||"").toLowerCase().includes(search.trim().toLowerCase()))),[products,category,search]);
+ const langQuery=languageQuery(language);
+ return <main dir={dir} lang={language} className="min-h-screen bg-[#f7faf7] text-[#122b24]">
+ <header className="sticky top-0 z-30 border-b border-[#e1ebe4] bg-white/95 backdrop-blur"><div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-4"><Link to={"/"+langQuery} className="text-xl font-black text-[#123b2d]">PESTE<span className="text-[#20865c]">ONLINE</span></Link><div className="flex flex-wrap items-center gap-2"><div className="flex items-center gap-1 rounded-full border border-[#dce8df] bg-[#f5f8f5] p-1"><Globe2 size={15} className="mx-2 text-[#527264]"/>{catalogLanguages.map(item=><Link key={item.code} to={"/shop"+(item.code==="fa"?"":"?lang="+item.code)+(category!=="all"?(item.code==="fa"?"?":"&")+"category="+category:"")} className={"rounded-full px-2.5 py-1.5 text-xs font-bold "+(item.code===language?"bg-[#174d39] text-white":"text-[#587064]")}>{item.native}</Link>)}</div><a href={WHATSAPP} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full bg-[#176341] px-4 py-2.5 text-xs font-black text-white"><MessageCircle size={16}/>{t.inquire}</a></div></div></header>
+ <section className="relative isolate overflow-hidden border-b border-[#e1ebe4] bg-white"><div className="absolute inset-y-0 left-0 hidden w-[48%] md:block"><img src={productImage("akbari")} alt="Iranian pistachios" className="h-full w-full object-cover"/><div className="absolute inset-0 bg-gradient-to-l from-white via-white/20 to-transparent"/></div><div className="relative mx-auto max-w-7xl px-4 py-16 md:py-24"><div className="max-w-2xl"><p className="text-xs font-black tracking-[.25em] text-[#178253]">IRANIAN PISTACHIO • WHOLESALE & EXPORT</p><h1 className="mt-4 text-4xl font-black leading-tight text-[#123b2d] md:text-6xl">{t.catalog}</h1><p className="mt-5 text-sm leading-8 text-[#5b7165] md:text-base">{t.intro}</p><div className="mt-7 flex flex-wrap gap-2 text-xs font-bold text-[#3d6652]"><span className="rounded-full bg-[#edf5ef] px-4 py-2">Wholesale supply</span><span className="rounded-full bg-[#edf5ef] px-4 py-2">Export inquiries</span><span className="rounded-full bg-[#edf5ef] px-4 py-2">Direct sourcing</span></div></div></div></section>
+ <section className="mx-auto max-w-7xl px-4 py-12 md:py-16"><div className="mb-7 flex flex-col justify-between gap-4 md:flex-row md:items-end"><div><p className="text-[10px] font-black tracking-[.3em] text-[#168052]">PRODUCT COLLECTION</p><h2 className="mt-2 text-3xl font-black text-[#123b2d]">{t.products}</h2></div><label className="flex w-full items-center gap-3 rounded-xl border border-[#dce8df] bg-white px-4 py-3 shadow-sm md:max-w-sm"><Search size={18} className="text-[#6b8878]"/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder={t.search} className="w-full bg-transparent text-sm outline-none placeholder:text-[#9aada2]"/></label></div>
+ <div className="mb-7 flex gap-2 overflow-x-auto pb-2">{categories.map(value=><button key={value} onClick={()=>setCategory(value)} className={"shrink-0 rounded-full px-4 py-2.5 text-sm font-bold "+(category===value?"bg-[#174d39] text-white shadow-md":"border border-[#dce8df] bg-white text-[#567163]")}>{categoryLabels[language][value]}</button>)}</div>
+ {loading?<p className="py-20 text-center text-[#668073]">{t.loading}</p>:error?<div className="rounded-2xl border border-amber-200 bg-amber-50 p-6 text-amber-900">Catalog could not be loaded: {error}</div>:filtered.length===0?<div className="rounded-2xl border border-[#e1ebe4] bg-white p-12 text-center"><Leaf className="mx-auto text-[#21865d]" size={34}/><p className="mt-4 font-bold text-[#234a38]">{t.noProducts}</p><a href={WHATSAPP} className="mt-3 inline-block text-sm font-bold text-[#16794d]">{t.inquire}</a></div>:<div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{filtered.map(product=><Link key={product.id} to={"/shop/"+product.slug+langQuery} className="group overflow-hidden rounded-[1.6rem] border border-[#e0eae3] bg-white shadow-[0_8px_28px_rgba(16,54,36,.06)] transition duration-300 hover:-translate-y-1 hover:border-[#8cbea0] hover:shadow-[0_18px_40px_rgba(16,54,36,.12)]"><div className="relative aspect-[5/4] overflow-hidden bg-[#edf3ed]"><img src={product.cover_image||productImage(product.category)} alt={product.name} className="h-full w-full object-cover transition duration-700 group-hover:scale-105"/><span className="absolute bottom-4 right-4 rounded-full bg-white/95 px-3 py-1.5 text-[11px] font-black text-[#1b5b3e] shadow">{categoryName(language,product.category)}</span></div><div className="p-6"><p className="text-[10px] font-black tracking-[.2em] text-[#168052]">{categoryName(language,product.category)}</p><h3 className="mt-3 text-2xl font-black text-[#153b2d]">{product.name}</h3><p className="mt-3 min-h-14 text-sm leading-7 text-[#6a7e72]">{product.short_description}</p><div className="mt-6 flex items-center justify-between border-t border-[#edf1ed] pt-4"><span className="text-xs font-bold text-[#16794d]">{t.details}</span><ArrowLeft size={18} className="text-[#16794d]"/></div></div></Link>)}</div>}</section>
+ <footer className="border-t border-[#e0eae3] bg-[#f0f5f0] py-8 text-center text-xs text-[#688073]">{t.footer} • Peste Online</footer></main>;
 }
