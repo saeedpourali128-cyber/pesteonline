@@ -166,10 +166,6 @@ async function getDatabaseShopProducts() {
   }
 }
 
-function shouldIndexArticleSlug(slug) {
-  return !/(?:gheymat|nerkh|navasan|pishbini|price|forecast|analysis|bazaar)/iu.test(slug);
-}
-
 function createUrlXml(url, lastModified = null) {
   const lines = [
     "  <url>",
