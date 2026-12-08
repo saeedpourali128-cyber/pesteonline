@@ -1,11 +1,10 @@
 import { useState } from "react";
 import { NavLink, Outlet } from "react-router-dom";
-import { ChevronLeft, FileText, LayoutDashboard, LogOut, Menu, Settings, X, ShoppingBag, ClipboardList, BarChart3 } from "lucide-react";
+import { ChevronLeft, FileText, LayoutDashboard, LogOut, Menu, Settings, X, ShoppingBag, BarChart3 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 const items = [
  {to:"/admin",label:"داشبورد",icon:LayoutDashboard,end:true},
  {to:"/admin/shop",label:"کاتالوگ محصولات",icon:ShoppingBag},
- {to:"/admin/orders",label:"درخواست‌ها و سفارش‌ها",icon:ClipboardList},
  {to:"/admin/articles",label:"مقالات و اخبار",icon:FileText},
  {to:"/admin/analytics",label:"آمار سایت",icon:BarChart3},
  {to:"/admin/settings",label:"تنظیمات",icon:Settings},
