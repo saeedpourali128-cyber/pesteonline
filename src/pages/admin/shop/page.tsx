@@ -86,7 +86,7 @@ export default function AdminShop() {
     setSaving(true); setNotice("");
     const payload = { name, slug, category:draft.category, short_description:draft.short_description.trim(),
       description:draft.description.trim(), cover_image:draft.cover_image.trim() || null,
-      gallery_urls:draft.gallery_urls.split(/\r?\n/).map((url)=>url.trim()).filter(Boolean), video_url:draft.video_url.trim() || null,
+      gallery_urls:draft.gallery_urls.split(/\r?\n/).map((url)=>url.trim()).filter(Boolean), video_url:draft.video_url.trim() || null, specifications:draft.specifications.split(/\r?\n/).map((value)=>value.trim()).filter(Boolean),
       is_featured:draft.is_featured, is_active:draft.is_active };
     const query = editing === "new"
       ? supabase.from("shop_products").insert(payload).select("id").single()
