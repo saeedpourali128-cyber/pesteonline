@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useMemo } from "react";
+import { useCallback, useEffect, useRef, useState, useMemo } from "react";
 import { technicalChartData, type TechPeriod } from "@/mocks/pistachioData";
 import {
   AreaChart,
@@ -97,6 +97,11 @@ export default function TechnicalChartModal({
   const totalChangePercent = firstPrice > 0 ? (totalChange / firstPrice) * 100 : 0;
   const periodColorClass = totalChange >= 0 ? "text-emerald-400" : "text-red-400";
 
+  const handleClose = useCallback(() => {
+    setVisible(false);
+    setTimeout(onClose, 200);
+  }, [onClose]);
+
   useEffect(() => {
     requestAnimationFrame(() => setVisible(true));
     const handleEsc = (e: KeyboardEvent) => {
@@ -108,12 +113,7 @@ export default function TechnicalChartModal({
       document.removeEventListener("keydown", handleEsc);
       document.body.style.overflow = "";
     };
-  }, []);
-
-  function handleClose() {
-    setVisible(false);
-    setTimeout(onClose, 200);
-  }
+  }, [handleClose]);
 
   function handleOverlayClick(e: React.MouseEvent) {
     if (e.target === overlayRef.current) handleClose();
