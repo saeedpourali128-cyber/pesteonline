@@ -62,8 +62,8 @@ export default function AdminShop() {
   const uploadImage = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
-    if (!file.type.startsWith("image/")) { setNotice("فقط فایل تصویری قابل بارگذاری است."); return; }
-    if (file.size > 8 * 1024 * 1024) { setNotice("حجم تصویر نباید بیشتر از ۸ مگابایت باشد."); return; }
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) { setNotice("فرمت مجاز تصویر فقط JPG، PNG یا WebP است."); return; }
+    if (file.size > 5 * 1024 * 1024) { setNotice("حجم تصویر نباید بیشتر از ۵ مگابایت باشد."); return; }
     setUploading(true);
     const ext = file.name.split(".").pop()?.toLowerCase() || "jpg";
     const path = `shop-products/${crypto.randomUUID()}.${ext}`;
@@ -127,7 +127,7 @@ export default function AdminShop() {
         <label className="block text-sm font-bold">آدرس تصاویر گالری (هر آدرس در یک خط)<textarea rows={4} value={draft.gallery_urls} onChange={(e) => setDraft({...draft, gallery_urls:e.target.value})} dir="ltr" placeholder="https://..." className="mt-2 w-full rounded-xl border p-3 font-normal"/></label>
         <label className="block text-sm font-bold">آدرس ویدیوی معرفی (MP4)<input value={draft.video_url} onChange={(e) => setDraft({...draft, video_url:e.target.value})} dir="ltr" placeholder="https://..." className="mt-2 w-full rounded-xl border p-3 font-normal"/><span className="mt-2 block text-xs font-normal text-slate-500">ویدیو باید از طریق یک نشانی عمومی قابل دسترسی باشد.</span></label>
       </div>
-      <div className="flex flex-wrap items-center gap-4"><label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border px-4 py-3 text-sm font-bold"><ImagePlus size={18}/> {uploading ? "در حال بارگذاری..." : "بارگذاری تصویر اصلی"}<input type="file" accept="image/*" onChange={(e) => void uploadImage(e)} className="hidden" disabled={uploading}/></label><input value={draft.cover_image} onChange={(e) => setDraft({...draft, cover_image:e.target.value})} placeholder="یا آدرس تصویر اصلی" dir="ltr" className="min-w-[260px] flex-1 rounded-xl border p-3 text-sm font-normal"/></div>
+      <div className="flex flex-wrap items-center gap-4"><label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border px-4 py-3 text-sm font-bold"><ImagePlus size={18}/> {uploading ? "در حال بارگذاری..." : "بارگذاری تصویر اصلی"}<input type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => void uploadImage(e)} className="hidden" disabled={uploading}/></label><input value={draft.cover_image} onChange={(e) => setDraft({...draft, cover_image:e.target.value})} placeholder="یا آدرس تصویر اصلی" dir="ltr" className="min-w-[260px] flex-1 rounded-xl border p-3 text-sm font-normal"/></div>
       {draft.cover_image && <img src={draft.cover_image} alt="پیش‌نمایش محصول" className="h-32 w-32 rounded-xl border object-cover"/>}
       <div className="flex flex-wrap gap-5 text-sm"><label className="flex items-center gap-2"><input type="checkbox" checked={draft.is_featured} onChange={(e) => setDraft({...draft, is_featured:e.target.checked})}/> محصول ویژه</label><label className="flex items-center gap-2"><input type="checkbox" checked={draft.is_active} onChange={(e) => setDraft({...draft, is_active:e.target.checked})}/> انتشار در کاتالوگ</label></div>
       <div className="flex gap-2"><button disabled={saving || uploading} className="flex items-center gap-2 rounded-xl bg-emerald-600 px-6 py-3 font-black text-white disabled:opacity-50"><Save size={18}/>{saving ? "در حال ذخیره..." : "ذخیره محصول"}</button><button type="button" onClick={() => setEditing(null)} className="rounded-xl border px-5 py-3 font-bold">انصراف</button></div>
