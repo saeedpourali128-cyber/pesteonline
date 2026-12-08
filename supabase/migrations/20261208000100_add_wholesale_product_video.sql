@@ -1,0 +1,1 @@
+alter table public.shop_products add column if not exists video_url text;\n
