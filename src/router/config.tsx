@@ -61,6 +61,10 @@ function withSuspense(element: ReactNode) {
 
 const routes: RouteObject[] = [
   { path: "/", element: <Home /> },
+  { path: "/shop", element: <Home /> },
+  { path: "/shop/:slug", element: <Home /> },
+  { path: "/cart", element: <Home /> },
+  { path: "/checkout", element: <Home /> },
   ...(["en", "ar", "ru", "zh"] as const).flatMap((language) => [
     { path: `/${language}`, element: withSuspense(<ExportLandingPage language={language} />) },
     { path: `/${language}/products/:slug`, element: withSuspense(<ExportLandingPage language={language} />) },
