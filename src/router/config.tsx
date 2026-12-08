@@ -1,5 +1,5 @@
 import { lazy, Suspense, type ReactNode } from "react";
-import type { RouteObject } from "react-router-dom";
+import { Navigate, type RouteObject } from "react-router-dom";
 import Home from "../pages/home/page";
 
 const ExportLandingPage = lazy(() => import("../pages/export/ExportLandingPage"));
@@ -29,6 +29,8 @@ const routes: RouteObject[] = [
   { path: "/", element: <Home /> },
   { path: "/shop", element: withSuspense(<ShopPage />) },
   { path: "/shop/:slug", element: withSuspense(<ShopProductPage />) },
+  { path: "/cart", element: <Navigate to="/shop" replace /> },
+  { path: "/checkout", element: <Navigate to="/shop" replace /> },
   ...(["en", "ar", "ru", "zh"] as const).flatMap((language) => [
     { path: `/${language}`, element: withSuspense(<ExportLandingPage language={language} />) },
     { path: `/${language}/products/:slug`, element: withSuspense(<ExportLandingPage language={language} />) },
