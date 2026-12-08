@@ -1,0 +1,36 @@
+name: Peste Online CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches:
+      - main
+      - feature/international-catalog-contact
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pesteonline-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+      - name: TypeScript check
+        run: npm run type-check
+      - name: ESLint
+        run: npm run lint
+      - name: Production build
+        run: npm run build
