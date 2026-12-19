@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, ArrowUpRight, BadgeCheck, Boxes, Globe2, Leaf, MessageCircle, Microscope, PackageCheck, ShieldCheck, Truck } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Boxes, Leaf, MessageCircle, Microscope, Truck } from "lucide-react";
 
 type Language = "fa" | "en" | "ar" | "ru" | "zh";
 type Section = "about" | "quality" | "sourcing" | "export" | "contact";
