@@ -8,6 +8,8 @@ type Section = "about" | "quality" | "sourcing" | "export" | "contact";
 type Block = { title: string; text: string };
 type PageCopy = { label: string; title: string; intro: string; blocks: Block[]; cta: string; products: string; footer: string; heroImage?: string; gallery?: string[]; video?: string };
 
+const paths: Record<Section, string> = { about: "about", quality: "quality", sourcing: "sourcing", export: "export-services", contact: "contact" };
+
 const whatsapp = "https://wa.me/989300299373";
 const instagram = "https://instagram.com/saeedpourali10";
 const languages: { code: Language; label: string }[] = [
@@ -202,8 +204,7 @@ export default function CorporatePage({ language, section }: { language: Languag
   const t = publishedCopy || fallback;
   const rtl = language === "fa" || language === "ar";
   const prefix = language === "fa" ? "" : `/${language}`;
-  const paths: Record<Section, string> = { about: "about", quality: "quality", sourcing: "sourcing", export: "export-services", contact: "contact" };
-  const labels = copy[language];
+    const labels = copy[language];
   useEffect(() => {
     document.title = `${t.title} | Peste Online`;
     document.documentElement.lang = language;
