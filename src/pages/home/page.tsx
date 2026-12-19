@@ -120,7 +120,7 @@ export default function Home() {
           </div>
           <div className="grid border-t border-[#cfd8ce] sm:grid-cols-2 lg:grid-cols-4">
             {services.map(({ icon: Icon, number, title, text }) => (
-              <article key={number} className="border-b border-[#cfd8ce] py-8 sm:px-6 sm:nth-[2n+1]:border-l lg:border-b-0 lg:border-l lg:first:pr-0 lg:last:border-l-0">
+              <article key={number} className="border-b border-[#cfd8ce] py-8 sm:px-6 sm:[&:nth-child(odd)]:border-l lg:border-b-0 lg:border-l lg:first:pr-0 lg:last:border-l-0">
                 <div className="flex items-center justify-between"><span className="text-[11px] font-bold tracking-[.25em] text-[#9b8048]">{number}</span><Icon size={23} strokeWidth={1.5} className="text-[#1d6245]" /></div>
                 <h3 className="mt-8 text-lg font-black text-[#173b2d]">{title}</h3>
                 <p className="mt-4 text-xs leading-8 text-[#68796e]">{text}</p>
