@@ -2,7 +2,8 @@ import { Link } from "react-router-dom";
 import { ArrowLeft, PackagePlus, ShoppingBag, Globe2 } from "lucide-react";
 const actions = [
  {title:"مدیریت کاتالوگ محصولات",text:"دسته‌بندی، سایزبندی، مشخصات فنی، تصاویر و ویدیوی معرفی محصولات را مدیریت کنید.",to:"/admin/shop",icon:ShoppingBag},
- {title:"مدیریت محتوا",text:"مقالات و محتوای معرفی محصولات را به‌روزرسانی کنید.",to:"/admin/articles",icon:PackagePlus},
+ {title:"مدیریت محتوای صفحات",text:"متن صفحات درباره ما، کیفیت، تأمین، صادرات و تماس را در پنج زبان ویرایش و منتشر کنید.",to:"/admin/content",icon:Globe2},
+ {title:"مقالات و اخبار",text:"مقالات و محتوای خبری سایت را مدیریت کنید.",to:"/admin/articles",icon:PackagePlus},
  {title:"مشاهده نسخه بین‌المللی",text:"صفحات انگلیسی، عربی، روسی و چینی سایت را بررسی کنید.",to:"/en",icon:Globe2},
 ];
 export default function AdminDashboard() {
