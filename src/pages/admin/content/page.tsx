@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import { RefreshCw, Save, Eye, Globe2 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { supabase } from "@/lib/supabase";
@@ -16,7 +16,7 @@ type Draft = {
   products_label: string; footer_text: string; is_published: boolean;
 };
 const emptyDraft = (): Draft => ({
-  title: "", intro: "", blocks: [], cta: "", products_label: "", footer_text: "", is_published: false,
+  title: "", intro: "", blocks: [], cta: "", products_label: "", footer_text: "", is_published: false,\n  hero_image_url: "", gallery_urls: [], video_url: "",
 });
 const pagePath: Record<string, string> = {
   about: "about", quality: "quality", sourcing: "sourcing",
@@ -28,14 +28,14 @@ export default function AdminSiteContent() {
   const [language, setLanguage] = useState("fa");
   const [draft, setDraft] = useState<Draft>(emptyDraft());
   const [loading, setLoading] = useState(false);
-  const [saving, setSaving] = useState(false);
+  const [saving, setSaving] = useState(false);\n  const [uploading, setUploading] = useState(false);
   const [notice, setNotice] = useState("");
 
   const load = useCallback(async () => {
     setLoading(true);
     setNotice("");
     const { data, error } = await supabase.from("site_content")
-      .select("title,intro,blocks,cta,products_label,footer_text,is_published")
+      .select("title,intro,blocks,cta,products_label,footer_text,is_published,hero_image_url,gallery_urls,video_url")
       .eq("page_key", pageKey).eq("language_code", language).maybeSingle();
     if (error) {
       setNotice(`دریافت محتوا ناموفق بود: ${error.message}`);
@@ -45,7 +45,7 @@ export default function AdminSiteContent() {
         title: data.title || "", intro: data.intro || "",
         blocks: Array.isArray(data.blocks) ? data.blocks as Block[] : [],
         cta: data.cta || "", products_label: data.products_label || "",
-        footer_text: data.footer_text || "", is_published: Boolean(data.is_published),
+        footer_text: data.footer_text || "", is_published: Boolean(data.is_published),\n        hero_image_url: data.hero_image_url || "", gallery_urls: Array.isArray(data.gallery_urls) ? data.gallery_urls : [],\n        video_url: data.video_url || "",
       });
       setNotice("محتوای ذخیره‌شده بارگذاری شد.");
     } else {
@@ -72,7 +72,7 @@ export default function AdminSiteContent() {
       title: draft.title.trim(), intro: draft.intro.trim(),
       blocks: draft.blocks.filter((block) => block.title.trim() && block.text.trim()),
       cta: draft.cta.trim(), products_label: draft.products_label.trim(),
-      footer_text: draft.footer_text.trim(), is_published: draft.is_published,
+      footer_text: draft.footer_text.trim(), is_published: draft.is_published,\n      hero_image_url: draft.hero_image_url.trim() || null, gallery_urls: draft.gallery_urls,\n      video_url: draft.video_url.trim() || null,
     };
     const { error } = await supabase.from("site_content")
       .upsert(payload, { onConflict: "page_key,language_code" });
@@ -80,7 +80,41 @@ export default function AdminSiteContent() {
     setNotice(error ? `ذخیره انجام نشد: ${error.message}` : "محتوا با موفقیت ذخیره شد.");
   };
 
-  const addBlock = () => update("blocks", [...draft.blocks, { title: "", text: "" }]);
+
+  const uploadMedia = async (event: ChangeEvent<HTMLInputElement>, kind: "hero" | "gallery" | "video") => {
+    const files = Array.from(event.target.files || []);
+    if (!files.length) return;
+    const allowed = kind === "video" ? ["video/mp4", "video/webm"] : ["image/jpeg", "image/png", "image/webp"];
+    const maxSize = kind === "video" ? 50 * 1024 * 1024 : 5 * 1024 * 1024;
+    const invalid = files.find((file) => !allowed.includes(file.type) || file.size > maxSize);
+    if (invalid) {
+      setNotice(kind === "video" ? "فقط MP4 یا WebM تا سقف ۵۰ مگابایت مجاز است." : "فقط JPG، PNG یا WebP تا سقف ۵ مگابایت مجاز است.");
+      event.target.value = "";
+      return;
+    }
+    setUploading(true);
+    setNotice("");
+    const urls: string[] = [];
+    for (const file of files) {
+      const ext = file.name.split(".").pop()?.toLowerCase() || (kind === "video" ? "mp4" : "jpg");
+      const path = `corporate-pages/${pageKey}/${language}/${kind}-${crypto.randomUUID()}.${ext}`;
+      const { error } = await supabase.storage.from("site-assets").upload(path, file, { cacheControl: "3600", upsert: false });
+      if (error) {
+        setNotice(`بارگذاری فایل ناموفق بود: ${error.message}`);
+        break;
+      }
+      urls.push(supabase.storage.from("site-assets").getPublicUrl(path).data.publicUrl);
+    }
+    if (urls.length) {
+      if (kind === "hero") update("hero_image_url", urls[0]);
+      if (kind === "video") update("video_url", urls[0]);
+      if (kind === "gallery") update("gallery_urls", [...draft.gallery_urls, ...urls]);
+      setNotice(kind === "gallery" ? `${urls.length} تصویر به گالری اضافه شد؛ برای ثبت نهایی ذخیره را بزنید.` : "فایل بارگذاری شد؛ برای ثبت نهایی ذخیره را بزنید.");
+    }
+    setUploading(false);
+    event.target.value = "";
+  };
+\n  const addBlock = () => update("blocks", [...draft.blocks, { title: "", text: "" }]);
   const editBlock = (index: number, key: keyof Block, value: string) =>
     update("blocks", draft.blocks.map((block, i) => i === index ? { ...block, [key]: value } : block));
 
@@ -168,9 +202,9 @@ export default function AdminSiteContent() {
         انتشار این نسخه زبانی در سایت (در صورت خاموش بودن، نسخه پیش‌فرض نمایش داده می‌شود)
       </label>
       <div className="flex flex-wrap gap-3">
-        <button disabled={saving || loading}
+        <button disabled={saving || loading || uploading}
           className="inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-6 py-3 font-black text-white disabled:opacity-50">
-          <Save size={18}/>{saving ? "در حال ذخیره..." : "ذخیره و انتشار"}
+          <Save size={18}/>{uploading ? "در حال بارگذاری رسانه..." : saving ? "در حال ذخیره..." : "ذخیره و انتشار"}
         </button>
       </div>
     </form>
