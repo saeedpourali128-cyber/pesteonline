@@ -6,7 +6,7 @@ on:
   push:
     branches:
       - main
-      - feature/international-catalog-contact
+      - feature/international-catalog-contact\n      - design/rahmani-inspired-corporate-home
 
 permissions:
   contents: read
