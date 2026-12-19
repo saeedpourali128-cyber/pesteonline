@@ -14,3 +14,5 @@ Temporary browser-preview checklist for the wholesale catalog branch.
 - [ ] English, Arabic, Russian, and Chinese export routes remain accessible.
 
 No production deployment or pull-request merge is part of this preview check.
+
+Preview deployment is triggered from this non-production branch; production remains on `main`.
