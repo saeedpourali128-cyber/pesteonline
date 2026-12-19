@@ -1,4 +1,5 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { supabase } from "@/lib/supabase";
 import { Link } from "react-router-dom";
 import { ArrowLeft, ArrowUpRight, Boxes, Leaf, MessageCircle, Microscope, Truck } from "lucide-react";
 
@@ -171,7 +172,30 @@ const sectionOrder: Section[] = ["about", "quality", "sourcing", "export", "cont
 const icons = [Leaf, Microscope, Boxes, Truck];
 
 export default function CorporatePage({ language, section }: { language: Language; section: Section }) {
-  const t = copy[language][section];
+  const fallback = copy[language][section];
+  const [publishedCopy, setPublishedCopy] = useState<PageCopy | null>(null);
+  useEffect(() => {
+    let active = true;
+    supabase.from("site_content")
+      .select("title,intro,blocks,cta,products_label,footer_text")
+      .eq("page_key", section).eq("language_code", language).eq("is_published", true)
+      .maybeSingle()
+      .then(({ data }) => {
+        if (!active || !data) return;
+        const blocks = Array.isArray(data.blocks) ? data.blocks as Block[] : [];
+        setPublishedCopy({
+          label: fallback.label,
+          title: data.title || fallback.title,
+          intro: data.intro || fallback.intro,
+          blocks: blocks.length ? blocks : fallback.blocks,
+          cta: data.cta || fallback.cta,
+          products: data.products_label || fallback.products,
+          footer: data.footer_text || fallback.footer,
+        });
+      });
+    return () => { active = false; };
+  }, [fallback, language, section]);
+  const t = publishedCopy || fallback;
   const rtl = language === "fa" || language === "ar";
   const prefix = language === "fa" ? "" : `/${language}`;
   const paths: Record<Section, string> = { about: "about", quality: "quality", sourcing: "sourcing", export: "export-services", contact: "contact" };
