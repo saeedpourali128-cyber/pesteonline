@@ -3,6 +3,9 @@ import { Navigate, type RouteObject } from "react-router-dom";
 import Home from "../pages/home/page";
 
 const ExportLandingPage = lazy(() => import("../pages/export/ExportLandingPage"));
+const CorporatePage = lazy(() => import("../pages/company/CorporatePage"));
+const corporateSections = ["about", "quality", "sourcing", "export", "contact"] as const;
+const corporatePath = { about: "about", quality: "quality", sourcing: "sourcing", export: "export-services", contact: "contact" } as const;
 const ShopPage = lazy(() => import("../pages/shop/ShopPage"));
 const ShopProductPage = lazy(() => import("../pages/shop/ProductPage"));
 const AdminShop = lazy(() => import("../pages/admin/shop/page"));
@@ -27,6 +30,14 @@ const routes: RouteObject[] = [
     { path: `/${language}`, element: <Suspense fallback={<div className="flex min-h-[45vh] items-center justify-center" dir="rtl" role="status"><div className="text-sm text-gray-500">در حال بارگذاری...</div></div>}><ExportLandingPage language={language} /></Suspense> },
     { path: `/${language}/products/:slug`, element: <Suspense fallback={<div className="flex min-h-[45vh] items-center justify-center" dir="rtl" role="status"><div className="text-sm text-gray-500">در حال بارگذاری...</div></div>}><ExportLandingPage language={language} /></Suspense> },
   ]),
+  ...corporateSections.map((section) => ({
+    path: `/${corporatePath[section]}`,
+    element: <Suspense fallback={<div className="flex min-h-[45vh] items-center justify-center" role="status">در حال بارگذاری...</div>}><CorporatePage language="fa" section={section} /></Suspense>,
+  })),
+  ...(["en", "ar", "ru", "zh"] as const).flatMap((language) => corporateSections.map((section) => ({
+    path: `/${language}/${corporatePath[section]}`,
+    element: <Suspense fallback={<div className="flex min-h-[45vh] items-center justify-center" role="status">Loading...</div>}><CorporatePage language={language} section={section} /></Suspense>,
+  }))),
   { path: "/akbari", element: <Suspense fallback={<div className="flex min-h-[45vh] items-center justify-center" dir="rtl" role="status"><div className="text-sm text-gray-500">در حال بارگذاری...</div></div>}><PistachioTypePage pistachioType="akbari" /></Suspense> },
   { path: "/ahmad-aghaei", element: <Suspense fallback={<div className="flex min-h-[45vh] items-center justify-center" dir="rtl" role="status"><div className="text-sm text-gray-500">در حال بارگذاری...</div></div>}><PistachioTypePage pistachioType="ahmad-aghaei" /></Suspense> },
   { path: "/fandoghi", element: <Suspense fallback={<div className="flex min-h-[45vh] items-center justify-center" dir="rtl" role="status"><div className="text-sm text-gray-500">در حال بارگذاری...</div></div>}><PistachioTypePage pistachioType="fandoghi" /></Suspense> },
