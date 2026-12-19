@@ -204,6 +204,33 @@ export default function AdminSiteContent() {
         <input value={draft.footer_text} onChange={(e) => update("footer_text", e.target.value)}
           className="mt-2 w-full rounded-xl border p-3 font-normal"/>
       </label>
+      <section className="space-y-5 rounded-2xl border border-emerald-100 bg-emerald-50/40 p-5">
+        <div>
+          <h2 className="text-lg font-black">تصاویر و ویدیوی صفحه</h2>
+          <p className="mt-1 text-xs text-slate-500">رسانه‌ها برای همین صفحه و همین زبان ذخیره می‌شوند.</p>
+        </div>
+        <div className="grid gap-4 md:grid-cols-2">
+          <label className="block text-sm font-bold">تصویر اصلی صفحه
+            <input type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => void uploadMedia(e, "hero")} className="mt-2 block w-full rounded-xl border bg-white p-3 text-xs"/>
+            <input value={draft.hero_image_url} onChange={(e) => update("hero_image_url", e.target.value)} placeholder="یا آدرس مستقیم تصویر" className="mt-2 w-full rounded-xl border bg-white p-3 text-xs font-normal"/>
+            {draft.hero_image_url && <img src={draft.hero_image_url} alt="پیش‌نمایش تصویر اصلی" className="mt-3 h-36 w-full rounded-xl object-cover"/>}
+          </label>
+          <label className="block text-sm font-bold">ویدیوی معرفی
+            <input type="file" accept="video/mp4,video/webm" onChange={(e) => void uploadMedia(e, "video")} className="mt-2 block w-full rounded-xl border bg-white p-3 text-xs"/>
+            <input value={draft.video_url} onChange={(e) => update("video_url", e.target.value)} placeholder="یا آدرس مستقیم ویدیو" className="mt-2 w-full rounded-xl border bg-white p-3 text-xs font-normal"/>
+            {draft.video_url && <video src={draft.video_url} controls className="mt-3 max-h-40 w-full rounded-xl bg-black"/>}
+          </label>
+        </div>
+        <label className="block text-sm font-bold">تصاویر گالری (امکان انتخاب چند فایل)
+          <input type="file" multiple accept="image/jpeg,image/png,image/webp" onChange={(e) => void uploadMedia(e, "gallery")} className="mt-2 block w-full rounded-xl border bg-white p-3 text-xs"/>
+        </label>
+        {draft.gallery_urls.length > 0 && <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+          {draft.gallery_urls.map((url, index) => <div key={url} className="relative">
+            <img src={url} alt={`تصویر گالری ${index + 1}`} className="h-28 w-full rounded-lg object-cover"/>
+            <button type="button" onClick={() => update("gallery_urls", draft.gallery_urls.filter((_, i) => i !== index))} className="mt-1 w-full rounded-lg border border-rose-200 py-1 text-xs text-rose-700">حذف تصویر</button>
+          </div>)}
+        </div>}
+      </section>
       <label className="flex items-center gap-3 rounded-xl bg-slate-50 p-4 text-sm font-bold">
         <input type="checkbox" checked={draft.is_published}
           onChange={(e) => update("is_published", e.target.checked)} className="h-4 w-4"/>
