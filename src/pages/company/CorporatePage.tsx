@@ -1,0 +1,212 @@
+import { useEffect } from "react";
+import { Link } from "react-router-dom";
+import { ArrowLeft, ArrowUpRight, BadgeCheck, Boxes, Globe2, Leaf, MessageCircle, Microscope, PackageCheck, ShieldCheck, Truck } from "lucide-react";
+
+type Language = "fa" | "en" | "ar" | "ru" | "zh";
+type Section = "about" | "quality" | "sourcing" | "export" | "contact";
+type Block = { title: string; text: string };
+type PageCopy = { label: string; title: string; intro: string; blocks: Block[]; cta: string; products: string; footer: string };
+
+const whatsapp = "https://wa.me/989300299373";
+const instagram = "https://instagram.com/saeedpourali10";
+const languages: { code: Language; label: string }[] = [
+  { code: "fa", label: "فارسی" }, { code: "en", label: "English" },
+  { code: "ar", label: "العربية" }, { code: "ru", label: "Русский" }, { code: "zh", label: "中文" },
+];
+
+const copy: Record<Language, Record<Section, PageCopy>> = {
+  fa: {
+    about: { label: "درباره مجموعه", title: "ارتباط مستقیم با مبدأ پسته ایرانی", intro: "Peste Online بستری برای معرفی تخصصی پسته و مغز پسته ایرانی و ارتباط با خریداران عمده و بین‌المللی است. تمرکز ما بر شناخت محصول، شفافیت مشخصات و هماهنگی دقیق سفارش است.", blocks: [
+      { title: "شناخت محصول از مبدأ", text: "آشنایی با ارقام مختلف پسته ایرانی و ویژگی‌های هر محصول، به انتخاب دقیق‌تر متناسب با بازار مقصد کمک می‌کند." },
+      { title: "ارتباط و تأمین", text: "درخواست خریدار بر اساس نوع پسته، سایز، ویژگی‌های کیفی و حجم موردنیاز بررسی و برای تأمین هماهنگ می‌شود." },
+      { title: "همکاری شفاف", text: "مشخصات، نمونه، بسته‌بندی، شرایط تحویل و اسناد موردنیاز پیش از نهایی‌شدن هر سفارش با خریدار هماهنگ می‌شود." }
+    ], cta: "درباره نیاز خریدتان گفتگو کنیم", products: "مشاهده محصولات", footer: "تأمین و تجارت عمده پسته ایرانی" },
+    quality: { label: "کنترل کیفیت", title: "مشخصات روشن؛ تصمیم خرید مطمئن‌تر", intro: "کیفیت هر محموله باید بر اساس نمونه و معیارهای مورد توافق خریدار بررسی شود. مشخصات نهایی به نوع محصول، سایز، بازار مقصد و شرایط سفارش بستگی دارد.", blocks: [
+      { title: "بررسی نمونه و ظاهر", text: "نمونه محصول از نظر یکنواختی، ظاهر، سایز و ویژگی‌های مورد توافق بررسی می‌شود." },
+      { title: "شاخص‌های فنی", text: "درصد خندان و دهن‌بست، عیوب، رطوبت و ویژگی‌های مغز می‌توانند در مشخصات سفارش تعریف شوند؛ مقادیر باید برای هر محموله جداگانه تأیید شوند." },
+      { title: "آزمایش و مستندات", text: "در صورت توافق، آزمایش آفلاتوکسین و سایر آزمون‌های موردنیاز از طریق آزمایشگاه انجام می‌شود و نتیجه مربوط به همان محموله ارائه خواهد شد." },
+      { title: "تأیید پیش از ارسال", text: "نمونه، مشخصات نهایی، بسته‌بندی و مستندات پیش از آماده‌سازی و ارسال با خریدار هماهنگ می‌شوند." }
+    ], cta: "درخواست بررسی مشخصات محصول", products: "مشاهده محصولات", footer: "کنترل کیفیت بر اساس نمونه و توافق سفارش" },
+    sourcing: { label: "تأمین و آماده‌سازی", title: "از انتخاب محصول تا آماده‌سازی سفارش", intro: "فرآیند تأمین با شناخت نیاز خریدار آغاز می‌شود. نوع پسته، سایز، کیفیت، مقدار و کاربرد نهایی در انتخاب محصول و روش آماده‌سازی نقش دارند.", blocks: [
+      { title: "تعریف نیاز خریدار", text: "رقم پسته، سایز یا انس، درصد خندان، ویژگی‌های کیفی، حجم و مقصد سفارش مشخص می‌شوند." },
+      { title: "انتخاب و تطبیق محصول", text: "گزینه‌های قابل عرضه بر اساس مشخصات درخواستی بررسی می‌شوند و در صورت نیاز نمونه برای ارزیابی هماهنگ می‌شود." },
+      { title: "سورتینگ و آماده‌سازی", text: "در صورت توافق، فرآیند جداسازی، درجه‌بندی و آماده‌سازی مطابق مشخصات ثبت‌شده سفارش هماهنگ می‌شود." },
+      { title: "بسته‌بندی", text: "نوع بسته‌بندی، وزن خالص، شیوه چیدمان و برچسب‌گذاری بر اساس بازار مقصد و توافق طرفین تعیین می‌شود." }
+    ], cta: "نیاز تأمین خود را ارسال کنید", products: "مشاهده محصولات", footer: "آماده‌سازی مطابق مشخصات توافق‌شده" },
+    export: { label: "خدمات صادرات", title: "هماهنگی تجاری برای بازارهای بین‌المللی", intro: "برای هر درخواست صادراتی، مشخصات محصول، حجم، کشور مقصد، شرایط تحویل و الزامات اسنادی باید پیش از تأیید سفارش بررسی شوند.", blocks: [
+      { title: "استعلام و مشخصات", text: "خریدار نوع محصول، سایز، مقدار، بسته‌بندی و مقصد را اعلام می‌کند تا امکان تأمین و شرایط تجاری بررسی شود." },
+      { title: "نمونه و تأیید کیفیت", text: "در صورت نیاز، نمونه و معیارهای پذیرش پیش از توافق نهایی مشخص می‌شوند." },
+      { title: "شرایط تجاری و تحویل", text: "قیمت، ارز معامله، شرایط تحویل، زمان‌بندی و مسئولیت‌های طرفین به‌صورت موردی مذاکره و در قرارداد ثبت می‌شوند." },
+      { title: "اسناد و حمل", text: "مدارک مبدأ، گواهی‌ها، بسته‌بندی و روش حمل با توجه به مقصد و مقررات مربوط بررسی و هماهنگ می‌شوند." }
+    ], cta: "درخواست همکاری صادراتی", products: "مشاهده محصولات", footer: "همکاری صادراتی بر اساس توافق و مقررات مقصد" },
+    contact: { label: "تماس با ما", title: "درخواست خرید عمده یا همکاری تجاری دارید؟", intro: "برای دریافت اطلاعات محصول یا ثبت استعلام، نوع پسته، مقدار موردنیاز، مشخصات کیفی و کشور مقصد را برای ما ارسال کنید.", blocks: [
+      { title: "واتساپ", text: "برای شروع سریع گفتگو و ارسال مشخصات سفارش، مستقیماً با ما در واتساپ ارتباط بگیرید." },
+      { title: "اینستاگرام", text: "برای مشاهده محتوای تصویری و ویدئوهای فعالیت مجموعه، صفحه اینستاگرام Peste Online را دنبال کنید." },
+      { title: "اطلاعات مفید برای استعلام", text: "نام شرکت، کشور مقصد، نوع محصول، سایز، مقدار، نوع بسته‌بندی و زمان موردنیاز را در پیام خود بنویسید." }
+    ], cta: "ارسال پیام در واتساپ", products: "مشاهده محصولات", footer: "پاسخ‌گویی به درخواست‌های عمده و صادراتی" }
+  },
+  en: {
+    about: { label: "About us", title: "A direct connection to Iranian pistachio supply", intro: "Peste Online presents Iranian pistachios and kernels to wholesale and international buyers. Our focus is product knowledge, clear specifications and practical order coordination.", blocks: [
+      { title: "Product knowledge at origin", text: "Understanding Iranian varieties and their characteristics helps buyers select products for their target markets." },
+      { title: "Sourcing coordination", text: "Each inquiry is reviewed according to variety, size, quality requirements and requested volume." },
+      { title: "Clear cooperation", text: "Specifications, samples, packaging, delivery terms and required documents are discussed before an order is confirmed." }
+    ], cta: "Discuss your purchasing needs", products: "Explore products", footer: "Iranian pistachio wholesale and trade" },
+    quality: { label: "Quality control", title: "Clear specifications for informed purchasing", intro: "Each lot should be evaluated against a sample and buyer-agreed criteria. Final specifications depend on the product, size, destination market and order terms.", blocks: [
+      { title: "Sample and visual review", text: "Samples can be reviewed for uniformity, appearance, size and agreed product characteristics." },
+      { title: "Technical parameters", text: "Open-shell ratio, closed-shell ratio, defects, moisture and kernel characteristics may be defined in the purchase specification. Values must be confirmed for each lot." },
+      { title: "Testing and documents", text: "When agreed, aflatoxin and other required tests can be arranged through a laboratory, with results linked to the relevant lot." },
+      { title: "Pre-shipment confirmation", text: "Samples, final specifications, packaging and documents are coordinated with the buyer before dispatch." }
+    ], cta: "Ask about product specifications", products: "Explore products", footer: "Quality review based on samples and agreed criteria" },
+    sourcing: { label: "Sourcing & preparation", title: "From product selection to order preparation", intro: "Sourcing starts by understanding the buyer's requirements. Variety, size, quality, volume and end use guide product selection and preparation.", blocks: [
+      { title: "Define requirements", text: "Variety, size or ounce, open-shell ratio, quality parameters, volume and destination are identified." },
+      { title: "Product matching", text: "Available options are reviewed against the requested specification. Samples can be coordinated when required." },
+      { title: "Sorting and preparation", text: "Sorting, grading and preparation can be coordinated according to the agreed order specification." },
+      { title: "Packaging", text: "Packaging format, net weight, palletization and labeling are agreed according to destination-market needs." }
+    ], cta: "Send your sourcing requirements", products: "Explore products", footer: "Preparation according to agreed specifications" },
+    export: { label: "Export services", title: "Trade coordination for international markets", intro: "For each export inquiry, product specifications, volume, destination, delivery terms and documentation requirements should be reviewed before confirmation.", blocks: [
+      { title: "Inquiry and specification", text: "The buyer shares product, size, quantity, packaging and destination so supply options and trade terms can be reviewed." },
+      { title: "Sample and quality approval", text: "When needed, samples and acceptance criteria are agreed before order confirmation." },
+      { title: "Commercial and delivery terms", text: "Price, transaction currency, delivery terms, schedule and responsibilities are negotiated case by case and recorded in the contract." },
+      { title: "Documents and logistics", text: "Origin documents, certificates, packaging and transport are reviewed according to destination requirements and applicable regulations." }
+    ], cta: "Discuss an export inquiry", products: "Explore products", footer: "Export cooperation subject to agreement and destination regulations" },
+    contact: { label: "Contact", title: "Looking for wholesale supply or a trade partner?", intro: "Send us the product, target quantity, quality requirements and destination country to start an inquiry.", blocks: [
+      { title: "WhatsApp", text: "Contact us directly on WhatsApp to start a conversation and share your order details." },
+      { title: "Instagram", text: "Follow Peste Online for visual updates and videos about our products and activities." },
+      { title: "Helpful inquiry details", text: "Include your company, destination, product, size, quantity, packaging and required timeline." }
+    ], cta: "Send a WhatsApp message", products: "Explore products", footer: "Wholesale and export inquiries" }
+  },
+  ar: {
+    about: { label: "من نحن", title: "صلة مباشرة بمصادر الفستق الإيراني", intro: "تقدم Peste Online الفستق الإيراني ولب الفستق للمشترين بالجملة والأسواق الدولية، مع التركيز على معرفة المنتج ووضوح المواصفات وتنسيق الطلبات.", blocks: [
+      { title: "معرفة المنتج من المصدر", text: "يساعد فهم الأصناف الإيرانية وخصائصها المشتري على اختيار المنتج المناسب لسوقه." },
+      { title: "تنسيق التوريد", text: "تتم مراجعة كل طلب وفق الصنف والحجم ومتطلبات الجودة والكمية المطلوبة." },
+      { title: "تعاون واضح", text: "يتم الاتفاق على المواصفات والعينات والتعبئة وشروط التسليم والمستندات قبل تأكيد الطلب." }
+    ], cta: "ناقش احتياجات الشراء", products: "استكشف المنتجات", footer: "توريد وتجارة الفستق الإيراني بالجملة" },
+    quality: { label: "مراقبة الجودة", title: "مواصفات واضحة لاتخاذ قرار شراء أفضل", intro: "يجب تقييم كل شحنة وفق عينة ومعايير متفق عليها مع المشتري. وتعتمد المواصفات النهائية على المنتج والحجم وسوق الوجهة وشروط الطلب.", blocks: [
+      { title: "فحص العينة والمظهر", text: "يمكن مراجعة العينات من حيث التجانس والمظهر والحجم والخصائص المتفق عليها." },
+      { title: "المعايير الفنية", text: "يمكن تحديد نسبة التفتح والمغلق والعيوب والرطوبة وخصائص اللب ضمن مواصفات الشراء، مع تأكيد القيم لكل شحنة." },
+      { title: "الفحوصات والمستندات", text: "عند الاتفاق، يمكن تنسيق فحص الأفلاتوكسين والفحوصات المطلوبة عبر مختبر وتقديم النتائج الخاصة بالشحنة." },
+      { title: "التأكيد قبل الشحن", text: "يتم تنسيق العينات والمواصفات النهائية والتعبئة والمستندات مع المشتري قبل الإرسال." }
+    ], cta: "استفسر عن مواصفات المنتج", products: "استكشف المنتجات", footer: "مراجعة الجودة وفق العينات والمعايير المتفق عليها" },
+    sourcing: { label: "التوريد والتجهيز", title: "من اختيار المنتج إلى تجهيز الطلب", intro: "يبدأ التوريد بفهم متطلبات المشتري. ويساعد الصنف والحجم والجودة والكمية والاستخدام النهائي في تحديد المنتج وطريقة التجهيز.", blocks: [
+      { title: "تحديد المتطلبات", text: "يتم تحديد الصنف والحجم ونسبة التفتح ومعايير الجودة والكمية والوجهة." },
+      { title: "مطابقة المنتج", text: "تتم مراجعة الخيارات المتاحة وفق المواصفات المطلوبة ويمكن تنسيق عينة عند الحاجة." },
+      { title: "الفرز والتجهيز", text: "يمكن تنسيق الفرز والتدريج والتجهيز وفق مواصفات الطلب المتفق عليها." },
+      { title: "التعبئة", text: "يتم الاتفاق على نوع التعبئة والوزن الصافي وطريقة الرص والملصقات وفق متطلبات سوق الوجهة." }
+    ], cta: "أرسل متطلبات التوريد", products: "استكشف المنتجات", footer: "التجهيز وفق المواصفات المتفق عليها" },
+    export: { label: "خدمات التصدير", title: "تنسيق تجاري للأسواق الدولية", intro: "يجب مراجعة مواصفات المنتج والكمية والوجهة وشروط التسليم ومتطلبات المستندات قبل تأكيد أي طلب تصدير.", blocks: [
+      { title: "الاستفسار والمواصفات", text: "يرسل المشتري نوع المنتج والحجم والكمية والتعبئة والوجهة لمراجعة خيارات التوريد والشروط." },
+      { title: "العينة واعتماد الجودة", text: "عند الحاجة، يتم الاتفاق على العينات ومعايير القبول قبل تأكيد الطلب." },
+      { title: "الشروط التجارية والتسليم", text: "يتم التفاوض على السعر والعملة وشروط التسليم والجدول والمسؤوليات لكل صفقة وتسجيلها في العقد." },
+      { title: "المستندات والنقل", text: "تتم مراجعة مستندات المنشأ والشهادات والتعبئة والنقل وفق متطلبات الوجهة والأنظمة المعمول بها." }
+    ], cta: "ناقش طلب التصدير", products: "استكشف المنتجات", footer: "التعاون التصديري وفق الاتفاق وأنظمة بلد الوجهة" },
+    contact: { label: "اتصل بنا", title: "هل تبحث عن توريد بالجملة أو شريك تجاري؟", intro: "أرسل نوع المنتج والكمية المطلوبة ومتطلبات الجودة وبلد الوجهة لبدء الاستفسار.", blocks: [
+      { title: "واتساب", text: "تواصل معنا مباشرة عبر واتساب لبدء المحادثة وإرسال تفاصيل الطلب." },
+      { title: "إنستغرام", text: "تابع Peste Online لمشاهدة الصور ومقاطع الفيديو الخاصة بالمنتجات والأنشطة." },
+      { title: "معلومات مفيدة للطلب", text: "يرجى ذكر اسم الشركة والوجهة والمنتج والحجم والكمية والتعبئة والموعد المطلوب." }
+    ], cta: "إرسال رسالة عبر واتساب", products: "استكشف المنتجات", footer: "استفسارات الجملة والتصدير" }
+  },
+  ru: {
+    about: { label: "О компании", title: "Прямой контакт с поставками иранских фисташек", intro: "Peste Online представляет иранские фисташки и ядра оптовым и международным покупателям. Мы уделяем внимание знанию продукта, точным спецификациям и координации заказа.", blocks: [
+      { title: "Знание продукта у источника", text: "Понимание иранских сортов и их особенностей помогает выбрать продукцию для целевого рынка." },
+      { title: "Координация поставок", text: "Каждый запрос рассматривается с учетом сорта, калибра, требований к качеству и объема." },
+      { title: "Прозрачное сотрудничество", text: "Спецификации, образцы, упаковка, условия поставки и документы согласуются до подтверждения заказа." }
+    ], cta: "Обсудить закупку", products: "Наша продукция", footer: "Оптовая торговля иранскими фисташками" },
+    quality: { label: "Контроль качества", title: "Четкие спецификации для обоснованной закупки", intro: "Каждая партия оценивается по образцу и критериям, согласованным с покупателем. Итоговые параметры зависят от продукта, калибра, рынка назначения и условий заказа.", blocks: [
+      { title: "Образец и внешний вид", text: "Образцы можно проверить на однородность, внешний вид, калибр и согласованные характеристики." },
+      { title: "Технические параметры", text: "В спецификации могут быть указаны доля раскрытых и закрытых орехов, дефекты, влажность и характеристики ядра. Значения подтверждаются для каждой партии." },
+      { title: "Испытания и документы", text: "По согласованию можно организовать анализ на афлатоксин и другие необходимые испытания в лаборатории с результатами по соответствующей партии." },
+      { title: "Подтверждение перед отгрузкой", text: "Образцы, окончательные параметры, упаковка и документы согласуются с покупателем до отправки." }
+    ], cta: "Уточнить характеристики", products: "Наша продукция", footer: "Контроль по образцам и согласованным критериям" },
+    sourcing: { label: "Закупка и подготовка", title: "От выбора продукта до подготовки заказа", intro: "Закупка начинается с понимания требований покупателя. Сорт, калибр, качество, объем и назначение определяют выбор и подготовку продукции.", blocks: [
+      { title: "Определение требований", text: "Уточняются сорт, калибр или унция, доля раскрытых орехов, параметры качества, объем и страна назначения." },
+      { title: "Подбор продукции", text: "Доступные варианты сравниваются с запрошенной спецификацией. При необходимости согласуется образец." },
+      { title: "Сортировка и подготовка", text: "Сортировка, калибровка и подготовка могут быть организованы согласно согласованной спецификации." },
+      { title: "Упаковка", text: "Формат упаковки, вес нетто, паллетирование и маркировка согласуются с учетом рынка назначения." }
+    ], cta: "Отправить требования к поставке", products: "Наша продукция", footer: "Подготовка по согласованной спецификации" },
+    export: { label: "Экспортные услуги", title: "Торговая координация для международных рынков", intro: "Перед подтверждением экспортного заказа необходимо проверить спецификацию, объем, страну назначения, условия поставки и требования к документам.", blocks: [
+      { title: "Запрос и спецификация", text: "Покупатель сообщает продукт, калибр, количество, упаковку и страну назначения для проверки поставки и условий." },
+      { title: "Образец и согласование качества", text: "При необходимости образцы и критерии приемки согласуются до подтверждения заказа." },
+      { title: "Коммерческие условия и поставка", text: "Цена, валюта сделки, условия поставки, график и ответственность сторон согласуются отдельно и фиксируются в контракте." },
+      { title: "Документы и логистика", text: "Документы происхождения, сертификаты, упаковка и перевозка проверяются с учетом требований страны назначения и применимых правил." }
+    ], cta: "Обсудить экспортный запрос", products: "Наша продукция", footer: "Экспортное сотрудничество по соглашению и правилам страны назначения" },
+    contact: { label: "Контакты", title: "Ищете оптового поставщика или торгового партнера?", intro: "Отправьте название продукта, необходимое количество, требования к качеству и страну назначения, чтобы начать диалог.", blocks: [
+      { title: "WhatsApp", text: "Свяжитесь с нами напрямую в WhatsApp и отправьте детали заказа." },
+      { title: "Instagram", text: "Подписывайтесь на Peste Online, чтобы смотреть фотографии и видео продукции и нашей деятельности." },
+      { title: "Данные для запроса", text: "Укажите компанию, страну назначения, продукт, калибр, количество, упаковку и желаемые сроки." }
+    ], cta: "Написать в WhatsApp", products: "Наша продукция", footer: "Оптовые и экспортные запросы" }
+  },
+  zh: {
+    about: { label: "关于我们", title: "连接伊朗开心果产地与全球买家", intro: "Peste Online 面向批发及国际买家介绍伊朗开心果和果仁，注重产品知识、规格透明和订单协调。", blocks: [
+      { title: "了解产地产品", text: "了解伊朗不同品种及其特点，有助于买家根据目标市场选择产品。" },
+      { title: "供应协调", text: "我们根据品种、规格、质量要求和采购数量评估每项询盘。" },
+      { title: "清晰合作", text: "订单确认前，与买家沟通规格、样品、包装、交货条件及所需文件。" }
+    ], cta: "沟通采购需求", products: "查看产品", footer: "伊朗开心果批发与贸易" },
+    quality: { label: "质量控制", title: "规格清晰，采购决策更有依据", intro: "每批产品应依据样品和买卖双方认可的标准进行评估。最终规格取决于产品、粒度、目的市场和订单条件。", blocks: [
+      { title: "样品与外观检查", text: "可根据均匀度、外观、粒度及双方约定的产品特征检查样品。" },
+      { title: "技术指标", text: "采购规格可包括开口率、闭口率、缺陷、含水量和果仁特征，具体数值需按每批货物确认。" },
+      { title: "检测与文件", text: "经双方约定，可通过实验室安排黄曲霉毒素及其他所需检测，并提供对应批次的结果。" },
+      { title: "发货前确认", text: "发货前与买家确认样品、最终规格、包装和相关文件。" }
+    ], cta: "咨询产品规格", products: "查看产品", footer: "依据样品和约定标准进行质量审核" },
+    sourcing: { label: "采购与加工准备", title: "从产品选择到订单准备", intro: "供应流程始于了解买方需求。品种、粒度、质量、数量和最终用途共同决定产品选择与准备方式。", blocks: [
+      { title: "明确采购需求", text: "确认品种、粒度或盎司、开口率、质量指标、数量和目的地。" },
+      { title: "匹配产品", text: "根据所需规格评估可供选择的产品，必要时可协调提供样品。" },
+      { title: "分选与准备", text: "可根据双方确认的订单规格协调分选、分级和加工准备。" },
+      { title: "包装", text: "根据目的市场要求协商包装形式、净重、托盘方式和标签。" }
+    ], cta: "提交采购需求", products: "查看产品", footer: "按照双方确认的规格准备产品" },
+    export: { label: "出口服务", title: "面向国际市场的贸易协调", intro: "确认出口订单前，应核对产品规格、数量、目的地、交货条件和文件要求。", blocks: [
+      { title: "询盘与规格", text: "买方提供产品、粒度、数量、包装和目的地，以便评估供应方案及贸易条件。" },
+      { title: "样品与质量确认", text: "如有需要，在确认订单前约定样品和验收标准。" },
+      { title: "商务与交货条件", text: "价格、交易货币、交货条件、时间安排及双方责任逐单协商并写入合同。" },
+      { title: "文件与物流", text: "根据目的地要求及适用法规审核原产地文件、证书、包装和运输方式。" }
+    ], cta: "咨询出口合作", products: "查看产品", footer: "出口合作以双方约定及目的地法规为准" },
+    contact: { label: "联系我们", title: "寻找批发供应商或贸易合作伙伴？", intro: "请发送产品名称、采购数量、质量要求和目的地国家，以便开始沟通。", blocks: [
+      { title: "WhatsApp", text: "通过 WhatsApp 直接联系我们并发送订单信息。" },
+      { title: "Instagram", text: "关注 Peste Online，查看产品及业务活动的图片和视频。" },
+      { title: "询盘信息", text: "请提供公司、目的地、产品、粒度、数量、包装和期望交货时间。" }
+    ], cta: "发送 WhatsApp 消息", products: "查看产品", footer: "批发与出口业务咨询" }
+  }
+};
+
+const sectionOrder: Section[] = ["about", "quality", "sourcing", "export", "contact"];
+const icons = [Leaf, Microscope, Boxes, Truck];
+
+export default function CorporatePage({ language, section }: { language: Language; section: Section }) {
+  const t = copy[language][section];
+  const rtl = language === "fa" || language === "ar";
+  const prefix = language === "fa" ? "" : `/${language}`;
+  const paths: Record<Section, string> = { about: "about", quality: "quality", sourcing: "sourcing", export: "export-services", contact: "contact" };
+  const labels = copy[language];
+  useEffect(() => {
+    document.title = `${t.title} | Peste Online`;
+    document.documentElement.lang = language;
+    document.documentElement.dir = rtl ? "rtl" : "ltr";
+    const meta = document.querySelector('meta[name="description"]') || document.createElement("meta");
+    meta.setAttribute("name", "description");
+    meta.setAttribute("content", t.intro);
+    if (!meta.parentElement) document.head.appendChild(meta);
+    let canonical = document.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
+    if (!canonical) { canonical = document.createElement("link"); canonical.rel = "canonical"; document.head.appendChild(canonical); }
+    canonical.href = `${window.location.origin}${prefix}/${paths[section]}`;
+    return () => { document.documentElement.lang = "fa"; document.documentElement.dir = "rtl"; };
+  }, [language, prefix, rtl, section, t]);
+  const message = encodeURIComponent(`Peste Online inquiry\nTopic: ${t.label}\nPlease share more information.`);
+  return <main dir={rtl ? "rtl" : "ltr"} className="min-h-screen bg-[#f7faf7] text-[#173c2c]">
+    <div className="border-b border-[#e1eae3] bg-white"><div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 text-xs text-[#708477]">
+      <Link to={prefix || "/"} className="font-black tracking-wide text-[#174d39]">PESTE<span className="text-[#20865c]">ONLINE</span></Link>
+      <div className="flex flex-wrap items-center gap-2">{languages.map((item) => <Link key={item.code} to={item.code === "fa" ? `/${paths[section]}` : `/${item.code}/${paths[section]}`} className={`rounded-full px-3 py-1.5 ${item.code === language ? "bg-[#174d39] text-white" : "bg-[#eef4ef] hover:bg-[#dfece2]"}`}>{item.label}</Link>)}</div>
+    </div></div>
+    <header className="sticky top-0 z-30 border-b border-[#e1eae3] bg-white/90 backdrop-blur"><div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-4">
+      <nav className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-[#587163]">{sectionOrder.map((key) => <Link key={key} to={`${prefix}/${paths[key]}`} className={key === section ? "font-black text-[#176341]" : "hover:text-[#176341]"}>{labels[key].label}</Link>)}</nav>
+      <Link to={prefix || "/"} className="text-xs font-bold text-[#176341]">{t.products} <ArrowLeft className="inline" size={14}/></Link>
+    </div></header>
+    <section className="relative overflow-hidden bg-[#12271d] px-4 py-20 text-white md:py-28">
+      <div className="absolute -left-24 -top-32 h-96 w-96 rounded-full border border-[#d7b86e]/20"/><div className="absolute -left-10 -top-16 h-64 w-64 rounded-full border border-[#d7b86e]/15"/>
+      <div className="relative mx-auto max-w-7xl"><p className="text-xs font-black tracking-[.25em] text-[#a8d1b3]">{t.label.toUpperCase()} · PESTE ONLINE</p><h1 className="mt-6 max-w-4xl text-4xl font-black leading-tight md:text-6xl">{t.title}</h1><p className="mt-7 max-w-3xl text-base leading-9 text-white/70 md:text-lg">{t.intro}</p>
+        <div className="mt-9 flex flex-wrap gap-3"><a href={`${whatsapp}?text=${message}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-3 rounded-full bg-[#a8d1b3] px-7 py-4 font-black text-[#143b2a]">{t.cta}<MessageCircle size={18}/></a><Link to={`${prefix || ""}/shop`} className="inline-flex items-center gap-3 rounded-full border border-white/25 px-7 py-4 font-bold text-white">{t.products}<ArrowUpRight size={17}/></Link></div>
+      </div>
+    </section>
+    <section className="mx-auto max-w-7xl px-4 py-16 md:py-24"><div className="grid gap-5 md:grid-cols-2">{t.blocks.map((block, index) => { const Icon = icons[index % icons.length]; return <article key={block.title} className="rounded-3xl border border-[#e0eae3] bg-white p-7 shadow-[0_8px_28px_rgba(16,54,36,.045)] md:p-9"><span className="grid h-12 w-12 place-items-center rounded-2xl bg-[#edf5ef] text-[#176341]"><Icon size={23}/></span><h2 className="mt-6 text-xl font-black">{block.title}</h2><p className="mt-4 text-sm leading-8 text-[#64796d]">{block.text}</p></article>; })}</div></section>
+    <section className="mx-auto max-w-7xl px-4 pb-16"><div className="flex flex-col items-start justify-between gap-6 rounded-[2rem] bg-[#eaf3ec] p-8 md:flex-row md:items-center md:p-12"><div><p className="text-xs font-black tracking-widest text-[#20865c]">PESTE ONLINE · WHOLESALE</p><h2 className="mt-3 text-2xl font-black">{t.cta}</h2><p className="mt-3 max-w-2xl text-sm leading-7 text-[#64796d]">{t.intro}</p></div><a href={`${whatsapp}?text=${message}`} target="_blank" rel="noreferrer" className="inline-flex shrink-0 items-center gap-3 rounded-full bg-[#176341] px-7 py-4 text-sm font-black text-white"><MessageCircle size={18}/>{t.cta}</a></div></section>
+    <footer className="border-t border-[#e0eae3] bg-white px-4 py-9"><div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 text-xs text-[#74877c]"><div><p className="text-lg font-black text-[#174d39]">PESTE<span className="text-[#20865c]">ONLINE</span></p><p className="mt-2">{t.footer}</p></div><div className="flex gap-5"><a href={whatsapp} target="_blank" rel="noreferrer">WhatsApp</a><a href={instagram} target="_blank" rel="noreferrer">Instagram</a><Link to={prefix || "/"}>{t.products}</Link></div></div></footer>
+  </main>;
+}
