@@ -1,6 +1,7 @@
 {
   "name": "pesteonline1",
   "compatibility_date": "2026-07-18",
+  "previews": {},
   "assets": {
     "directory": "./out",
     "not_found_handling": "single-page-application"
