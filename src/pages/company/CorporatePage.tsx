@@ -176,6 +176,7 @@ export default function CorporatePage({ language, section }: { language: Languag
   const [publishedCopy, setPublishedCopy] = useState<PageCopy | null>(null);
   useEffect(() => {
     let active = true;
+    setPublishedCopy(null);
     supabase.from("site_content")
       .select("title,intro,blocks,cta,products_label,footer_text")
       .eq("page_key", section).eq("language_code", language).eq("is_published", true)
