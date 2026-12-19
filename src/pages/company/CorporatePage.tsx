@@ -191,7 +191,10 @@ export default function CorporatePage({ language, section }: { language: Languag
           blocks: blocks.length ? blocks : fallback.blocks,
           cta: data.cta || fallback.cta,
           products: data.products_label || fallback.products,
-          footer: data.footer_text || fallback.footer,\n          heroImage: data.hero_image_url || undefined,\n          gallery: Array.isArray(data.gallery_urls) ? data.gallery_urls : [],\n          video: data.video_url || undefined,
+          footer: data.footer_text || fallback.footer,
+          heroImage: data.hero_image_url || undefined,
+          gallery: Array.isArray(data.gallery_urls) ? data.gallery_urls : [],
+          video: data.video_url || undefined,
         });
       });
     return () => { active = false; };
