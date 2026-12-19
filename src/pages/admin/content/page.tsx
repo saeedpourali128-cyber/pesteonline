@@ -14,6 +14,7 @@ type Block = { title: string; text: string };
 type Draft = {
   title: string; intro: string; blocks: Block[]; cta: string;
   products_label: string; footer_text: string; is_published: boolean;
+  hero_image_url: string; gallery_urls: string[]; video_url: string;
 };
 const emptyDraft = (): Draft => ({
   title: "", intro: "", blocks: [], cta: "", products_label: "", footer_text: "", is_published: false,
