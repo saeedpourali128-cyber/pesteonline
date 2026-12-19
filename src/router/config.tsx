@@ -9,6 +9,7 @@ const corporatePath = { about: "about", quality: "quality", sourcing: "sourcing"
 const ShopPage = lazy(() => import("../pages/shop/ShopPage"));
 const ShopProductPage = lazy(() => import("../pages/shop/ProductPage"));
 const AdminShop = lazy(() => import("../pages/admin/shop/page"));
+const AdminSiteContent = lazy(() => import("../pages/admin/content/page"));
 const NotFound = lazy(() => import("../pages/NotFound"));
 const PistachioTypePage = lazy(() => import("../pages/pistachio-type/page"));
 const NewsPage = lazy(() => import("../pages/news/page"));
@@ -52,6 +53,7 @@ const routes: RouteObject[] = [
     children: [
       { index: true, element: <Suspense fallback={<div className="flex min-h-[45vh] items-center justify-center" dir="rtl" role="status"><div className="text-sm text-gray-500">در حال بارگذاری...</div></div>}><AdminDashboard /></Suspense> },
       { path: "shop", element: <Suspense fallback={<div className="flex min-h-[45vh] items-center justify-center" dir="rtl" role="status"><div className="text-sm text-gray-500">در حال بارگذاری...</div></div>}><AdminShop /></Suspense> },
+      { path: "content", element: <Suspense fallback={<div className="flex min-h-[45vh] items-center justify-center" dir="rtl" role="status"><div className="text-sm text-gray-500">در حال بارگذاری...</div></div>}><AdminSiteContent /></Suspense> },
       { path: "articles", element: <Suspense fallback={<div className="flex min-h-[45vh] items-center justify-center" dir="rtl" role="status"><div className="text-sm text-gray-500">در حال بارگذاری...</div></div>}><AdminArticles /></Suspense> },
       { path: "analytics", element: <Suspense fallback={<div className="flex min-h-[45vh] items-center justify-center" dir="rtl" role="status"><div className="text-sm text-gray-500">در حال بارگذاری...</div></div>}><AdminAnalytics /></Suspense> },
       { path: "settings", element: <Suspense fallback={<div className="flex min-h-[45vh] items-center justify-center" dir="rtl" role="status"><div className="text-sm text-gray-500">در حال بارگذاری...</div></div>}><AdminSettings /></Suspense> },
