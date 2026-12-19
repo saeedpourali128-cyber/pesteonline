@@ -46,7 +46,7 @@ export default function NewsPage() {
   const activeCategory = searchParams.get("category") || "all";
 
   useEffect(() => {
-    document.title = "اخبار بازار پسته | آخرین اخبار قیمت، صادرات و تولید پسته ایران | PesteOnline";
+    document.title = "مقالات و اخبار صنعت پسته ایران | تولید، فرآوری و صادرات | PesteOnline";
 
     let active = true;
     void getPublishedArticles(["news", "article"])
@@ -107,15 +107,13 @@ export default function NewsPage() {
   const breadcrumbLd = generateBreadcrumbJsonLd([{ name: "صفحه اصلی", item: "/" }, { name: "اخبار بازار پسته" }]);
   const collectionLd = generateCollectionPageJsonLd(
     "اخبار بازار پسته | PesteOnline",
-    "آرشیو کامل اخبار بازار پسته ایران - آخرین اخبار قیمت، صادرات، تولید و تحلیل بازار پسته. مرجع خبری تخصصی صنعت پسته ایران.",
+    "مقالات و اخبار صنعت پسته ایران درباره تولید، فرآوری، کیفیت، بسته‌بندی و صادرات.",
     "/news"
   );
 
   const relatedLinks = [
-    { text: "قیمت روز پسته ایران", href: "/#prices", title: "قیمت لحظه‌ای انواع پسته ایران" },
-    { text: "تحلیل کارشناسی بازار پسته", href: "/analysis", title: "تحلیل‌های کارشناسی بازار پسته" },
-    { text: "قیمت پسته اکبری", href: "/akbari", title: "قیمت روز پسته اکبری" },
-    { text: "قیمت پسته کله قوچی", href: "/kaleh-ghouchi", title: "قیمت روز پسته کله قوچی" },
+    { text: "پسته اکبری", href: "/akbari", title: "معرفی پسته اکبری" },
+    { text: "پسته کله قوچی", href: "/kaleh-ghouchi", title: "معرفی پسته کله قوچی" },
   ];
 
   return (
@@ -136,7 +134,7 @@ export default function NewsPage() {
                 <strong>اخبار بازار پسته</strong>
               </h1>
               <p className="text-sm md:text-base text-foreground-500 font-light max-w-xl leading-relaxed">
-                آخرین اخبار <strong>قیمت پسته</strong>، <strong>صادرات</strong>، <strong>تولید</strong> و <strong>تحلیل بازار پسته ایران</strong> — پوشش جامع و به‌روز صنعت پسته
+                مقالات و اخبار <strong>تولید</strong>، <strong>فرآوری</strong>، <strong>صادرات</strong> و <strong>صنعت پسته ایران</strong> — معرفی محصولات و دانش تخصصی صنعت پسته
               </p>
             </ScrollReveal>
           </div>

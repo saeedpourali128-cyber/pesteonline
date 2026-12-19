@@ -1,4 +1,5 @@
 import { useSiteDesign } from "@/lib/site-design";
+import { Link } from "react-router-dom";
 
 const alignClasses = {
   right: "items-start text-right",
@@ -83,6 +84,10 @@ export default function HeroSection() {
                     : "justify-start"
               }`}
             >
+              <Link to="/shop" className="flex items-center gap-2 bg-emerald-500 hover:bg-emerald-400 rounded-full px-5 py-2.5 text-slate-950 text-base font-bold cursor-pointer whitespace-nowrap transition-colors shadow-lg">
+                <i className="ri-shopping-bag-3-line w-5 h-5 flex items-center justify-center" />
+                <span>خرید آنلاین پسته</span>
+              </Link>
               {hero.secondaryButtonText && (
                 <a
                   href={hero.secondaryButtonLink || "#prices"}

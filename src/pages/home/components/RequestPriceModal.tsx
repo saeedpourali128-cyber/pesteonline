@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 
 interface RequestPriceModalProps {
   onClose: () => void;
@@ -51,6 +51,11 @@ export default function RequestPriceModal({ onClose }: RequestPriceModalProps) {
     phone: "",
   });
 
+  const handleClose = useCallback(() => {
+    setVisible(false);
+    setTimeout(onClose, 200);
+  }, [onClose]);
+
   useEffect(() => {
     requestAnimationFrame(() => setVisible(true));
     const handleEsc = (e: KeyboardEvent) => {
@@ -62,12 +67,7 @@ export default function RequestPriceModal({ onClose }: RequestPriceModalProps) {
       document.removeEventListener("keydown", handleEsc);
       document.body.style.overflow = "";
     };
-  }, []);
-
-  function handleClose() {
-    setVisible(false);
-    setTimeout(onClose, 200);
-  }
+  }, [handleClose]);
 
   function handleOverlayClick(e: React.MouseEvent) {
     if (e.target === overlayRef.current) handleClose();

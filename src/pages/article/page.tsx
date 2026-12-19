@@ -302,9 +302,7 @@ export default function ArticlePage() {
                 <RelatedContentLinks
                   variant="light"
                   links={[
-                    { text: "قیمت روز پسته", href: "/#prices", title: "قیمت روز انواع پسته" },
                     { text: "آرشیو اخبار", href: "/news", title: "آخرین اخبار بازار پسته" },
-                    { text: "تحلیل‌های بازار", href: "/analysis", title: "تحلیل کارشناسی بازار پسته" },
                   ]}
                 />
               </ScrollReveal>
