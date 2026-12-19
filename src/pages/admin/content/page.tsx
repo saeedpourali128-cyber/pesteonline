@@ -16,7 +16,8 @@ type Draft = {
   products_label: string; footer_text: string; is_published: boolean;
 };
 const emptyDraft = (): Draft => ({
-  title: "", intro: "", blocks: [], cta: "", products_label: "", footer_text: "", is_published: false,\n  hero_image_url: "", gallery_urls: [], video_url: "",
+  title: "", intro: "", blocks: [], cta: "", products_label: "", footer_text: "", is_published: false,
+  hero_image_url: "", gallery_urls: [], video_url: "",
 });
 const pagePath: Record<string, string> = {
   about: "about", quality: "quality", sourcing: "sourcing",
@@ -28,7 +29,8 @@ export default function AdminSiteContent() {
   const [language, setLanguage] = useState("fa");
   const [draft, setDraft] = useState<Draft>(emptyDraft());
   const [loading, setLoading] = useState(false);
-  const [saving, setSaving] = useState(false);\n  const [uploading, setUploading] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [uploading, setUploading] = useState(false);
   const [notice, setNotice] = useState("");
 
   const load = useCallback(async () => {
@@ -45,7 +47,9 @@ export default function AdminSiteContent() {
         title: data.title || "", intro: data.intro || "",
         blocks: Array.isArray(data.blocks) ? data.blocks as Block[] : [],
         cta: data.cta || "", products_label: data.products_label || "",
-        footer_text: data.footer_text || "", is_published: Boolean(data.is_published),\n        hero_image_url: data.hero_image_url || "", gallery_urls: Array.isArray(data.gallery_urls) ? data.gallery_urls : [],\n        video_url: data.video_url || "",
+        footer_text: data.footer_text || "", is_published: Boolean(data.is_published),
+        hero_image_url: data.hero_image_url || "", gallery_urls: Array.isArray(data.gallery_urls) ? data.gallery_urls : [],
+        video_url: data.video_url || "",
       });
       setNotice("محتوای ذخیره‌شده بارگذاری شد.");
     } else {
@@ -72,7 +76,9 @@ export default function AdminSiteContent() {
       title: draft.title.trim(), intro: draft.intro.trim(),
       blocks: draft.blocks.filter((block) => block.title.trim() && block.text.trim()),
       cta: draft.cta.trim(), products_label: draft.products_label.trim(),
-      footer_text: draft.footer_text.trim(), is_published: draft.is_published,\n      hero_image_url: draft.hero_image_url.trim() || null, gallery_urls: draft.gallery_urls,\n      video_url: draft.video_url.trim() || null,
+      footer_text: draft.footer_text.trim(), is_published: draft.is_published,
+      hero_image_url: draft.hero_image_url.trim() || null, gallery_urls: draft.gallery_urls,
+      video_url: draft.video_url.trim() || null,
     };
     const { error } = await supabase.from("site_content")
       .upsert(payload, { onConflict: "page_key,language_code" });
@@ -114,7 +120,8 @@ export default function AdminSiteContent() {
     setUploading(false);
     event.target.value = "";
   };
-\n  const addBlock = () => update("blocks", [...draft.blocks, { title: "", text: "" }]);
+
+  const addBlock = () => update("blocks", [...draft.blocks, { title: "", text: "" }]);
   const editBlock = (index: number, key: keyof Block, value: string) =>
     update("blocks", draft.blocks.map((block, i) => i === index ? { ...block, [key]: value } : block));
 
