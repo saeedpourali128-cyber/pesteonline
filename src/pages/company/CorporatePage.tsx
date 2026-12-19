@@ -6,7 +6,7 @@ import { ArrowLeft, ArrowUpRight, Boxes, Leaf, MessageCircle, Microscope, Truck 
 type Language = "fa" | "en" | "ar" | "ru" | "zh";
 type Section = "about" | "quality" | "sourcing" | "export" | "contact";
 type Block = { title: string; text: string };
-type PageCopy = { label: string; title: string; intro: string; blocks: Block[]; cta: string; products: string; footer: string };
+type PageCopy = { label: string; title: string; intro: string; blocks: Block[]; cta: string; products: string; footer: string; heroImage?: string; gallery?: string[]; video?: string };
 
 const whatsapp = "https://wa.me/989300299373";
 const instagram = "https://instagram.com/saeedpourali10";
@@ -178,7 +178,7 @@ export default function CorporatePage({ language, section }: { language: Languag
     let active = true;
     setPublishedCopy(null);
     supabase.from("site_content")
-      .select("title,intro,blocks,cta,products_label,footer_text")
+      .select("title,intro,blocks,cta,products_label,footer_text,hero_image_url,gallery_urls,video_url")
       .eq("page_key", section).eq("language_code", language).eq("is_published", true)
       .maybeSingle()
       .then(({ data }) => {
@@ -191,7 +191,7 @@ export default function CorporatePage({ language, section }: { language: Languag
           blocks: blocks.length ? blocks : fallback.blocks,
           cta: data.cta || fallback.cta,
           products: data.products_label || fallback.products,
-          footer: data.footer_text || fallback.footer,
+          footer: data.footer_text || fallback.footer,\n          heroImage: data.hero_image_url || undefined,\n          gallery: Array.isArray(data.gallery_urls) ? data.gallery_urls : [],\n          video: data.video_url || undefined,
         });
       });
     return () => { active = false; };
@@ -231,6 +231,8 @@ export default function CorporatePage({ language, section }: { language: Languag
       </div>
     </section>
     <section className="mx-auto max-w-7xl px-4 py-16 md:py-24"><div className="grid gap-5 md:grid-cols-2">{t.blocks.map((block, index) => { const Icon = icons[index % icons.length]; return <article key={block.title} className="rounded-3xl border border-[#e0eae3] bg-white p-7 shadow-[0_8px_28px_rgba(16,54,36,.045)] md:p-9"><span className="grid h-12 w-12 place-items-center rounded-2xl bg-[#edf5ef] text-[#176341]"><Icon size={23}/></span><h2 className="mt-6 text-xl font-black">{block.title}</h2><p className="mt-4 text-sm leading-8 text-[#64796d]">{block.text}</p></article>; })}</div></section>
+    {t.video && <section className="mx-auto max-w-5xl px-4 pb-16"><div className="overflow-hidden rounded-3xl border border-[#e0eae3] bg-black shadow-lg"><video src={t.video} controls playsInline preload="metadata" className="max-h-[560px] w-full"/></div></section>}
+    {t.gallery && t.gallery.length > 0 && <section className="mx-auto max-w-7xl px-4 pb-16"><div className="mb-6"><p className="text-xs font-black tracking-widest text-[#20865c]">PESTE ONLINE · GALLERY</p><h2 className="mt-2 text-2xl font-black">{t.label}</h2></div><div className="grid grid-cols-2 gap-4 md:grid-cols-3">{t.gallery.map((url, index) => <img key={url} src={url} alt={`${t.label} ${index + 1}`} loading="lazy" className="h-52 w-full rounded-2xl object-cover md:h-64"/> )}</div></section>}
     <section className="mx-auto max-w-7xl px-4 pb-16"><div className="flex flex-col items-start justify-between gap-6 rounded-[2rem] bg-[#eaf3ec] p-8 md:flex-row md:items-center md:p-12"><div><p className="text-xs font-black tracking-widest text-[#20865c]">PESTE ONLINE · WHOLESALE</p><h2 className="mt-3 text-2xl font-black">{t.cta}</h2><p className="mt-3 max-w-2xl text-sm leading-7 text-[#64796d]">{t.intro}</p></div><a href={`${whatsapp}?text=${message}`} target="_blank" rel="noreferrer" className="inline-flex shrink-0 items-center gap-3 rounded-full bg-[#176341] px-7 py-4 text-sm font-black text-white"><MessageCircle size={18}/>{t.cta}</a></div></section>
     <footer className="border-t border-[#e0eae3] bg-white px-4 py-9"><div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 text-xs text-[#74877c]"><div><p className="text-lg font-black text-[#174d39]">PESTE<span className="text-[#20865c]">ONLINE</span></p><p className="mt-2">{t.footer}</p></div><div className="flex gap-5"><a href={whatsapp} target="_blank" rel="noreferrer">WhatsApp</a><a href={instagram} target="_blank" rel="noreferrer">Instagram</a><Link to={prefix || "/"}>{t.products}</Link></div></div></footer>
   </main>;
