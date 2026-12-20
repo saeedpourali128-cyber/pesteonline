@@ -80,7 +80,7 @@ export default function Home() {
         <div className="mx-auto flex min-h-[620px] max-w-[1440px] items-center px-5 py-24 md:min-h-[690px] md:px-10">
           <div className="max-w-[780px] text-white">
             <div className="mb-8 flex items-center gap-3 text-[10px] font-bold tracking-[.32em] text-[#d7c18d]"><span className="h-px w-10 bg-[#d7c18d]" /> FROM IRAN TO GLOBAL MARKETS</div>
-            <h1 className="max-w-[760px] text-4xl font-black leading-[1.55] tracking-tight md:text-6xl lg:text-7xl">پیوندی مستقیم با <span className="text-[#d7c18d]">پسته ایرانی</span></h1>
+            <h1 className="max-w-[760px] text-4xl font-black leading-[1.55] tracking-tight md:text-6xl lg:text-7xl">پسته ایرانی، از مزرعه تا بازار جهانی</h1>
             <p className="mt-7 max-w-[620px] text-sm leading-9 text-white/75 md:text-base md:leading-10">معرفی، تأمین و هماهنگی عرضه عمده پسته و مغز پسته ایرانی برای خریداران و بازارهای بین‌المللی؛ با تمرکز بر شناخت محصول، شفافیت مشخصات و ارتباط تجاری مستقیم.</p>
             <div className="mt-10 flex flex-wrap gap-3">
               <a href="#who-we-are" className="inline-flex items-center gap-3 bg-[#d5bf8b] px-7 py-4 text-xs font-black text-[#18392c] transition hover:bg-white">آشنایی با مجموعه <ArrowLeft size={17} /></a>
