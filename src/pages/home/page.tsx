@@ -1,5 +1,4 @@
 import { Link } from "react-router-dom";
-import { productImage } from "@/lib/catalogLocale";
 import {
   ArrowLeft,
   ArrowUpLeft,
@@ -16,6 +15,16 @@ import {
 
 const whatsapp = "https://wa.me/989300299373";
 const instagram = "https://instagram.com/saeedpourali10";
+
+const media = {
+  "portrait": "https://dgaknvzguxrdfgtrrtis.supabase.co/storage/v1/object/public/site-assets/peste%20online/New%20folder/01-founder/saeed-pourali.webp",
+  "lab": "https://dgaknvzguxrdfgtrrtis.supabase.co/storage/v1/object/public/site-assets/peste%20online/New%20folder/02-quality/laboratory.webp",
+  "shell1": "https://dgaknvzguxrdfgtrrtis.supabase.co/storage/v1/object/public/site-assets/peste%20online/New%20folder/03-products/pistachio-in-shell/in-shell-pistachio-01.webp",
+  "shell2": "https://dgaknvzguxrdfgtrrtis.supabase.co/storage/v1/object/public/site-assets/peste%20online/New%20folder/03-products/pistachio-in-shell/in-shell-pistachio-02.webp",
+  "kernel1": "https://dgaknvzguxrdfgtrrtis.supabase.co/storage/v1/object/public/site-assets/peste%20online/New%20folder/03-products/pistachio-kernels/kernel-bowl-01.webp",
+  "kernel2": "https://dgaknvzguxrdfgtrrtis.supabase.co/storage/v1/object/public/site-assets/peste%20online/New%20folder/03-products/pistachio-kernels/kernel-bowl-02.webp",
+  "akbari": "https://dgaknvzguxrdfgtrrtis.supabase.co/storage/v1/object/public/site-assets/peste%20online/New%20folder/03-products/akbari/akbari-pistachio.webp"
+};
 
 const products = [
   { slug: "akbari", name: "پسته اکبری", en: "AKBARI", desc: "دانه‌های کشیده و درشت برای بازارهای ممتاز", number: "01" },
@@ -74,7 +83,7 @@ export default function Home() {
       </header>
 
       <section className="relative isolate min-h-[620px] overflow-hidden bg-[#132b22] md:min-h-[690px]">
-        <img src={productImage("fandoghi")} alt="نمای نزدیک پسته ایرانی" fetchPriority="high" decoding="async" className="absolute inset-0 -z-20 h-full w-full object-cover opacity-45" />
+        <img src={media.shell1} alt="نمای نزدیک پسته ایرانی" fetchPriority="high" decoding="async" className="absolute inset-0 -z-20 h-full w-full object-cover opacity-45" />
         <div className="absolute inset-0 -z-10 bg-gradient-to-l from-[#10271f]/95 via-[#10271f]/75 to-[#10271f]/25" />
         <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#10271f]/45 via-transparent to-[#10271f]/15" />
         <div className="mx-auto flex min-h-[620px] max-w-[1440px] items-center px-5 py-24 md:min-h-[690px] md:px-10">
@@ -99,7 +108,7 @@ export default function Home() {
       <section id="who-we-are" className="scroll-mt-24 bg-[#fbfcf9]">
         <div className="mx-auto grid max-w-[1440px] gap-12 px-5 py-24 md:grid-cols-[.8fr_1.2fr] md:gap-20 md:px-10 md:py-32">
           <div className="relative min-h-[330px] overflow-hidden bg-[#dfe8dc] md:min-h-[480px]">
-            <img src={productImage("akbari")} alt="پسته ایرانی برای عرضه عمده" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
+            <img src={media.akbari} alt="پسته ایرانی برای عرضه عمده" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
             <div className="absolute bottom-0 right-0 bg-[#173b2d] px-6 py-5 text-white"><span className="block text-[9px] tracking-[.25em] text-[#d7c18d]">OUR APPROACH</span><span className="mt-2 block text-sm font-bold">شناخت محصول از مبدأ</span></div>
           </div>
           <div className="flex flex-col justify-center">
@@ -146,7 +155,7 @@ export default function Home() {
             {products.map((product) => (
               <Link key={product.slug} to={product.slug === "kernel" ? "/kernel" : `/${product.slug}`} className="group block">
                 <div className="relative aspect-[1.25/1] overflow-hidden bg-[#e8ede5]">
-                  <img src={productImage(product.slug === "kernel" ? "pistachio-kernels" : product.slug)} alt={product.name} loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.04]" />
+                  <img src={product.slug === "kernel" ? media.kernel1 : product.slug === "akbari" ? media.akbari : media.shell1} alt={product.name} loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.04]" />
                   <span className="absolute right-4 top-4 bg-[#fbfcf9]/95 px-3 py-2 text-[9px] font-black tracking-[.2em] text-[#1d6245]">{product.number} / 06</span>
                 </div>
                 <div className="flex items-start justify-between gap-4 border-b border-[#dfe5dc] py-5">
