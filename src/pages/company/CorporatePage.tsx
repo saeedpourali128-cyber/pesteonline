@@ -12,6 +12,16 @@ const paths: Record<Section, string> = { about: "about", quality: "quality", sou
 
 const whatsapp = "https://wa.me/989300299373";
 const instagram = "https://instagram.com/saeedpourali10";
+
+const media = {
+  "portrait": "https://dgaknvzguxrdfgtrrtis.supabase.co/storage/v1/object/public/site-assets/peste%20online/New%20folder/01-founder/saeed-pourali.webp",
+  "lab": "https://dgaknvzguxrdfgtrrtis.supabase.co/storage/v1/object/public/site-assets/peste%20online/New%20folder/02-quality/laboratory.webp",
+  "shell1": "https://dgaknvzguxrdfgtrrtis.supabase.co/storage/v1/object/public/site-assets/peste%20online/New%20folder/03-products/pistachio-in-shell/in-shell-pistachio-01.webp",
+  "shell2": "https://dgaknvzguxrdfgtrrtis.supabase.co/storage/v1/object/public/site-assets/peste%20online/New%20folder/03-products/pistachio-in-shell/in-shell-pistachio-02.webp",
+  "kernel1": "https://dgaknvzguxrdfgtrrtis.supabase.co/storage/v1/object/public/site-assets/peste%20online/New%20folder/03-products/pistachio-kernels/kernel-bowl-01.webp",
+  "kernel2": "https://dgaknvzguxrdfgtrrtis.supabase.co/storage/v1/object/public/site-assets/peste%20online/New%20folder/03-products/pistachio-kernels/kernel-bowl-02.webp",
+  "akbari": "https://dgaknvzguxrdfgtrrtis.supabase.co/storage/v1/object/public/site-assets/peste%20online/New%20folder/03-products/akbari/akbari-pistachio.webp"
+};
 const languages: { code: Language; label: string }[] = [
   { code: "fa", label: "فارسی" }, { code: "en", label: "English" },
   { code: "ar", label: "العربية" }, { code: "ru", label: "Русский" }, { code: "zh", label: "中文" },
@@ -202,6 +212,8 @@ export default function CorporatePage({ language, section }: { language: Languag
     return () => { active = false; };
   }, [fallback, language, section]);
   const t = publishedCopy || fallback;
+  const gallery = t.gallery?.length ? t.gallery : section === "about" ? [media.portrait, media.akbari, media.shell1, media.shell2] : section === "quality" ? [media.lab, media.kernel1, media.kernel2] : section === "sourcing" ? [media.shell1, media.akbari, media.shell2] : section === "export" ? [media.shell2, media.kernel1, media.akbari] : [media.akbari, media.kernel1];
+  const heroImage = t.heroImage || (section === "quality" ? media.lab : section === "about" ? media.akbari : media.shell1);
   const rtl = language === "fa" || language === "ar";
   const prefix = language === "fa" ? "" : `/${language}`;
     const labels = copy[language];
@@ -228,16 +240,17 @@ export default function CorporatePage({ language, section }: { language: Languag
       <nav className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-[#587163]">{sectionOrder.map((key) => <Link key={key} to={`${prefix}/${paths[key]}`} className={key === section ? "font-black text-[#176341]" : "hover:text-[#176341]"}>{labels[key].label}</Link>)}</nav>
       <Link to={prefix || "/"} className="text-xs font-bold text-[#176341]">{t.products} <ArrowLeft className="inline" size={14}/></Link>
     </div></header>
-    <section className="relative overflow-hidden bg-[#12271d] px-4 py-20 text-white md:py-28">
+    <section className="relative isolate overflow-hidden bg-[#12271d] px-4 py-20 text-white md:py-28">
+      <img src={heroImage} alt="" aria-hidden="true" className="absolute inset-0 -z-20 h-full w-full object-cover opacity-25"/><div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#12271d]/95 via-[#12271d]/85 to-[#12271d]/65"/>
       <div className="absolute -left-24 -top-32 h-96 w-96 rounded-full border border-[#d7b86e]/20"/><div className="absolute -left-10 -top-16 h-64 w-64 rounded-full border border-[#d7b86e]/15"/>
       <div className="relative mx-auto max-w-7xl"><p className="text-xs font-black tracking-[.25em] text-[#a8d1b3]">{t.label.toUpperCase()} · PESTE ONLINE</p><h1 className="mt-6 max-w-4xl text-4xl font-black leading-tight md:text-6xl">{t.title}</h1><p className="mt-7 max-w-3xl text-base leading-9 text-white/70 md:text-lg">{t.intro}</p>
         <div className="mt-9 flex flex-wrap gap-3"><a href={`${whatsapp}?text=${message}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-3 rounded-full bg-[#a8d1b3] px-7 py-4 font-black text-[#143b2a]">{t.cta}<MessageCircle size={18}/></a><Link to={`${prefix || ""}/shop`} className="inline-flex items-center gap-3 rounded-full border border-white/25 px-7 py-4 font-bold text-white">{t.products}<ArrowUpRight size={17}/></Link></div>
       </div>
     </section>
     <section className="mx-auto max-w-7xl px-4 py-16 md:py-24"><div className="grid gap-5 md:grid-cols-2">{t.blocks.map((block, index) => { const Icon = icons[index % icons.length]; return <article key={block.title} className="rounded-3xl border border-[#e0eae3] bg-white p-7 shadow-[0_8px_28px_rgba(16,54,36,.045)] md:p-9"><span className="grid h-12 w-12 place-items-center rounded-2xl bg-[#edf5ef] text-[#176341]"><Icon size={23}/></span><h2 className="mt-6 text-xl font-black">{block.title}</h2><p className="mt-4 text-sm leading-8 text-[#64796d]">{block.text}</p></article>; })}</div></section>
-    {section === "about" && t.gallery && t.gallery[0] && <section className="mx-auto max-w-7xl px-4 pb-16">
+    {section === "about" && gallery[0] && <section className="mx-auto max-w-7xl px-4 pb-16">
       <div className="grid items-center gap-8 overflow-hidden rounded-[2rem] border border-[#e0eae3] bg-white p-6 shadow-[0_8px_28px_rgba(16,54,36,.045)] md:grid-cols-[280px_1fr] md:p-9">
-        <img src={t.gallery[0]} alt="Saeed Pourali, Founder and Managing Director of Peste Online" loading="lazy" className="aspect-[4/5] w-full rounded-2xl object-cover object-top"/>
+        <img src={gallery[0]} alt="Saeed Pourali, Founder and Managing Director of Peste Online" loading="lazy" className="aspect-[4/5] w-full rounded-2xl object-cover object-top"/>
         <div>
           <p className="text-xs font-black tracking-[.2em] text-[#20865c]">FOUNDER & MANAGING DIRECTOR</p>
           <h2 className="mt-3 text-3xl font-black">Saeed Pourali</h2>
@@ -247,7 +260,7 @@ export default function CorporatePage({ language, section }: { language: Languag
       </div>
     </section>}
     {t.video && <section className="mx-auto max-w-5xl px-4 pb-16"><div className="overflow-hidden rounded-3xl border border-[#e0eae3] bg-black shadow-lg"><video src={t.video} controls playsInline preload="metadata" className="max-h-[560px] w-full"/></div></section>}
-    {t.gallery && t.gallery.length > 0 && <section className="mx-auto max-w-7xl px-4 pb-16"><div className="mb-6"><p className="text-xs font-black tracking-widest text-[#20865c]">PESTE ONLINE · GALLERY</p><h2 className="mt-2 text-2xl font-black">{t.label}</h2></div><div className="grid grid-cols-2 gap-4 md:grid-cols-3">{(section === "about" ? t.gallery.slice(1) : t.gallery).map((url, index) => <img key={url} src={url} alt={`${t.label} ${index + 1}`} loading="lazy" className="h-52 w-full rounded-2xl object-cover md:h-64"/> )}</div></section>}
+    {gallery.length > 0 && <section className="mx-auto max-w-7xl px-4 pb-16"><div className="mb-6"><p className="text-xs font-black tracking-widest text-[#20865c]">PESTE ONLINE · GALLERY</p><h2 className="mt-2 text-2xl font-black">{t.label}</h2></div><div className="grid grid-cols-2 gap-4 md:grid-cols-3">{(section === "about" ? gallery.slice(1) : gallery).map((url, index) => <img key={url} src={url} alt={`${t.label} ${index + 1}`} loading="lazy" className="h-52 w-full rounded-2xl object-cover md:h-64"/> )}</div></section>}
     <section className="mx-auto max-w-7xl px-4 pb-16"><div className="flex flex-col items-start justify-between gap-6 rounded-[2rem] bg-[#eaf3ec] p-8 md:flex-row md:items-center md:p-12"><div><p className="text-xs font-black tracking-widest text-[#20865c]">PESTE ONLINE · WHOLESALE</p><h2 className="mt-3 text-2xl font-black">{t.cta}</h2><p className="mt-3 max-w-2xl text-sm leading-7 text-[#64796d]">{t.intro}</p></div><a href={`${whatsapp}?text=${message}`} target="_blank" rel="noreferrer" className="inline-flex shrink-0 items-center gap-3 rounded-full bg-[#176341] px-7 py-4 text-sm font-black text-white"><MessageCircle size={18}/>{t.cta}</a></div></section>
     <footer className="border-t border-[#e0eae3] bg-white px-4 py-9"><div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 text-xs text-[#74877c]"><div><p className="text-lg font-black text-[#174d39]">PESTE<span className="text-[#20865c]">ONLINE</span></p><p className="mt-2">{t.footer}</p></div><div className="flex gap-5"><a href={whatsapp} target="_blank" rel="noreferrer">WhatsApp</a><a href={instagram} target="_blank" rel="noreferrer">Instagram</a><Link to={prefix || "/"}>{t.products}</Link></div></div></footer>
   </main>;
