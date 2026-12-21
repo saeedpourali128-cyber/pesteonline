@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowLeft,
@@ -18,6 +18,20 @@ import {
 
 const whatsapp = "https://wa.me/989300299373";
 const instagram = "https://instagram.com/saeedpourali10";
+
+const heroSlides = [
+  { image: media.shell1, label: "پسته ایرانی" },
+  { image: media.akbari, label: "پسته اکبری" },
+  { image: media.kernel1, label: "مغز پسته" },
+  { image: media.shell2, label: "محصولات پسته" },
+];
+
+const varietyImages: Record<string, string> = {
+  "ahmad-aghaei": "https://img2.tradewheel.com/uploads/images/products/4/1/0715568001760991824-ahmad-aghaei-pistach.jpg.webp",
+  fandoghi: "https://nutexco.com/wp-content/uploads/2021/06/20210628_192959.jpg",
+  "kaleh-ghouchi": "https://cpimg.tistatic.com/6480940/b/4/pistachio-kale-ghouchi-iranian-.jpg",
+  badami: "https://neginelx.com/wp-content/uploads/2024/12/Badami.webp",
+};
 
 const media = {
   "portrait": "https://dgaknvzguxrdfgtrrtis.supabase.co/storage/v1/object/public/site-assets/peste%20online/New%20folder/01-founder/saeed-pourali.webp",
@@ -47,6 +61,14 @@ const services = [
 
 export default function Home() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [heroSlide, setHeroSlide] = useState(0);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setHeroSlide((current) => (current + 1) % heroSlides.length);
+    }, 5500);
+    return () => window.clearInterval(timer);
+  }, []);
 
   return (
     <main dir="rtl" className="min-h-screen overflow-hidden bg-[#f7f8f4] text-[#17372b]">
@@ -110,9 +132,13 @@ export default function Home() {
       </header>
 
       <section className="relative isolate min-h-[620px] overflow-hidden bg-[#132b22] md:min-h-[690px]">
-        <img src={media.shell1} alt="نمای نزدیک پسته ایرانی" fetchPriority="high" decoding="async" className="absolute inset-0 -z-20 h-full w-full object-cover opacity-45" />
-        <div className="absolute inset-0 -z-10 bg-gradient-to-l from-[#10271f]/95 via-[#10271f]/75 to-[#10271f]/25" />
-        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#10271f]/45 via-transparent to-[#10271f]/15" />
+        <div className="absolute inset-0 -z-20">
+          {heroSlides.map((slide, index) => (
+            <img key={slide.image} src={slide.image} alt={slide.label} fetchPriority={index === 0 ? "high" : "auto"} decoding="async" className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ${heroSlide === index ? "opacity-55" : "opacity-0"}`} />
+          ))}
+        </div>
+        <div className="absolute inset-0 -z-10 bg-gradient-to-l from-[#10271f]/95 via-[#10271f]/75 to-[#10271f]/20" />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#10271f]/55 via-transparent to-[#10271f]/15" />
         <div className="mx-auto flex min-h-[620px] max-w-[1440px] items-center px-5 py-24 md:min-h-[690px] md:px-10">
           <div className="max-w-[780px] text-white">
             <div className="mb-8 flex items-center gap-3 text-[10px] font-bold tracking-[.32em] text-[#d7c18d]"><span className="h-px w-10 bg-[#d7c18d]" /> FROM IRAN TO GLOBAL MARKETS</div>
@@ -128,6 +154,12 @@ export default function Home() {
               <span className="inline-flex items-center gap-2"><Globe2 size={14} className="text-[#d7c18d]" /> همکاری بین‌المللی</span>
             </div>
           </div>
+        </div>
+        <div className="absolute bottom-7 right-1/2 z-10 flex translate-x-1/2 items-center gap-2 rounded-full border border-white/20 bg-[#10271f]/55 px-4 py-2.5 backdrop-blur-md" aria-label="اسلایدهای بنر اصلی">
+          {heroSlides.map((slide, index) => (
+            <button key={slide.image} type="button" onClick={() => setHeroSlide(index)} aria-label={`نمایش ${slide.label}`} aria-pressed={heroSlide === index} className={`h-2 rounded-full transition-all ${heroSlide === index ? "w-8 bg-[#d7c18d]" : "w-2 bg-white/55 hover:bg-white"}`} />
+          ))}
+          <span className="mr-2 border-r border-white/25 pr-3 text-[10px] font-bold text-white/75">{String(heroSlide + 1).padStart(2, "0")} / 04</span>
         </div>
         <div className="absolute bottom-0 left-0 hidden border-t border-r border-white/20 bg-[#173b2d]/80 px-8 py-5 text-left text-[9px] font-semibold tracking-[.25em] text-white/65 backdrop-blur-sm md:block">PESTE ONLINE <span className="mx-3 text-[#d7c18d]">/</span> IRANIAN PISTACHIO</div>
       </section>
@@ -148,23 +180,29 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="what-we-do" className="scroll-mt-24 bg-[#edf1e9]">
-        <div className="mx-auto max-w-[1440px] px-5 py-24 md:px-10 md:py-28">
-          <div className="mb-14 flex flex-wrap items-end justify-between gap-6">
-            <div><p className="text-[10px] font-black tracking-[.3em] text-[#9b8048]">WHAT WE DO</p><h2 className="mt-5 text-3xl font-black text-[#173b2d] md:text-5xl">از مبدأ تا مقصد</h2></div>
-            <p className="max-w-[460px] text-sm leading-8 text-[#68796e]">خدمات و هماهنگی‌های تجاری متناسب با نوع محصول، مشخصات محموله و بازار مقصد انجام می‌شود.</p>
+      <section id="what-we-do" className="scroll-mt-24 bg-[#f0f3ed]">
+        <div className="mx-auto max-w-[1440px] px-5 py-20 md:px-10 md:py-28">
+          <div className="mb-12 grid gap-6 md:grid-cols-[1fr_420px] md:items-end">
+            <div>
+              <p className="text-[10px] font-black tracking-[.3em] text-[#9b8048]">OUR CAPABILITIES</p>
+              <h2 className="mt-5 max-w-3xl text-3xl font-black leading-[1.55] text-[#173b2d] md:text-5xl">خدمات ما برای تأمین مطمئن پسته</h2>
+            </div>
+            <p className="text-sm leading-8 text-[#68796e]">از انتخاب رقم و بررسی نمونه تا آماده‌سازی سفارش و هماهنگی حمل؛ هر مرحله با توجه به مشخصات موردنیاز خریدار برنامه‌ریزی می‌شود.</p>
           </div>
-          <div className="grid border-t border-[#cfd8ce] sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             {services.map(({ icon: Icon, number, title, text }) => (
-              <article key={number} className="border-b border-[#cfd8ce] py-8 sm:px-6 sm:[&:nth-child(odd)]:border-l lg:border-b-0 lg:border-l lg:first:pr-0 lg:last:border-l-0">
-                <div className="flex items-center justify-between"><span className="text-[11px] font-bold tracking-[.25em] text-[#9b8048]">{number}</span><Icon size={23} strokeWidth={1.5} className="text-[#1d6245]" /></div>
+              <article key={number} className="group relative min-h-[270px] overflow-hidden rounded-2xl border border-[#e1e8df] bg-white p-7 shadow-[0_12px_35px_rgba(25,55,39,.045)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_18px_42px_rgba(25,55,39,.10)]">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-black tracking-[.22em] text-[#a58b55]">{number}</span>
+                  <span className="grid h-12 w-12 place-items-center rounded-xl bg-[#edf3eb] text-[#1d6245] transition group-hover:bg-[#1d6245] group-hover:text-white"><Icon size={23} strokeWidth={1.7} /></span>
+                </div>
                 <h3 className="mt-8 text-lg font-black text-[#173b2d]">{title}</h3>
-                <p className="mt-4 text-xs leading-8 text-[#68796e]">{text}</p>
-                <span className="mt-7 block h-px w-10 bg-[#9b8048]" />
+                <p className="mt-3 text-xs leading-8 text-[#68796e]">{text}</p>
+                <span className="absolute bottom-0 right-0 h-1 w-0 bg-[#a58b55] transition-all duration-300 group-hover:w-full" />
               </article>
             ))}
           </div>
-          <div className="mt-10 flex flex-wrap gap-6 text-xs font-bold text-[#1d6245]">
+          <div className="mt-9 flex flex-wrap gap-x-7 gap-y-3 text-xs font-bold text-[#1d6245]">
             <Link to="/sourcing" className="inline-flex items-center gap-2 hover:text-[#9b8048]">تأمین و آماده‌سازی <ArrowUpLeft size={14} /></Link>
             <Link to="/quality" className="inline-flex items-center gap-2 hover:text-[#9b8048]">کنترل کیفیت <ArrowUpLeft size={14} /></Link>
             <Link to="/export-services" className="inline-flex items-center gap-2 hover:text-[#9b8048]">خدمات صادرات <ArrowUpLeft size={14} /></Link>
@@ -182,7 +220,7 @@ export default function Home() {
             {products.map((product) => (
               <Link key={product.slug} to={product.slug === "kernel" ? "/kernel" : `/${product.slug}`} className="group block">
                 <div className="relative aspect-[1.25/1] overflow-hidden bg-[#e8ede5]">
-                  <img src={product.slug === "kernel" ? media.kernel1 : product.slug === "akbari" ? media.akbari : product.slug === "ahmad-aghaei" ? media.shell2 : product.slug === "kaleh-ghouchi" ? media.shell1 : product.slug === "fandoghi" ? media.shell2 : media.shell1} alt={product.name} loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.04]" />
+                  <img src={product.slug === "kernel" ? media.kernel1 : product.slug === "akbari" ? media.akbari : varietyImages[product.slug]} alt={product.name} loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.04]" />
                   <span className="absolute right-4 top-4 bg-[#fbfcf9]/95 px-3 py-2 text-[9px] font-black tracking-[.2em] text-[#1d6245]">{product.number} / 06</span>
                 </div>
                 <div className="flex items-start justify-between gap-4 border-b border-[#dfe5dc] py-5">
