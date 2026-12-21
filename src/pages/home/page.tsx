@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowLeft,
@@ -8,6 +9,8 @@ import {
   Instagram,
   Leaf,
   MessageCircle,
+  Menu,
+  X,
   Microscope,
   PackageCheck,
   Truck,
@@ -43,6 +46,8 @@ const services = [
 ];
 
 export default function Home() {
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
   return (
     <main dir="rtl" className="min-h-screen overflow-hidden bg-[#f7f8f4] text-[#17372b]">
       <div className="bg-[#123b2d] text-white">
@@ -76,10 +81,32 @@ export default function Home() {
             <Link to="/ru">RU</Link><span className="text-[#d5ddd5]">/</span>
             <Link to="/zh">中文</Link>
           </div>
+          <button type="button" onClick={() => setMobileMenuOpen((open) => !open)} aria-label={mobileMenuOpen ? "بستن منو" : "باز کردن منو"} aria-expanded={mobileMenuOpen} className="inline-flex h-10 w-10 items-center justify-center border border-[#dce4da] text-[#1d6245] xl:hidden">
+            {mobileMenuOpen ? <X size={19} /> : <Menu size={19} />}
+          </button>
           <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="inline-flex shrink-0 items-center gap-2 bg-[#1d6245] px-4 py-3 text-[11px] font-bold text-white transition hover:bg-[#a58b55] md:px-5">
             <MessageCircle size={15} /> <span className="hidden sm:inline">درخواست همکاری</span><span className="sm:hidden">تماس</span>
           </a>
         </div>
+        {mobileMenuOpen && (
+          <nav className="border-t border-[#e5e9e1] bg-[#fbfcf9] px-5 py-5 xl:hidden" aria-label="منوی اصلی">
+            <div className="grid gap-4 text-sm font-semibold text-[#52675b]">
+              <a href="#who-we-are" onClick={() => setMobileMenuOpen(false)}>درباره ما</a>
+              <a href="#what-we-do" onClick={() => setMobileMenuOpen(false)}>فعالیت‌های ما</a>
+              <a href="#products" onClick={() => setMobileMenuOpen(false)}>محصولات</a>
+              <Link to="/quality" onClick={() => setMobileMenuOpen(false)}>کنترل کیفیت</Link>
+              <Link to="/export-services" onClick={() => setMobileMenuOpen(false)}>خدمات صادرات</Link>
+              <Link to="/contact" onClick={() => setMobileMenuOpen(false)}>تماس</Link>
+            </div>
+            <div className="mt-5 flex items-center gap-4 border-t border-[#e5e9e1] pt-4 text-[11px] font-bold text-[#65786b]" aria-label="زبان">
+              <Link to="/" onClick={() => setMobileMenuOpen(false)}>FA</Link>
+              <Link to="/en" onClick={() => setMobileMenuOpen(false)}>EN</Link>
+              <Link to="/ar" onClick={() => setMobileMenuOpen(false)}>AR</Link>
+              <Link to="/ru" onClick={() => setMobileMenuOpen(false)}>RU</Link>
+              <Link to="/zh" onClick={() => setMobileMenuOpen(false)}>中文</Link>
+            </div>
+          </nav>
+        )}
       </header>
 
       <section className="relative isolate min-h-[620px] overflow-hidden bg-[#132b22] md:min-h-[690px]">
@@ -155,7 +182,7 @@ export default function Home() {
             {products.map((product) => (
               <Link key={product.slug} to={product.slug === "kernel" ? "/kernel" : `/${product.slug}`} className="group block">
                 <div className="relative aspect-[1.25/1] overflow-hidden bg-[#e8ede5]">
-                  <img src={product.slug === "kernel" ? media.kernel1 : product.slug === "akbari" ? media.akbari : media.shell1} alt={product.name} loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.04]" />
+                  <img src={product.slug === "kernel" ? media.kernel1 : product.slug === "akbari" ? media.akbari : product.slug === "ahmad-aghaei" ? media.shell2 : product.slug === "kaleh-ghouchi" ? media.shell1 : product.slug === "fandoghi" ? media.shell2 : media.shell1} alt={product.name} loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.04]" />
                   <span className="absolute right-4 top-4 bg-[#fbfcf9]/95 px-3 py-2 text-[9px] font-black tracking-[.2em] text-[#1d6245]">{product.number} / 06</span>
                 </div>
                 <div className="flex items-start justify-between gap-4 border-b border-[#dfe5dc] py-5">
