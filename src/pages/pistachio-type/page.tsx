@@ -14,12 +14,13 @@ const products: Record<PistachioType,{name:string;english:string;summary:string;
 };
 const whatsapp="https://wa.me/989300299373";
 const mediaBase="https://dgaknvzguxrdfgtrrtis.supabase.co/storage/v1/object/public/site-assets/peste%20online/New%20folder/";
+// Reference product photos for the preview. Replace with Peste Online's own licensed product photos before production.
 const defaultGallery: Record<PistachioType,string[]> = {
  akbari:[mediaBase+"03-products/akbari/akbari-pistachio.webp"],
- "ahmad-aghaei":[mediaBase+"03-products/pistachio-in-shell/in-shell-pistachio-02.webp",mediaBase+"03-products/pistachio-in-shell/in-shell-pistachio-01.webp"],
- fandoghi:[mediaBase+"03-products/pistachio-in-shell/in-shell-pistachio-02.webp",mediaBase+"03-products/pistachio-in-shell/in-shell-pistachio-01.webp"],
- "kaleh-ghouchi":[mediaBase+"03-products/pistachio-in-shell/in-shell-pistachio-01.webp",mediaBase+"03-products/pistachio-in-shell/in-shell-pistachio-02.webp"],
- badami:[mediaBase+"03-products/pistachio-in-shell/in-shell-pistachio-01.webp",mediaBase+"03-products/pistachio-in-shell/in-shell-pistachio-02.webp"],
+ "ahmad-aghaei":["https://img2.tradewheel.com/uploads/images/products/4/1/0715568001760991824-ahmad-aghaei-pistach.jpg.webp"],
+ fandoghi:["https://nutexco.com/wp-content/uploads/2021/06/20210628_192959.jpg"],
+ "kaleh-ghouchi":["https://cpimg.tistatic.com/6480940/b/4/pistachio-kale-ghouchi-iranian-.jpg"],
+ badami:["https://neginelx.com/wp-content/uploads/2024/12/Badami.webp"],
  kernel:[mediaBase+"03-products/pistachio-kernels/kernel-bowl-01.webp",mediaBase+"03-products/pistachio-kernels/kernel-bowl-02.webp"],
 };
 const instagram="https://instagram.com/saeedpourali10";
