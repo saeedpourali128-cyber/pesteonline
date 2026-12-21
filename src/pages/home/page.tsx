@@ -20,10 +20,12 @@ const whatsapp = "https://wa.me/989300299373";
 const instagram = "https://instagram.com/saeedpourali10";
 
 const heroSlides = [
-  { image: media.shell1, label: "پسته ایرانی" },
   { image: media.akbari, label: "پسته اکبری" },
+  { image: varietyImages["ahmad-aghaei"], label: "پسته احمدآقایی" },
+  { image: varietyImages.fandoghi, label: "پسته فندقی" },
+  { image: varietyImages["kaleh-ghouchi"], label: "پسته کله‌قوچی" },
+  { image: varietyImages.badami, label: "پسته بادامی" },
   { image: media.kernel1, label: "مغز پسته" },
-  { image: media.shell2, label: "محصولات پسته" },
 ];
 
 const varietyImages: Record<string, string> = {
@@ -159,7 +161,7 @@ export default function Home() {
           {heroSlides.map((slide, index) => (
             <button key={slide.image} type="button" onClick={() => setHeroSlide(index)} aria-label={`نمایش ${slide.label}`} aria-pressed={heroSlide === index} className={`h-2 rounded-full transition-all ${heroSlide === index ? "w-8 bg-[#d7c18d]" : "w-2 bg-white/55 hover:bg-white"}`} />
           ))}
-          <span className="mr-2 border-r border-white/25 pr-3 text-[10px] font-bold text-white/75">{String(heroSlide + 1).padStart(2, "0")} / 04</span>
+          <span className="mr-2 border-r border-white/25 pr-3 text-[10px] font-bold text-white/75">{String(heroSlide + 1).padStart(2, "0")} / 06</span>
         </div>
         <div className="absolute bottom-0 left-0 hidden border-t border-r border-white/20 bg-[#173b2d]/80 px-8 py-5 text-left text-[9px] font-semibold tracking-[.25em] text-white/65 backdrop-blur-sm md:block">PESTE ONLINE <span className="mx-3 text-[#d7c18d]">/</span> IRANIAN PISTACHIO</div>
       </section>
