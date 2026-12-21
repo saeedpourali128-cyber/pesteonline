@@ -19,15 +19,6 @@ import {
 const whatsapp = "https://wa.me/989300299373";
 const instagram = "https://instagram.com/saeedpourali10";
 
-const heroSlides = [
-  { image: media.akbari, label: "پسته اکبری" },
-  { image: varietyImages["ahmad-aghaei"], label: "پسته احمدآقایی" },
-  { image: varietyImages.fandoghi, label: "پسته فندقی" },
-  { image: varietyImages["kaleh-ghouchi"], label: "پسته کله‌قوچی" },
-  { image: varietyImages.badami, label: "پسته بادامی" },
-  { image: media.kernel1, label: "مغز پسته" },
-];
-
 const varietyImages: Record<string, string> = {
   "ahmad-aghaei": "https://img2.tradewheel.com/uploads/images/products/4/1/0715568001760991824-ahmad-aghaei-pistach.jpg.webp",
   fandoghi: "https://nutexco.com/wp-content/uploads/2021/06/20210628_192959.jpg",
@@ -35,23 +26,13 @@ const varietyImages: Record<string, string> = {
   badami: "https://neginelx.com/wp-content/uploads/2024/12/Badami.webp",
 };
 
-const media = {
-  "portrait": "https://dgaknvzguxrdfgtrrtis.supabase.co/storage/v1/object/public/site-assets/peste%20online/New%20folder/01-founder/saeed-pourali.webp",
-  "lab": "https://dgaknvzguxrdfgtrrtis.supabase.co/storage/v1/object/public/site-assets/peste%20online/New%20folder/02-quality/laboratory.webp",
-  "shell1": "https://dgaknvzguxrdfgtrrtis.supabase.co/storage/v1/object/public/site-assets/peste%20online/New%20folder/03-products/pistachio-in-shell/in-shell-pistachio-01.webp",
-  "shell2": "https://dgaknvzguxrdfgtrrtis.supabase.co/storage/v1/object/public/site-assets/peste%20online/New%20folder/03-products/pistachio-in-shell/in-shell-pistachio-02.webp",
-  "kernel1": "https://dgaknvzguxrdfgtrrtis.supabase.co/storage/v1/object/public/site-assets/peste%20online/New%20folder/03-products/pistachio-kernels/kernel-bowl-01.webp",
-  "kernel2": "https://dgaknvzguxrdfgtrrtis.supabase.co/storage/v1/object/public/site-assets/peste%20online/New%20folder/03-products/pistachio-kernels/kernel-bowl-02.webp",
-  "akbari": "https://dgaknvzguxrdfgtrrtis.supabase.co/storage/v1/object/public/site-assets/peste%20online/New%20folder/03-products/akbari/akbari-pistachio.webp"
-};
-
-const products = [
-  { slug: "akbari", name: "پسته اکبری", en: "AKBARI", desc: "دانه‌های کشیده و درشت برای بازارهای ممتاز", number: "01" },
-  { slug: "ahmad-aghaei", name: "پسته احمدآقایی", en: "AHMAD AGHAEI", desc: "ظاهر کشیده و روشن با درجات قابل عرضه متنوع", number: "02" },
-  { slug: "fandoghi", name: "پسته فندقی", en: "FANDOGHI", desc: "گزینه‌ای پرکاربرد برای سفارش‌های عمده", number: "03" },
-  { slug: "kaleh-ghouchi", name: "پسته کله‌قوچی", en: "KALEH GHOUCHI", desc: "دانه‌های درشت و گرد با سایزبندی متنوع", number: "04" },
-  { slug: "badami", name: "پسته بادامی", en: "BADAMI", desc: "فرم کشیده برای مصارف و بازارهای گوناگون", number: "05" },
-  { slug: "kernel", name: "مغز پسته", en: "PISTACHIO KERNELS", desc: "برای صنایع غذایی و فرآوری", number: "06" },
+const heroSlides = [
+  { image: media.akbari, label: "پسته اکبری" },
+  { image: varietyImages["ahmad-aghaei"], label: "پسته احمدآقایی" },
+  { image: varietyImages.fandoghi, label: "پسته فندقی" },
+  { image: varietyImages["kaleh-ghouchi"], label: "پسته کله‌قوچی" },
+  { image: varietyImages.badami, label: "پسته بادامی" },
+  { image: media.kernel1, label: "مغز پسته" },
 ];
 
 const services = [
