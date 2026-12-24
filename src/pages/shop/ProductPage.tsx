@@ -19,8 +19,9 @@ export default function ProductPage({languageOverride}:{languageOverride?:Catalo
  useEffect(()=>{
   let active=true;
   setLoading(true);setProduct(null);setError("");
-  void supabase.from("shop_products").select("id,name,slug,category,short_description,description,cover_image,gallery_urls,video_url,specifications")
-   .eq("slug",slug).eq("is_active",true).maybeSingle().then(({data,error:queryError})=>{
+  const productQuery = supabase.from("shop_products").select("id,name,slug,category,short_description,description,cover_image,gallery_urls,video_url,specifications")
+   .eq("slug",slug).eq("is_active",true).maybeSingle();
+  void Promise.resolve(productQuery).then(({data,error:queryError})=>{
     if(!active)return;
     if(queryError)setError(queryError.message);
     const next=data as Product|null;
