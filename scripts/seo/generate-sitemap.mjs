@@ -11,6 +11,12 @@ const outputPath = path.join(rootDirectory, "public", "sitemap.xml");
 const staticPaths = [
   "/",
   "/shop",
+  "/news",
+  "/about",
+  "/quality",
+  "/sourcing",
+  "/export-services",
+  "/contact",
   "/en",
   "/ar",
   "/ru",
@@ -21,8 +27,29 @@ const staticPaths = [
   "/kaleh-ghouchi",
   "/badami",
   "/kernel",
-  "/news",
+  "/en/about",
+  "/ar/about",
+  "/ru/about",
+  "/zh/about",
+  "/en/quality",
+  "/ar/quality",
+  "/ru/quality",
+  "/zh/quality",
+  "/en/sourcing",
+  "/ar/sourcing",
+  "/ru/sourcing",
+  "/zh/sourcing",
+  "/en/export-services",
+  "/ar/export-services",
+  "/ru/export-services",
+  "/zh/export-services",
+  "/en/contact",
+  "/ar/contact",
+  "/ru/contact",
+  "/zh/contact"
 ];
+
+const builtInArticleFiles];
 
 const builtInArticleFiles = [
   path.join(rootDirectory, "src", "mocks", "newsArticles.ts"),

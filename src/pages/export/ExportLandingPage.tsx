@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { Link, useParams } from "react-router-dom";
 
 type Language = "en" | "ar" | "ru" | "zh";
+const SITE_URL = "https://www.pesteonline.com";
 type Product = { slug: string; names: Record<Language, string>; short: Record<Language, string>; description: Record<Language, string> };
 
 const languages: { code: Language; label: string }[] = [
@@ -125,17 +126,21 @@ export default function ExportLandingPage({ language }: { language: Language }) 
       canonical.rel = "canonical";
       document.head.appendChild(canonical);
     }
-    canonical.href = `${window.location.origin}${canonicalPath}`;
+    canonical.href = `${SITE_URL}${canonicalPath}`;
     const alternates = document.querySelectorAll('link[data-export-hreflang="true"]');
     alternates.forEach((item) => item.remove());
     languages.forEach(({ code }) => {
       const link = document.createElement("link");
       link.rel = "alternate";
       link.hreflang = code;
-      link.href = `${window.location.origin}${product ? `/${code}/products/${product.slug}` : `/${code}`}`;
+      link.href = `${SITE_URL}${product ? `/${code}/products/${product.slug}` : `/${code}`}`;
       link.dataset.exportHreflang = "true";
       document.head.appendChild(link);
     });
+    const xDefault = document.createElement("link");
+    xDefault.rel = "alternate"; xDefault.hreflang = "x-default";
+    xDefault.href = `${SITE_URL}${product ? `/en/products/${product.slug}` : "/en"}`;
+    xDefault.dataset.exportHreflang = "true"; document.head.appendChild(xDefault);
     return () => {
       document.documentElement.lang = "fa";
       document.documentElement.dir = "rtl";

@@ -39,10 +39,10 @@ const products = [
 ];
 
 const varietyImages: Record<string, string> = {
-  "ahmad-aghaei": "https://img2.tradewheel.com/uploads/images/products/4/1/0715568001760991824-ahmad-aghaei-pistach.jpg.webp",
+  "ahmad-aghaei": media.shell1,
   fandoghi: "https://dgaknvzguxrdfgtrrtis.supabase.co/storage/v1/object/public/site-assets/peste%20online/New%20folder/03-products/Untitled%20folder/fandoghi%20pistachio.jpg",
-  "kaleh-ghouchi": "https://cpimg.tistatic.com/6480940/b/4/pistachio-kale-ghouchi-iranian-.jpg",
-  badami: "https://neginelx.com/wp-content/uploads/2024/12/Badami.webp",
+  "kaleh-ghouchi": media.shell1,
+  badami: media.shell1,
 };
 
 const heroSlides = [
@@ -222,7 +222,7 @@ export default function Home() {
             {products.map((product) => (
               <Link key={product.slug} to={product.slug === "kernel" ? "/kernel" : `/${product.slug}`} className="group block">
                 <div className="relative aspect-[1.25/1] overflow-hidden bg-[#e8ede5]">
-                  <img src={product.slug === "kernel" ? media.kernel1 : product.slug === "akbari" ? media.akbari : varietyImages[product.slug]} alt={product.name} loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.04]" />
+                  <img src={product.slug === "kernel" ? media.kernel1 : product.slug === "akbari" ? media.akbari : varietyImages[product.slug]} alt={["ahmad-aghaei", "kaleh-ghouchi", "badami"].includes(product.slug) ? "تصویر نمونه عمومی پسته ایرانی" : product.name} loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.04]" />
                   <span className="absolute right-4 top-4 bg-[#fbfcf9]/95 px-3 py-2 text-[9px] font-black tracking-[.2em] text-[#1d6245]">{product.number} / 06</span>
                 </div>
                 <div className="flex items-start justify-between gap-4 border-b border-[#dfe5dc] py-5">

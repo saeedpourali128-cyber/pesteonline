@@ -7,6 +7,24 @@
     <loc>https://www.pesteonline.com/shop</loc>
   </url>
   <url>
+    <loc>https://www.pesteonline.com/news</loc>
+  </url>
+  <url>
+    <loc>https://www.pesteonline.com/about</loc>
+  </url>
+  <url>
+    <loc>https://www.pesteonline.com/quality</loc>
+  </url>
+  <url>
+    <loc>https://www.pesteonline.com/sourcing</loc>
+  </url>
+  <url>
+    <loc>https://www.pesteonline.com/export-services</loc>
+  </url>
+  <url>
+    <loc>https://www.pesteonline.com/contact</loc>
+  </url>
+  <url>
     <loc>https://www.pesteonline.com/en</loc>
   </url>
   <url>
@@ -37,6 +55,63 @@
     <loc>https://www.pesteonline.com/kernel</loc>
   </url>
   <url>
-    <loc>https://www.pesteonline.com/news</loc>
+    <loc>https://www.pesteonline.com/en/about</loc>
+  </url>
+  <url>
+    <loc>https://www.pesteonline.com/ar/about</loc>
+  </url>
+  <url>
+    <loc>https://www.pesteonline.com/ru/about</loc>
+  </url>
+  <url>
+    <loc>https://www.pesteonline.com/zh/about</loc>
+  </url>
+  <url>
+    <loc>https://www.pesteonline.com/en/quality</loc>
+  </url>
+  <url>
+    <loc>https://www.pesteonline.com/ar/quality</loc>
+  </url>
+  <url>
+    <loc>https://www.pesteonline.com/ru/quality</loc>
+  </url>
+  <url>
+    <loc>https://www.pesteonline.com/zh/quality</loc>
+  </url>
+  <url>
+    <loc>https://www.pesteonline.com/en/sourcing</loc>
+  </url>
+  <url>
+    <loc>https://www.pesteonline.com/ar/sourcing</loc>
+  </url>
+  <url>
+    <loc>https://www.pesteonline.com/ru/sourcing</loc>
+  </url>
+  <url>
+    <loc>https://www.pesteonline.com/zh/sourcing</loc>
+  </url>
+  <url>
+    <loc>https://www.pesteonline.com/en/export-services</loc>
+  </url>
+  <url>
+    <loc>https://www.pesteonline.com/ar/export-services</loc>
+  </url>
+  <url>
+    <loc>https://www.pesteonline.com/ru/export-services</loc>
+  </url>
+  <url>
+    <loc>https://www.pesteonline.com/zh/export-services</loc>
+  </url>
+  <url>
+    <loc>https://www.pesteonline.com/en/contact</loc>
+  </url>
+  <url>
+    <loc>https://www.pesteonline.com/ar/contact</loc>
+  </url>
+  <url>
+    <loc>https://www.pesteonline.com/ru/contact</loc>
+  </url>
+  <url>
+    <loc>https://www.pesteonline.com/zh/contact</loc>
   </url>
 </urlset>
