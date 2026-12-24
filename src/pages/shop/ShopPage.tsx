@@ -5,12 +5,21 @@ import { supabase } from "@/lib/supabase";
 import { catalogCopy, catalogLanguages, categoryLabels, categoryName, catalogPath, catalogHomePath, languageDirection, languageFromUrl, productImage, localizedProductName, localizedProductText, type CatalogLanguage } from "@/lib/catalogLocale";
 import { structuredDataScript } from "@/components/feature/StructuredData";
 type Product = { id:string; name:string; slug:string; category:string; short_description:string; cover_image:string|null; is_featured:boolean };
+function readPrerenderCatalog(): Product[] | null {
+ try {
+  const script=document.getElementById("peste-prerender-data");
+  if(!script?.textContent)return null;
+  const data=JSON.parse(script.textContent) as {type?:string;products?:Product[]};
+  return data.type==="catalog"&&Array.isArray(data.products)?data.products:null;
+ } catch { return null; }
+}
 const WHATSAPP = "https://wa.me/989300299373";
 const SITE_URL = "https://www.pesteonline.com";
 const categories = ["all","akbari","ahmad-aghaei","fandoghi","kaleh-ghouchi","badami","pistachio-kernels","other"];
 export default function ShopPage({languageOverride}:{languageOverride?:CatalogLanguage}={}) {
- const [products,setProducts]=useState<Product[]>([]);
- const [loading,setLoading]=useState(true);
+ const [initialCatalog]=useState<Product[]|null>(()=>readPrerenderCatalog());
+ const [products,setProducts]=useState<Product[]>(()=>initialCatalog||[]);
+ const [loading,setLoading]=useState(()=>initialCatalog===null);
  const [error,setError]=useState("");
  const [category,setCategory]=useState("all");
  const [search,setSearch]=useState("");
@@ -52,9 +61,9 @@ export default function ShopPage({languageOverride}:{languageOverride?:CatalogLa
   if(requested&&categories.includes(requested))setCategory(requested);
   let active=true;
   supabase.from("shop_products").select("id,name,slug,category,short_description,cover_image,is_featured").eq("is_active",true).order("sort_order",{ascending:true})
-   .then(({data,error:queryError})=>{if(!active)return;if(queryError)setError(queryError.message);setProducts((data||[]) as Product[]);setLoading(false);});
+   .then(({data,error:queryError})=>{if(!active)return;if(queryError){if(!initialCatalog)setError(queryError.message);else console.warn("Catalog refresh failed; showing prerendered catalog:",queryError.message);}else setProducts((data||[]) as Product[]);setLoading(false);});
   return ()=>{active=false;document.querySelectorAll('link[data-shop-hreflang="true"]').forEach((item)=>item.remove());document.documentElement.lang="fa";document.documentElement.dir="rtl";};
- },[dir,language,t.catalog,t.intro]);
+ },[dir,language,t.catalog,t.intro,initialCatalog]);
  const collectionJsonLd={"@context":"https://schema.org","@type":"CollectionPage",name:t.catalog,description:t.intro,url:SITE_URL+catalogPath(language),inLanguage:language,
   mainEntity:{"@type":"ItemList",itemListElement:products.map((product,index)=>({"@type":"ListItem",position:index+1,name:localizedProductName(language,product.category,product.name),url:SITE_URL+catalogPath(language,product.slug),image:product.cover_image||productImage(product.category)}))}};
  const filtered=useMemo(()=>products.filter(p=>(category==="all"||p.category===category)&&(p.name.toLowerCase().includes(search.trim().toLowerCase())||(p.short_description||"").toLowerCase().includes(search.trim().toLowerCase()))),[products,category,search]);

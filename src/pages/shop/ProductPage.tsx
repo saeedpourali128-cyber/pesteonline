@@ -5,12 +5,23 @@ import { supabase } from "@/lib/supabase";
 import { catalogCopy,catalogLanguages,categoryName,catalogPath,catalogHomePath,languageDirection,languageFromUrl,productImage,productNarrative,localizedProductName,localizedProductText,type CatalogLanguage } from "@/lib/catalogLocale";
 import { structuredDataScript } from "@/components/feature/StructuredData";
 type Product={id:string;name:string;slug:string;category:string;short_description:string;description:string;cover_image:string|null;gallery_urls:string[];video_url:string|null;specifications:string[]|null};
+function readPrerenderProduct(slug:string): Product | null {
+ try {
+  const script=document.getElementById("peste-prerender-data");
+  if(!script?.textContent)return null;
+  const data=JSON.parse(script.textContent) as {type?:string;product?:Product;products?:Product[]};
+  if(data.type==="product"&&data.product?.slug===slug)return data.product;
+  if(data.type==="catalog"&&Array.isArray(data.products))return data.products.find((item)=>item.slug===slug)||null;
+  return null;
+ } catch { return null; }
+}
 const SITE_URL="https://www.pesteonline.com";
 const WHATSAPP="https://wa.me/989300299373";
 export default function ProductPage({languageOverride}:{languageOverride?:CatalogLanguage}={}) {
  const {slug=""}=useParams();
- const [product,setProduct]=useState<Product|null>(null);
- const [loading,setLoading]=useState(true);
+ const [initialProduct]=useState<Product|null>(()=>readPrerenderProduct(slug));
+ const [product,setProduct]=useState<Product|null>(initialProduct);
+ const [loading,setLoading]=useState(()=>initialProduct===null);
  const [error,setError]=useState("");
  const [activeImage,setActiveImage]=useState("");
  const [language]=useState<CatalogLanguage>(languageOverride||languageFromUrl);
@@ -18,13 +29,16 @@ export default function ProductPage({languageOverride}:{languageOverride?:Catalo
  const dir=languageDirection(language);
  useEffect(()=>{
   let active=true;
-  setLoading(true);setProduct(null);setError("");
+  const cachedProduct=initialProduct?.slug===slug?initialProduct:null;
+  if(!cachedProduct){setLoading(true);setProduct(null);}
+  setError("");
   const productQuery = supabase.from("shop_products").select("id,name,slug,category,short_description,description,cover_image,gallery_urls,video_url,specifications")
    .eq("slug",slug).eq("is_active",true).maybeSingle();
   void Promise.resolve(productQuery).then(({data,error:queryError})=>{
     if(!active)return;
-    if(queryError)setError(queryError.message);
-    const next=data as Product|null;
+    if(queryError&&!cachedProduct)setError(queryError.message);
+    else if(queryError&&cachedProduct)console.warn("Product refresh failed; showing prerendered product:",queryError.message);
+    const next=(data as Product|null)||cachedProduct;
     setProduct(next);
     setActiveImage(next?.cover_image||next?.gallery_urls?.[0]||"");
     const setMeta=(attribute:"name"|"property",key:string,value:string)=>{
@@ -67,14 +81,17 @@ export default function ProductPage({languageOverride}:{languageOverride?:Catalo
     setLoading(false);
    }).catch((reason)=>{
     if(!active)return;
-    setError(reason instanceof Error?reason.message:"Product could not be loaded");
-    setProduct(null);
-    const robots=document.querySelector<HTMLMetaElement>('meta[name="robots"]');
-    if(robots)robots.content="noindex,follow";else{const tag=document.createElement("meta");tag.name="robots";tag.content="noindex,follow";document.head.appendChild(tag);}
+    if(cachedProduct){setProduct(cachedProduct);setActiveImage(cachedProduct.cover_image||cachedProduct.gallery_urls?.[0]||"");console.warn("Product refresh failed; keeping prerendered data:",reason);}
+    else {
+     setError(reason instanceof Error?reason.message:"Product could not be loaded");
+     setProduct(null);
+     const robots=document.querySelector<HTMLMetaElement>('meta[name="robots"]');
+     if(robots)robots.content="noindex,follow";else{const tag=document.createElement("meta");tag.name="robots";tag.content="noindex,follow";document.head.appendChild(tag);}
+    }
     setLoading(false);
    });
   return ()=>{active=false;document.querySelectorAll('link[data-product-hreflang="true"]').forEach((item)=>item.remove());document.getElementById("peste-shop-product-jsonld")?.remove();};
- },[slug,language,dir,t.catalog]);
+ },[slug,language,dir,t.catalog,initialProduct]);
  useEffect(()=>{document.documentElement.lang=language;document.documentElement.dir=dir;return()=>{document.documentElement.lang="fa";document.documentElement.dir="rtl";};},[language,dir]);
  if(loading)return <div dir={dir} className="grid min-h-screen place-items-center bg-[#f7faf7] text-[#174d39]">{t.loading}</div>;
  if(error||!product)return <main dir={dir} className="grid min-h-screen place-items-center bg-[#f7faf7] p-6 text-[#173c2d]"><div className="text-center"><h1 className="text-2xl font-black">{t.notFound}</h1><p className="mt-2 text-sm text-[#789084]">{error}</p><Link to={catalogPath(language)} className="mt-5 inline-block font-bold text-[#168052]">{t.back}</Link></div></main>;
