@@ -126,7 +126,6 @@ function productCard(product,language){
  const image=product.cover_image?`<img src="${escapeHtml(product.cover_image)}" alt="${escapeHtml(name)}" width="640" height="480" loading="lazy">`:"";
  return `<article><a href="${escapeHtml(route)}">${image}<h2>${escapeHtml(name)}</h2></a><p>${escapeHtml(desc)}</p></article>`;
 }
-const OUTPUT=path.resolve("out");
 await fs.access(path.join(OUTPUT,"index.html"));
 const baseHtml=await fs.readFile(path.join(OUTPUT,"index.html"),"utf8");
 const products=await getProducts();
