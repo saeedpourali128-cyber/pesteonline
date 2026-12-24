@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { supabase } from "@/lib/supabase";
 import { Link } from "react-router-dom";
 import {
   ArrowLeft,
@@ -29,30 +30,41 @@ const media = {
   akbari: "https://dgaknvzguxrdfgtrrtis.supabase.co/storage/v1/object/public/site-assets/peste%20online/New%20folder/03-products/akbari/akbari-pistachio.webp",
 };
 
-const products = [
-  { slug: "akbari", name: "پسته اکبری", en: "AKBARI", desc: "دانه‌های کشیده و درشت برای بازارهای ممتاز", number: "01" },
-  { slug: "ahmad-aghaei", name: "پسته احمدآقایی", en: "AHMAD AGHAEI", desc: "ظاهر کشیده و روشن با درجات قابل عرضه متنوع", number: "02" },
-  { slug: "fandoghi", name: "پسته فندقی", en: "FANDOGHI", desc: "گزینه‌ای پرکاربرد برای سفارش‌های عمده", number: "03" },
-  { slug: "kaleh-ghouchi", name: "پسته کله‌قوچی", en: "KALEH GHOUCHI", desc: "دانه‌های درشت و گرد با سایزبندی متنوع", number: "04" },
-  { slug: "badami", name: "پسته بادامی", en: "BADAMI", desc: "فرم کشیده برای مصارف و بازارهای گوناگون", number: "05" },
-  { slug: "kernel", name: "مغز پسته", en: "PISTACHIO KERNELS", desc: "برای صنایع غذایی و فرآوری", number: "06" },
-];
-
-const varietyImages: Record<string, string> = {
-  "ahmad-aghaei": media.shell1,
-  fandoghi: "https://dgaknvzguxrdfgtrrtis.supabase.co/storage/v1/object/public/site-assets/peste%20online/New%20folder/03-products/Untitled%20folder/fandoghi%20pistachio.jpg",
-  "kaleh-ghouchi": media.shell1,
-  badami: media.shell1,
+type HomeCatalogProduct = {
+  id?: string;
+  slug: string;
+  name: string;
+  category: string;
+  short_description: string;
+  cover_image: string | null;
+  gallery_urls: string[];
 };
 
-const heroSlides = [
-  { image: media.akbari, label: "پسته اکبری" },
-  { image: varietyImages["ahmad-aghaei"], label: "پسته احمدآقایی" },
-  { image: varietyImages.fandoghi, label: "پسته فندقی" },
-  { image: varietyImages["kaleh-ghouchi"], label: "پسته کله‌قوچی" },
-  { image: varietyImages.badami, label: "پسته بادامی" },
-  { image: media.kernel1, label: "مغز پسته" },
+const fallbackProducts: HomeCatalogProduct[] = [
+  { slug: "akbari", name: "پسته اکبری", category: "akbari", short_description: "دانه‌های کشیده و درشت برای بازارهای ممتاز", cover_image: media.akbari, gallery_urls: [] },
+  { slug: "ahmad-aghaei", name: "پسته احمدآقایی", category: "ahmad-aghaei", short_description: "ظاهر کشیده و روشن با درجات قابل عرضه متنوع", cover_image: media.shell1, gallery_urls: [media.shell2] },
+  { slug: "fandoghi", name: "پسته فندقی", category: "fandoghi", short_description: "گزینه‌ای پرکاربرد برای سفارش‌های عمده", cover_image: "https://dgaknvzguxrdfgtrrtis.supabase.co/storage/v1/object/public/site-assets/peste%20online/New%20folder/03-products/Untitled%20folder/fandoghi%20pistachio.jpg", gallery_urls: [media.shell1] },
+  { slug: "kaleh-ghouchi", name: "پسته کله‌قوچی", category: "kaleh-ghouchi", short_description: "دانه‌های درشت و گرد با سایزبندی متنوع", cover_image: media.shell2, gallery_urls: [media.shell1] },
+  { slug: "badami", name: "پسته بادامی", category: "badami", short_description: "فرم کشیده برای مصارف و بازارهای گوناگون", cover_image: media.shell1, gallery_urls: [media.shell2] },
+  { slug: "pistachio-kernels", name: "مغز پسته", category: "pistachio-kernels", short_description: "برای صنایع غذایی و فرآوری", cover_image: media.kernel1, gallery_urls: [media.kernel2] },
 ];
+
+const englishCategoryNames: Record<string, string> = {
+  akbari: "AKBARI",
+  "ahmad-aghaei": "AHMAD AGHAEI",
+  fandoghi: "FANDOGHI",
+  "kaleh-ghouchi": "KALEH GHOUCHI",
+  badami: "BADAMI",
+  "pistachio-kernels": "PISTACHIO KERNELS",
+  other: "PISTACHIO PRODUCTS",
+};
+
+const categoryFallbackImage = (category: string) => {
+  if (category === "akbari") return media.akbari;
+  if (category === "pistachio-kernels") return media.kernel1;
+  if (category === "fandoghi") return "https://dgaknvzguxrdfgtrrtis.supabase.co/storage/v1/object/public/site-assets/peste%20online/New%20folder/03-products/Untitled%20folder/fandoghi%20pistachio.jpg";
+  return media.shell1;
+};
 
 const services = [
   { icon: Leaf, number: "01", title: "تأمین از مبدأ", text: "بررسی نیاز خریدار و هماهنگی تأمین بر اساس رقم، سایز، کیفیت و حجم سفارش." },
@@ -64,13 +76,39 @@ const services = [
 export default function Home() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [heroSlide, setHeroSlide] = useState(0);
+  const [catalogProducts, setCatalogProducts] = useState<HomeCatalogProduct[]>(fallbackProducts);
 
   useEffect(() => {
+    let active = true;
+    void supabase
+      .from("shop_products")
+      .select("id,name,slug,category,short_description,cover_image,gallery_urls")
+      .eq("is_active", true)
+      .order("sort_order", { ascending: true })
+      .then(({ data, error }) => {
+        if (!active) return;
+        if (error) {
+          console.error("Homepage product catalogue could not be loaded:", error);
+          return;
+        }
+        setHeroSlide(0);
+        setCatalogProducts((data || []) as HomeCatalogProduct[]);
+      });
+    return () => { active = false; };
+  }, []);
+
+  const heroSlides = catalogProducts.map((product) => ({
+    image: product.cover_image || product.gallery_urls?.[0] || categoryFallbackImage(product.category),
+    label: product.name,
+  }));
+
+  useEffect(() => {
+    if (heroSlides.length <= 1) return;
     const timer = window.setInterval(() => {
       setHeroSlide((current) => (current + 1) % heroSlides.length);
     }, 5500);
     return () => window.clearInterval(timer);
-  }, []);
+  }, [heroSlides.length]);
 
   return (
     <main dir="rtl" className="min-h-screen overflow-hidden bg-[#f7f8f4] text-[#17372b]">
@@ -161,7 +199,7 @@ export default function Home() {
           {heroSlides.map((slide, index) => (
             <button key={slide.image} type="button" onClick={() => setHeroSlide(index)} aria-label={`نمایش ${slide.label}`} aria-pressed={heroSlide === index} className={`h-2 rounded-full transition-all ${heroSlide === index ? "w-8 bg-[#d7c18d]" : "w-2 bg-white/55 hover:bg-white"}`} />
           ))}
-          <span className="mr-2 border-r border-white/25 pr-3 text-[10px] font-bold text-white/75">{String(heroSlide + 1).padStart(2, "0")} / 06</span>
+          <span className="mr-2 border-r border-white/25 pr-3 text-[10px] font-bold text-white/75">{String(heroSlide + 1).padStart(2, "0")} / {String(heroSlides.length).padStart(2, "0")}</span>
         </div>
         <div className="absolute bottom-0 left-0 hidden border-t border-r border-white/20 bg-[#173b2d]/80 px-8 py-5 text-left text-[9px] font-semibold tracking-[.25em] text-white/65 backdrop-blur-sm md:block">PESTE ONLINE <span className="mx-3 text-[#d7c18d]">/</span> IRANIAN PISTACHIO</div>
       </section>
@@ -218,20 +256,27 @@ export default function Home() {
             <div><p className="text-[10px] font-black tracking-[.3em] text-[#9b8048]">OUR PRODUCTS</p><h2 className="mt-5 text-3xl font-black text-[#173b2d] md:text-5xl">محصولات قابل تأمین</h2><p className="mt-5 max-w-[580px] text-sm leading-8 text-[#68796e]">برای مشاهده معرفی، تصاویر، ویدیو و مشخصات هر محصول وارد صفحه اختصاصی آن شوید.</p></div>
             <Link to="/shop" className="inline-flex items-center gap-3 border-b border-[#9b8048] pb-3 text-xs font-black text-[#1d6245]">مشاهده کاتالوگ کامل <ArrowLeft size={16} /></Link>
           </div>
-          <div className="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
-            {products.map((product) => (
-              <Link key={product.slug} to={product.slug === "kernel" ? "/kernel" : `/${product.slug}`} className="group block">
-                <div className="relative aspect-[1.25/1] overflow-hidden bg-[#e8ede5]">
-                  <img src={product.slug === "kernel" ? media.kernel1 : product.slug === "akbari" ? media.akbari : varietyImages[product.slug]} alt={["ahmad-aghaei", "kaleh-ghouchi", "badami"].includes(product.slug) ? "تصویر نمونه عمومی پسته ایرانی" : product.name} loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.04]" />
-                  <span className="absolute right-4 top-4 bg-[#fbfcf9]/95 px-3 py-2 text-[9px] font-black tracking-[.2em] text-[#1d6245]">{product.number} / 06</span>
-                </div>
-                <div className="flex items-start justify-between gap-4 border-b border-[#dfe5dc] py-5">
-                  <div><span className="text-[9px] font-bold tracking-[.24em] text-[#9b8048]">{product.en}</span><h3 className="mt-2 text-xl font-black text-[#173b2d]">{product.name}</h3><p className="mt-2 text-xs leading-7 text-[#718075]">{product.desc}</p></div>
-                  <span className="mt-3 grid h-10 w-10 shrink-0 place-items-center border border-[#d4ddd2] text-[#1d6245] transition group-hover:border-[#1d6245] group-hover:bg-[#1d6245] group-hover:text-white"><ArrowLeft size={17} /></span>
-                </div>
-              </Link>
-            ))}
-          </div>
+          {catalogProducts.length === 0 ? (
+            <div className="rounded-2xl border border-[#dfe5dc] bg-white p-10 text-center text-sm text-[#718075]">در حال حاضر محصولی برای نمایش منتشر نشده است.</div>
+          ) : (
+            <div className="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+              {catalogProducts.map((product, index) => {
+                const image = product.cover_image || product.gallery_urls?.[0] || categoryFallbackImage(product.category);
+                return (
+                  <Link key={product.id || product.slug} to={`/shop/${product.slug}`} className="group block">
+                    <div className="relative aspect-[1.25/1] overflow-hidden bg-[#e8ede5]">
+                      <img src={image} alt={product.name} loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.04]" />
+                      <span className="absolute right-4 top-4 bg-[#fbfcf9]/95 px-3 py-2 text-[9px] font-black tracking-[.2em] text-[#1d6245]">{String(index + 1).padStart(2, "0")} / {String(catalogProducts.length).padStart(2, "0")}</span>
+                    </div>
+                    <div className="flex items-start justify-between gap-4 border-b border-[#dfe5dc] py-5">
+                      <div><span className="text-[9px] font-bold tracking-[.24em] text-[#9b8048]">{englishCategoryNames[product.category] || "PISTACHIO PRODUCTS"}</span><h3 className="mt-2 text-xl font-black text-[#173b2d]">{product.name}</h3><p className="mt-2 text-xs leading-7 text-[#718075]">{product.short_description}</p></div>
+                      <span className="mt-3 grid h-10 w-10 shrink-0 place-items-center border border-[#d4ddd2] text-[#1d6245] transition group-hover:border-[#1d6245] group-hover:bg-[#1d6245] group-hover:text-white"><ArrowLeft size={17} /></span>
+                    </div>
+                  </Link>
+                );
+              })}
+            </div>
+          )}
         </div>
       </section>
 

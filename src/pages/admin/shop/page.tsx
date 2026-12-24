@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type ChangeEvent, type FormEvent } from "react";
-import { ImagePlus, Pencil, Plus, RefreshCw, Save, Trash2, X, ExternalLink } from "lucide-react";
+import { ArrowDown, ArrowUp, Check, ImagePlus, Pencil, Plus, RefreshCw, Save, Trash2, X, ExternalLink, Star } from "lucide-react";
 import { Link } from "react-router-dom";
 import { supabase } from "@/lib/supabase";
 
@@ -12,17 +12,17 @@ type Product = {
   id: string; name: string; slug: string; category: string;
   short_description: string; description: string; cover_image: string | null;
   gallery_urls: string[]; video_url: string | null; specifications: string[];
-  is_featured: boolean; is_active: boolean;
+  is_featured: boolean; is_active: boolean; sort_order: number;
 };
 type Draft = {
   name: string; slug: string; category: string; short_description: string;
   description: string; cover_image: string; gallery_urls: string;
-  video_url: string; specifications: string; is_featured: boolean; is_active: boolean;
+  video_url: string; specifications: string; is_featured: boolean; is_active: boolean; sort_order: number;
 };
 const emptyDraft = (): Draft => ({
   name: "", slug: "", category: "akbari", short_description: "", description: "",
   cover_image: "", gallery_urls: "", video_url: "", specifications: "",
-  is_featured: false, is_active: false,
+  is_featured: false, is_active: false, sort_order: 0,
 });
 const slugify = (value: string) => value.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
@@ -38,7 +38,7 @@ export default function AdminShop() {
   const load = useCallback(async () => {
     setLoading(true);
     const { data, error } = await supabase.from("shop_products")
-      .select("id,name,slug,category,short_description,description,cover_image,gallery_urls,video_url,specifications,is_featured,is_active")
+      .select("id,name,slug,category,short_description,description,cover_image,gallery_urls,video_url,specifications,is_featured,is_active,sort_order")
       .order("sort_order", { ascending: true });
     if (error) setNotice(`دریافت محصولات ناموفق بود: ${error.message}`);
     else setProducts((data || []) as Product[]);
@@ -54,28 +54,95 @@ export default function AdminShop() {
       short_description: product.short_description || "", description: product.description || "",
       cover_image: product.cover_image || "", gallery_urls: (product.gallery_urls || []).join("\n"),
       video_url: product.video_url || "", specifications: (product.specifications || []).join("\n"),
-      is_featured: product.is_featured, is_active: product.is_active,
+      is_featured: product.is_featured, is_active: product.is_active, sort_order: product.sort_order ?? 0,
     });
     setNotice("");
   };
 
-  const uploadImage = async (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (!file) return;
-    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) { setNotice("فرمت مجاز تصویر فقط JPG، PNG یا WebP است."); return; }
-    if (file.size > 5 * 1024 * 1024) { setNotice("حجم تصویر نباید بیشتر از ۵ مگابایت باشد."); return; }
-    setUploading(true);
-    const ext = file.name.split(".").pop()?.toLowerCase() || "jpg";
-    const path = `shop-products/${crypto.randomUUID()}.${ext}`;
-    const { error } = await supabase.storage.from("site-assets").upload(path, file, { cacheControl: "3600", upsert: false });
-    if (error) setNotice(`بارگذاری تصویر ناموفق بود: ${error.message}`);
-    else {
-      const { data } = supabase.storage.from("site-assets").getPublicUrl(path);
-      setDraft((current) => ({ ...current, cover_image: data.publicUrl }));
-      setNotice("تصویر اصلی بارگذاری شد.");
+  const uploadImages = async (event: ChangeEvent<HTMLInputElement>, kind: "cover" | "gallery") => {
+    const input = event.currentTarget;
+    const files = Array.from(input.files ?? []);
+    if (!files.length) return;
+    if (files.length > 12) {
+      setNotice("در هر نوبت حداکثر ۱۲ تصویر انتخاب کنید.");
+      input.value = "";
+      return;
     }
-    setUploading(false);
-    event.target.value = "";
+    const allowed = ["image/jpeg", "image/png", "image/webp"];
+    const invalid = files.find((file) => !allowed.includes(file.type) || file.size > 5 * 1024 * 1024);
+    if (invalid) {
+      setNotice("فقط تصاویر JPG، PNG یا WebP با حجم حداکثر ۵ مگابایت مجاز هستند.");
+      input.value = "";
+      return;
+    }
+
+    setUploading(true);
+    setNotice("");
+    const uploadedUrls: string[] = [];
+    try {
+      for (const file of files) {
+        const extension = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
+        const productFolder = slugify(draft.slug || draft.name) || "new-product";
+        const path = `shop-products/${productFolder}/${crypto.randomUUID()}.${extension}`;
+        const { error } = await supabase.storage.from("site-assets").upload(path, file, {
+          cacheControl: "3600",
+          upsert: false,
+          contentType: file.type,
+        });
+        if (error) {
+          setNotice(`بارگذاری تصویر ناموفق بود: ${error.message}`);
+          break;
+        }
+        const { data } = supabase.storage.from("site-assets").getPublicUrl(path);
+        uploadedUrls.push(data.publicUrl);
+      }
+
+      if (uploadedUrls.length) {
+        setDraft((current) => kind === "cover"
+          ? {
+              ...current,
+              cover_image: uploadedUrls[0],
+              gallery_urls: Array.from(new Set([uploadedUrls[0], ...current.gallery_urls])),
+            }
+          : {
+              ...current,
+              gallery_urls: Array.from(new Set([...current.gallery_urls, ...uploadedUrls])),
+            });
+        setNotice(kind === "cover"
+          ? "تصویر اصلی بارگذاری شد و به گالری هم اضافه شد."
+          : `${uploadedUrls.length} تصویر به گالری اضافه شد.`);
+      }
+    } catch (error) {
+      setNotice(`بارگذاری تصویر انجام نشد: ${error instanceof Error ? error.message : "خطای نامشخص"}`);
+    } finally {
+      setUploading(false);
+      input.value = "";
+    }
+  };
+
+  const removeGalleryImage = (url: string) => {
+    setDraft((current) => {
+      const remaining = current.gallery_urls.filter((item) => item !== url);
+      return {
+        ...current,
+        gallery_urls: remaining,
+        cover_image: current.cover_image === url ? (remaining[0] || "") : current.cover_image,
+      };
+    });
+  };
+
+  const moveGalleryImage = (index: number, direction: -1 | 1) => {
+    setDraft((current) => {
+      const nextIndex = index + direction;
+      if (nextIndex < 0 || nextIndex >= current.gallery_urls.length) return current;
+      const next = [...current.gallery_urls];
+      [next[index], next[nextIndex]] = [next[nextIndex], next[index]];
+      return { ...current, gallery_urls: next };
+    });
+  };
+
+  const makeCoverImage = (url: string) => {
+    setDraft((current) => ({ ...current, cover_image: url }));
   };
 
   const save = async (event: FormEvent) => {
@@ -86,10 +153,10 @@ export default function AdminShop() {
     const payload = {
       name, slug, category: draft.category, short_description: draft.short_description.trim(),
       description: draft.description.trim(), cover_image: draft.cover_image.trim() || null,
-      gallery_urls: draft.gallery_urls.split(/\r?\n/).map((value) => value.trim()).filter(Boolean),
+      gallery_urls: Array.from(new Set(draft.gallery_urls.map((value) => value.trim()).filter(Boolean))),
       video_url: draft.video_url.trim() || null,
       specifications: draft.specifications.split(/\r?\n/).map((value) => value.trim()).filter(Boolean),
-      is_featured: draft.is_featured, is_active: draft.is_active,
+      is_featured: draft.is_featured, is_active: draft.is_active, sort_order: Math.max(0, Number(draft.sort_order) || 0),
     };
     setSaving(true); setNotice("");
     const query = editing === "new"
@@ -124,11 +191,55 @@ export default function AdminShop() {
       <label className="block text-sm font-bold">سایزبندی و مشخصات عمده‌فروشی (هر مورد در یک خط)<textarea rows={4} value={draft.specifications} onChange={(e) => setDraft({...draft, specifications:e.target.value})} placeholder={"فندقی ۲۸-۳۰\nفندقی ۳۰-۳۲\nمغز سبز دستچین"} className="mt-2 w-full rounded-xl border p-3 font-normal"/></label>
       <label className="block text-sm font-bold">توضیحات کامل و مشخصات فنی<textarea rows={5} value={draft.description} onChange={(e) => setDraft({...draft, description:e.target.value})} className="mt-2 w-full rounded-xl border p-3 font-normal"/></label>
       <div className="grid gap-4 md:grid-cols-2">
-        <label className="block text-sm font-bold">آدرس تصاویر گالری (هر آدرس در یک خط)<textarea rows={4} value={draft.gallery_urls} onChange={(e) => setDraft({...draft, gallery_urls:e.target.value})} dir="ltr" placeholder="https://..." className="mt-2 w-full rounded-xl border p-3 font-normal"/></label>
-        <label className="block text-sm font-bold">آدرس ویدیوی معرفی (MP4)<input value={draft.video_url} onChange={(e) => setDraft({...draft, video_url:e.target.value})} dir="ltr" placeholder="https://..." className="mt-2 w-full rounded-xl border p-3 font-normal"/><span className="mt-2 block text-xs font-normal text-slate-500">ویدیو باید از طریق یک نشانی عمومی قابل دسترسی باشد.</span></label>
+        <div className="space-y-3 rounded-xl border border-slate-200 p-4">
+          <h3 className="font-black">تصویر اصلی محصول</h3>
+          <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-emerald-300 bg-emerald-50 px-4 py-4 text-sm font-bold text-emerald-800">
+            <ImagePlus size={18}/> {uploading ? "در حال بارگذاری..." : "انتخاب تصویر اصلی از کامپیوتر"}
+            <input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => void uploadImages(event, "cover")} className="hidden" disabled={uploading}/>
+          </label>
+          <input value={draft.cover_image} onChange={(event) => setDraft({...draft, cover_image:event.target.value})} placeholder="یا آدرس مستقیم تصویر اصلی" dir="ltr" className="w-full rounded-xl border p-3 text-sm font-normal"/>
+          {draft.cover_image ? <img src={draft.cover_image} alt="پیش‌نمایش تصویر اصلی" className="h-40 w-full rounded-xl border object-cover"/> : <p className="text-xs text-slate-500">برای این محصول هنوز تصویر اصلی انتخاب نشده است.</p>}
+        </div>
+        <div className="space-y-3 rounded-xl border border-slate-200 p-4">
+          <h3 className="font-black">گالری تصاویر</h3>
+          <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-emerald-300 bg-emerald-50 px-4 py-4 text-sm font-bold text-emerald-800">
+            <ImagePlus size={18}/> انتخاب چند تصویر هم‌زمان
+            <input type="file" multiple accept="image/jpeg,image/png,image/webp" onChange={(event) => void uploadImages(event, "gallery")} className="hidden" disabled={uploading}/>
+          </label>
+          <p className="text-xs leading-6 text-slate-500">حداکثر ۱۲ تصویر در هر نوبت؛ JPG، PNG یا WebP تا ۵ مگابایت برای هر تصویر.</p>
+          <textarea rows={3} value={draft.gallery_urls.join("\n")} onChange={(event) => setDraft({...draft, gallery_urls:event.target.value.split(/\r?\n/).map((value) => value.trim()).filter(Boolean)})} dir="ltr" placeholder="نشانی تصاویر دیگر؛ هر آدرس در یک خط" className="w-full rounded-xl border p-3 text-sm font-normal"/>
+        </div>
       </div>
-      <div className="flex flex-wrap items-center gap-4"><label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border px-4 py-3 text-sm font-bold"><ImagePlus size={18}/> {uploading ? "در حال بارگذاری..." : "بارگذاری تصویر اصلی"}<input type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => void uploadImage(e)} className="hidden" disabled={uploading}/></label><input value={draft.cover_image} onChange={(e) => setDraft({...draft, cover_image:e.target.value})} placeholder="یا آدرس تصویر اصلی" dir="ltr" className="min-w-[260px] flex-1 rounded-xl border p-3 text-sm font-normal"/></div>
-      {draft.cover_image && <img src={draft.cover_image} alt="پیش‌نمایش محصول" className="h-32 w-32 rounded-xl border object-cover"/>}
+      {draft.gallery_urls.length > 0 && <section className="rounded-xl border border-slate-200 p-4">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <h3 className="font-black">مدیریت گالری ({draft.gallery_urls.length} تصویر)</h3>
+          <p className="text-xs text-slate-500">تصویر اصلی در صفحه محصول و کارت صفحه نخست نمایش داده می‌شود.</p>
+        </div>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+          {draft.gallery_urls.map((url, index) => {
+            const isCover = draft.cover_image === url;
+            return <article key={url} className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+              <div className="relative aspect-square bg-slate-100">
+                <img src={url} alt={`تصویر گالری ${index + 1}`} loading="lazy" className="h-full w-full object-cover"/>
+                {isCover && <span className="absolute right-2 top-2 inline-flex items-center gap-1 rounded-full bg-emerald-700 px-2 py-1 text-[10px] font-bold text-white"><Check size={12}/> تصویر اصلی</span>}
+              </div>
+              <div className="space-y-2 p-2">
+                {!isCover && <button type="button" onClick={() => makeCoverImage(url)} className="w-full rounded-lg bg-emerald-50 px-2 py-2 text-xs font-bold text-emerald-800"><Star size={13} className="ml-1 inline"/> انتخاب به‌عنوان تصویر اصلی</button>}
+                <div className="flex items-center justify-between gap-1">
+                  <button type="button" disabled={index === 0} onClick={() => moveGalleryImage(index, -1)} aria-label="انتقال تصویر به بالا" className="rounded-lg border p-2 disabled:opacity-30"><ArrowUp size={14}/></button>
+                  <span className="text-[11px] text-slate-500">{index + 1} از {draft.gallery_urls.length}</span>
+                  <button type="button" disabled={index === draft.gallery_urls.length - 1} onClick={() => moveGalleryImage(index, 1)} aria-label="انتقال تصویر به پایین" className="rounded-lg border p-2 disabled:opacity-30"><ArrowDown size={14}/></button>
+                  <button type="button" onClick={() => removeGalleryImage(url)} aria-label="حذف تصویر از گالری" className="rounded-lg border border-rose-200 p-2 text-rose-600"><Trash2 size={14}/></button>
+                </div>
+              </div>
+            </article>;
+          })}
+        </div>
+      </section>}
+      <div className="grid gap-4 md:grid-cols-2">
+        <label className="block text-sm font-bold">آدرس ویدیوی معرفی (MP4/WebM)<input value={draft.video_url} onChange={(e) => setDraft({...draft, video_url:e.target.value})} dir="ltr" placeholder="https://..." className="mt-2 w-full rounded-xl border p-3 font-normal"/><span className="mt-2 block text-xs font-normal text-slate-500">ویدیو باید از طریق یک نشانی عمومی قابل دسترسی باشد.</span></label>
+        <label className="block text-sm font-bold">ترتیب نمایش در صفحه اصلی<input type="number" min="0" value={draft.sort_order} onChange={(event) => setDraft({...draft, sort_order:Number(event.target.value) || 0})} className="mt-2 w-full rounded-xl border p-3 font-normal"/><span className="mt-2 block text-xs font-normal text-slate-500">عدد کمتر زودتر نمایش داده می‌شود.</span></label>
+      </div>
       <div className="flex flex-wrap gap-5 text-sm"><label className="flex items-center gap-2"><input type="checkbox" checked={draft.is_featured} onChange={(e) => setDraft({...draft, is_featured:e.target.checked})}/> محصول ویژه</label><label className="flex items-center gap-2"><input type="checkbox" checked={draft.is_active} onChange={(e) => setDraft({...draft, is_active:e.target.checked})}/> انتشار در کاتالوگ</label></div>
       <div className="flex gap-2"><button disabled={saving || uploading} className="flex items-center gap-2 rounded-xl bg-emerald-600 px-6 py-3 font-black text-white disabled:opacity-50"><Save size={18}/>{saving ? "در حال ذخیره..." : "ذخیره محصول"}</button><button type="button" onClick={() => setEditing(null)} className="rounded-xl border px-5 py-3 font-bold">انصراف</button></div>
     </form>}
@@ -136,7 +247,7 @@ export default function AdminShop() {
       {loading ? <p className="p-10 text-center text-slate-500">در حال بارگذاری...</p> : products.length === 0 ? <p className="p-10 text-center text-slate-500">هنوز محصولی ثبت نشده است.</p> :
       <div className="divide-y">{products.map((product) => <article key={product.id} className="flex flex-col gap-4 p-4 md:flex-row md:items-center md:p-5">
         <div className="h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-slate-100">{product.cover_image ? <img src={product.cover_image} alt={product.name} className="h-full w-full object-cover"/> : <div className="grid h-full place-items-center text-2xl">🥜</div>}</div>
-        <div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><h3 className="font-black">{product.name}</h3><span className={`rounded-full px-2 py-1 text-[11px] ${product.is_active ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-500"}`}>{product.is_active ? "منتشر شده" : "پیش‌نویس"}</span></div><p className="mt-1 text-xs text-slate-500">{CATEGORIES.find(([value]) => value === product.category)?.[1]} • {(product.specifications || []).length} مشخصه ثبت‌شده</p><div className="mt-2 flex flex-wrap gap-2">{(product.specifications || []).map((spec) => <span key={spec} className="rounded-lg border bg-slate-50 px-2 py-1 text-[11px]">{spec}</span>)}</div></div>
+        <div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><h3 className="font-black">{product.name}</h3><span className={`rounded-full px-2 py-1 text-[11px] ${product.is_active ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-500"}`}>{product.is_active ? "منتشر شده" : "پیش‌نویس"}</span></div><p className="mt-1 text-xs text-slate-500">{CATEGORIES.find(([value]) => value === product.category)?.[1]} • {(product.specifications || []).length} مشخصه • {(product.gallery_urls || []).length} تصویر • ترتیب {product.sort_order}</p><div className="mt-2 flex flex-wrap gap-2">{(product.specifications || []).map((spec) => <span key={spec} className="rounded-lg border bg-slate-50 px-2 py-1 text-[11px]">{spec}</span>)}</div></div>
         <div className="flex gap-2"><Link to={`/shop/${product.slug}`} target="_blank" className="flex items-center gap-2 rounded-lg border px-3 py-2 text-sm font-bold"><ExternalLink size={15}/> مشاهده</Link><button onClick={() => startEdit(product)} className="flex items-center gap-2 rounded-lg border px-3 py-2 text-sm font-bold"><Pencil size={15}/> ویرایش</button><button onClick={() => void remove(product)} className="rounded-lg border border-rose-200 px-3 py-2 text-rose-600"><Trash2 size={16}/></button></div>
       </article>)}</div>}
     </section>
