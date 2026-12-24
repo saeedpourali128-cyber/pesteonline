@@ -1,5 +1,6 @@
 import { lazy, Suspense } from "react";
-import { Navigate, useParams, type RouteObject } from "react-router-dom";
+import { Navigate, type RouteObject } from "react-router-dom";
+import LegacyLocalizedProductRedirect from "./LegacyLocalizedProductRedirect";
 import Home from "../pages/home/page";
 import { catalogPath, type CatalogLanguage } from "@/lib/catalogLocale";
 
@@ -20,11 +21,6 @@ const AdminDashboard = lazy(() => import("../pages/admin/dashboard/page"));
 const AdminArticles = lazy(() => import("../pages/admin/articles/page"));
 const AdminAnalytics = lazy(() => import("../pages/admin/analytics/page"));
 const AdminSettings = lazy(() => import("../pages/admin/settings/page"));
-
-function LegacyLocalizedProductRedirect({ language }: { language: CatalogLanguage }) {
-  const { slug = "" } = useParams();
-  return <Navigate to={catalogPath(language, slug)} replace />;
-}
 
 const routes: RouteObject[] = [
   { path: "/", element: <Home /> },
