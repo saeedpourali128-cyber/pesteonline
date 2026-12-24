@@ -20,7 +20,7 @@ export default function ProductPage(){
  }else{
  let robots=document.querySelector<HTMLMetaElement>('meta[name="robots"]');if(!robots){robots=document.createElement("meta");robots.name="robots";document.head.appendChild(robots);}robots.content="noindex,follow";
  }
- setLoading(false);});return()=>{active=false;};},[slug]);
+ setLoading(false);});return()=>{active=false;};},[slug,language]);
  useEffect(()=>{document.documentElement.lang=language;document.documentElement.dir=dir;return()=>{document.documentElement.lang="fa";document.documentElement.dir="rtl";};},[language,dir]);
  if(loading)return <div dir={dir} className="grid min-h-screen place-items-center bg-[#f7faf7] text-[#174d39]">{t.loading}</div>;
  if(error||!product)return <main dir={dir} className="grid min-h-screen place-items-center bg-[#f7faf7] p-6 text-[#173c2d]"><div className="text-center"><h1 className="text-2xl font-black">{t.notFound}</h1><p className="mt-2 text-sm text-[#789084]">{error}</p><Link to={"/shop"+languageQuery(language)} className="mt-5 inline-block font-bold text-[#168052]">{t.back}</Link></div></main>;
