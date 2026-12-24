@@ -16,12 +16,12 @@ type Product = {
 };
 type Draft = {
   name: string; slug: string; category: string; short_description: string;
-  description: string; cover_image: string; gallery_urls: string;
+  description: string; cover_image: string; gallery_urls: string[];
   video_url: string; specifications: string; is_featured: boolean; is_active: boolean; sort_order: number;
 };
 const emptyDraft = (): Draft => ({
   name: "", slug: "", category: "akbari", short_description: "", description: "",
-  cover_image: "", gallery_urls: "", video_url: "", specifications: "",
+  cover_image: "", gallery_urls: [], video_url: "", specifications: "",
   is_featured: false, is_active: false, sort_order: 0,
 });
 const slugify = (value: string) => value.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
