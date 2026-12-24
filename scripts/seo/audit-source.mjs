@@ -35,6 +35,66 @@ function addMatches(text, regex, createFinding) {
   }
 }
 
+function getDuplicateJsxAttributes(tag) {
+  const attributes = [];
+  let cursor = tag.indexOf("<img") + 4;
+
+  while (cursor < tag.length) {
+    while (/\s/u.test(tag[cursor] ?? "")) cursor += 1;
+    if (!tag[cursor] || tag[cursor] === ">" || tag[cursor] === "/") break;
+
+    const match = tag.slice(cursor).match(/^[A-Za-z_:][\w:.-]*/u);
+    if (!match) { cursor += 1; continue; }
+
+    attributes.push(match[0].toLowerCase());
+    cursor += match[0].length;
+    while (/\s/u.test(tag[cursor] ?? "")) cursor += 1;
+    if (tag[cursor] !== "=") continue;
+
+    cursor += 1;
+    while (/\s/u.test(tag[cursor] ?? "")) cursor += 1;
+    const quote = tag[cursor];
+
+    if (quote === '"' || quote === "'") {
+      cursor += 1;
+      while (cursor < tag.length && tag[cursor] !== quote) {
+        if (tag[cursor] === "\\") cursor += 1;
+        cursor += 1;
+      }
+      cursor += 1;
+      continue;
+    }
+
+    if (tag[cursor] === "{") {
+      let depth = 0;
+      let expressionQuote = "";
+      for (; cursor < tag.length; cursor += 1) {
+        const character = tag[cursor];
+        if (expressionQuote) {
+          if (character === "\\") { cursor += 1; continue; }
+          if (character === expressionQuote) expressionQuote = "";
+          continue;
+        }
+        if (character === '"' || character === "'" || character.charCodeAt(0) === 96) {
+          expressionQuote = character;
+        } else if (character === "{") {
+          depth += 1;
+        } else if (character === "}") {
+          depth -= 1;
+          if (depth === 0) { cursor += 1; break; }
+        }
+      }
+      continue;
+    }
+
+    while (cursor < tag.length && !/[\s>]/u.test(tag[cursor])) cursor += 1;
+  }
+
+  return [...new Set(
+    attributes.filter((attribute, index) => attributes.indexOf(attribute) !== index),
+  )];
+}
+
 for (const file of files) {
   const text = await fs.readFile(file, "utf8");
   const name = relative(file);
@@ -142,17 +202,12 @@ for (const file of files) {
     );
 
     addMatches(text, /<img\b[\s\S]*?>/giu, (match, line) => {
-      const attrs = [...match[0].matchAll(/\b([A-Za-z_:][\w:.-]*)\s*=/gu)].map(
-        (item) => item[1].toLowerCase(),
-      );
-      const duplicates = [
-        ...new Set(attrs.filter((item, index) => attrs.indexOf(item) !== index)),
-      ];
+      const duplicates = getDuplicateJsxAttributes(match[0]);
       if (duplicates.length > 0) {
         return issue(
           "error",
           "duplicate-jsx-attribute",
-          `ویژگی JSX تکراری در img: ${duplicates.join(", ")}`,
+          "ویژگی JSX تکراری در img: " + duplicates.join(", "),
           name,
           line,
         );
