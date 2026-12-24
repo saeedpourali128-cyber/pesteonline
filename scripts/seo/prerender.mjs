@@ -81,7 +81,7 @@ function jsonForHtml(value){return JSON.stringify(value).replace(/</gu,"\\u003c"
 function catalogPath(language,slug=""){return (language==="fa"?"":"/"+language)+"/shop"+(slug?"/"+encodeURIComponent(slug):"");}
 function absolute(route){return SITE_URL+(route.startsWith("/")?route:"/"+route);}
 function metaTag(attribute,key,value){return `<meta ${attribute}="${key}" content="${escapeHtml(value)}">`;}
-function replaceMeta(html,attribute,key,tag){const safe=key.replace(/[.*+?^${}()|[\]\\]/gu,"\\$&");return html.replace(new RegExp(`<meta\\s+${attribute}=["']${safe}["'][^>]*>\\s*\\n?`,"giu"),"")+tag+"\n";}
+function replaceMeta(html,attribute,key,tag){const safe=key.replace(/[.*+?^$()|[\]\\]/gu,"\\$&");const pattern=new RegExp('<meta\\s+'+attribute+'="'+safe+'"[^>]*>\\s*\\n?',"giu");const without=html.replace(pattern,"");return without.replace("</head>",tag+"\n</head>");}
 function alternateLinks(routeForLanguage){return [...languages.map((lang)=>`<link rel="alternate" hreflang="${lang}" href="${escapeHtml(absolute(routeForLanguage(lang)))}">`),`<link rel="alternate" hreflang="x-default" href="${escapeHtml(absolute(routeForLanguage("en")))}">`].join("\n");}
 function buildHtml(baseHtml,{title,description,language,canonical,body,image,structuredData,alternates}) {
  const dir=localized[language].dir;
