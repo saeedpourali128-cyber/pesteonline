@@ -9,69 +9,16 @@ const rootDirectory = process.cwd();
 const outputPath = path.join(rootDirectory, "public", "sitemap.xml");
 
 const staticPaths = [
-  "/",
-  "/shop",
-  "/news",
-  "/about",
-  "/quality",
-  "/sourcing",
-  "/export-services",
-  "/contact",
-  "/en",
-  "/ar",
-  "/ru",
-  "/zh",
-  "/akbari",
-  "/ahmad-aghaei",
-  "/fandoghi",
-  "/kaleh-ghouchi",
-  "/badami",
-  "/kernel",
-  "/en/about",
-  "/ar/about",
-  "/ru/about",
-  "/zh/about",
-  "/en/quality",
-  "/ar/quality",
-  "/ru/quality",
-  "/zh/quality",
-  "/en/sourcing",
-  "/ar/sourcing",
-  "/ru/sourcing",
-  "/zh/sourcing",
-  "/en/export-services",
-  "/ar/export-services",
-  "/ru/export-services",
-  "/zh/export-services",
-  "/en/contact",
-  "/ar/contact",
-  "/ru/contact",
-  "/zh/contact",
-  "/en/products/akbari",
-  "/ar/products/akbari",
-  "/ru/products/akbari",
-  "/zh/products/akbari",
-  "/en/products/ahmad-aghaei",
-  "/ar/products/ahmad-aghaei",
-  "/ru/products/ahmad-aghaei",
-  "/zh/products/ahmad-aghaei",
-  "/en/products/fandoghi",
-  "/ar/products/fandoghi",
-  "/ru/products/fandoghi",
-  "/zh/products/fandoghi",
-  "/en/products/kaleh-ghouchi",
-  "/ar/products/kaleh-ghouchi",
-  "/ru/products/kaleh-ghouchi",
-  "/zh/products/kaleh-ghouchi",
-  "/en/products/badami",
-  "/ar/products/badami",
-  "/ru/products/badami",
-  "/zh/products/badami",
-  "/en/products/pistachio-kernels",
-  "/ar/products/pistachio-kernels",
-  "/ru/products/pistachio-kernels",
-  "/zh/products/pistachio-kernels"
-];;
+  "/", "/shop", "/news",
+  "/about", "/quality", "/sourcing", "/export-services", "/contact",
+  "/en", "/ar", "/ru", "/zh",
+  "/en/shop", "/ar/shop", "/ru/shop", "/zh/shop",
+  "/en/about", "/ar/about", "/ru/about", "/zh/about",
+  "/en/quality", "/ar/quality", "/ru/quality", "/zh/quality",
+  "/en/sourcing", "/ar/sourcing", "/ru/sourcing", "/zh/sourcing",
+  "/en/export-services", "/ar/export-services", "/ru/export-services", "/zh/export-services",
+  "/en/contact", "/ar/contact", "/ru/contact", "/zh/contact"
+];
 
 const builtInArticleFiles = [
   path.join(rootDirectory, "src", "mocks", "newsArticles.ts"),
@@ -218,12 +165,17 @@ async function getDatabaseShopProducts() {
     });
     if (!response.ok) throw new Error(`Supabase returned ${response.status} ${response.statusText}`);
     const records = await response.json();
+    const languages = ["en", "ar", "ru", "zh"];
     return records
       .filter((product) => typeof product.slug === "string" && product.slug.trim())
-      .map((product) => ({
-        path: `/shop/${encodeURIComponent(product.slug.trim())}`,
-        lastModified: product.updated_at?.slice(0, 10) || null,
-      }));
+      .flatMap((product) => {
+        const slug = encodeURIComponent(product.slug.trim());
+        const lastModified = product.updated_at?.slice(0, 10) || null;
+        return [
+          { path: `/shop/${slug}`, lastModified },
+          ...languages.map((language) => ({ path: `/${language}/shop/${slug}`, lastModified })),
+        ];
+      });
   } catch (error) {
     console.warn(`Sitemap: shop products could not be loaded: ${error instanceof Error ? error.message : String(error)}`);
     return [];

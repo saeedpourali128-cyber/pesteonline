@@ -4,6 +4,7 @@
   "previews": {},
   "assets": {
     "directory": "./out",
+    "html_handling": "drop-trailing-slash",
     "not_found_handling": "single-page-application"
   }
 }
