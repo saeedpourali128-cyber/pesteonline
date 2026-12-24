@@ -23,7 +23,7 @@ export default function ProductPage({languageOverride}:{languageOverride?:Catalo
  const [product,setProduct]=useState<Product|null>(initialProduct);
  const [loading,setLoading]=useState(()=>initialProduct===null);
  const [error,setError]=useState("");
- const [activeImage,setActiveImage]=useState("");
+ const [activeImage,setActiveImage]=useState(initialProduct?.cover_image||initialProduct?.gallery_urls?.[0]||"");
  const [language]=useState<CatalogLanguage>(languageOverride||languageFromUrl);
  const t=catalogCopy(language);
  const dir=languageDirection(language);

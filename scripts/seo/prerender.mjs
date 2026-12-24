@@ -83,7 +83,7 @@ function absolute(route){return SITE_URL+(route.startsWith("/")?route:"/"+route)
 function metaTag(attribute,key,value){return `<meta ${attribute}="${key}" content="${escapeHtml(value)}">`;}
 function replaceMeta(html,attribute,key,tag){const safe=key.replace(/[.*+?^$()|[\]\\]/gu,"\\$&");const pattern=new RegExp('<meta\\s+'+attribute+'="'+safe+'"[^>]*>\\s*\\n?',"giu");const without=html.replace(pattern,"");return without.replace("</head>",tag+"\n</head>");}
 function alternateLinks(routeForLanguage){return [...languages.map((lang)=>`<link rel="alternate" hreflang="${lang}" href="${escapeHtml(absolute(routeForLanguage(lang)))}">`),`<link rel="alternate" hreflang="x-default" href="${escapeHtml(absolute(routeForLanguage("en")))}">`].join("\n");}
-function buildHtml(baseHtml,{title,description,language,canonical,body,image,structuredData,alternates,data,modulePreloads=[]}) {
+function buildHtml(baseHtml,{title,description,language,canonical,body,image,structuredData,alternates,data,modulePreloads=[],preserveSnapshot=false}) {
  const dir=localized[language].dir;
  let html=baseHtml.replace(/<html\s+lang="[^"]*"\s+dir="[^"]*">/iu,`<html lang="${language}" dir="${dir}">`);
  html=html.replace(/<title>[\s\S]*?<\/title>/iu,`<title>${escapeHtml(title)}</title>`);
@@ -93,7 +93,10 @@ function buildHtml(baseHtml,{title,description,language,canonical,body,image,str
  for(const key of ["twitter:card","twitter:title","twitter:description","twitter:image"])html=replaceMeta(html,"name",key,metaTag("name",key,key==="twitter:card"?"summary_large_image":key==="twitter:title"?title:key==="twitter:description"?description:image||""));
  html=html.replace(/<link\s+rel="canonical"[^>]*>\s*/iu,"");
   html=html.replace("</head>",`${modulePreloads.map((url)=>`<link rel="modulepreload" href="${escapeHtml(url)}">`).join("\n")}\n${image?`<link rel="preload" as="image" href="${escapeHtml(image)}" fetchpriority="high">\n`:""}<link rel="canonical" href="${escapeHtml(canonical)}">\n${alternates}\n${structuredData?`<script type="application/ld+json">${jsonForHtml(structuredData)}</script>`:""}\n${data?`<script id="peste-prerender-data" type="application/json">${jsonForHtml(data)}</script>`:""}\n</head>`);
- html=html.replace('<div id="root"></div>',`<div id="root">${body}</div>`);
+ const appMarkup=preserveSnapshot
+  ? `<div id="peste-prerender-root">${body}</div><div id="root" hidden aria-hidden="true"></div>`
+  : `<div id="root">${body}</div>`;
+ html=html.replace('<div id="root"></div>',appMarkup);
  return html;
 }
 async function loadEnv(){
@@ -163,7 +166,7 @@ for(const language of languages){
  const cards=products.map((p)=>productCard(p,language)).join("");
  const body=`<main lang="${language}" dir="${copy.dir}"><nav><a href="${language==="fa"?"/":"/"+language}">Peste Online</a> · <a href="${escapeHtml(route)}">${escapeHtml(copy.catalog)}</a></nav><header><p>IRANIAN PISTACHIO · WHOLESALE & EXPORT</p><h1>${escapeHtml(copy.catalog)}</h1><p>${escapeHtml(copy.intro)}</p></header><section><h2>${escapeHtml(copy.catalog)}</h2><div>${cards}</div></section><footer><a href="https://wa.me/989300299373">${escapeHtml(copy.contact)}</a></footer></main>`;
  const schema={"@context":"https://schema.org","@type":"CollectionPage","name":title,"description":copy.intro,"url":absolute(route),"inLanguage":language,"mainEntity":{"@type":"ItemList","itemListElement":products.map((p,index)=>({"@type":"ListItem","position":index+1,"name":localizedName(p,language),"url":absolute(catalogPath(language,p.slug))}))}};
- generated.push(await writeRoute(baseHtml,route,{title,description:copy.intro,language,canonical:absolute(route),body,image:products[0]?.cover_image,structuredData:schema,alternates:alternateLinks((lang)=>catalogPath(lang)),data:{type:"catalog",products},modulePreloads:catalogModulePreloads}));
+ generated.push(await writeRoute(baseHtml,route,{title,description:copy.intro,language,canonical:absolute(route),body,image:products[0]?.cover_image,structuredData:schema,alternates:alternateLinks((lang)=>catalogPath(lang)),data:{type:"catalog",products},modulePreloads:catalogModulePreloads,preserveSnapshot:true}));
 }
 
 for(const product of products){
@@ -181,7 +184,7 @@ for(const product of products){
    {"@type":"Product","name":name,"description":fullDescription,"image":images,"category":copy.categories[product.category]||copy.categories.other,"brand":{"@type":"Brand","name":"Peste Online"},"manufacturer":{"@type":"Organization","name":"Peste Online","url":SITE_URL},"url":absolute(route)},
    {"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":copy.home,"item":absolute(language==="fa"?"/":"/"+language)},{"@type":"ListItem","position":2,"name":copy.catalog,"item":absolute(catalogPath(language))},{"@type":"ListItem","position":3,"name":name,"item":absolute(route)}]}
   ]};
-  generated.push(await writeRoute(baseHtml,route,{title:name+" | Peste Online",description,language,canonical:absolute(route),body,image:images[0],structuredData:schema,alternates:alternateLinks((lang)=>catalogPath(lang,slug)),data:{type:"product",product},modulePreloads:productModulePreloads}));
+  generated.push(await writeRoute(baseHtml,route,{title:name+" | Peste Online",description,language,canonical:absolute(route),body,image:images[0],structuredData:schema,alternates:alternateLinks((lang)=>catalogPath(lang,slug)),data:{type:"product",product},modulePreloads:productModulePreloads,preserveSnapshot:true}));
  }
 }
 await fs.rm(path.join(OUTPUT,".vite"),{recursive:true,force:true});
