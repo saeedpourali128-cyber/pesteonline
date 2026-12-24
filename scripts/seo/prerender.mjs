@@ -144,7 +144,7 @@ function getModulePreloads(entryKey) {
   const entry=viteManifest[key];
   if(!entry)return;
   for(const dependency of entry.imports||[])visit(dependency);
-  if(entry.file&&entry.file.endsWith(".js"))files.push("/"+entry.file.replace(/^\\/+/, ""));
+  if(entry.file&&entry.file.endsWith(".js"))files.push("/"+entry.file);
  };
  visit(entryKey);
  return [...new Set(files)];
