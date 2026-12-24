@@ -2,7 +2,7 @@ name: Peste Online CI
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, feature/international-catalog-contact]
   push:
     branches:
       - main
@@ -19,6 +19,7 @@ concurrency:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -33,5 +34,11 @@ jobs:
         run: npm run type-check
       - name: ESLint
         run: npm run lint
+      - name: Install Chromium for browser checks
+        run: npx playwright install --with-deps chromium
       - name: Production build
         run: npm run build
+      - name: SEO source audit
+        run: npm run seo:audit:source
+      - name: Runtime smoke audit
+        run: npm run seo:audit:runtime

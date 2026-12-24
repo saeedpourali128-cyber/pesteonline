@@ -46,7 +46,14 @@ export default function NewsPage() {
   const activeCategory = searchParams.get("category") || "all";
 
   useEffect(() => {
-    document.title = "مقالات و اخبار صنعت پسته ایران | تولید، فرآوری و صادرات | PesteOnline";
+    document.title = "مقالات و اخبار صنعت پسته ایران | تولید، فرآوری و صادرات | Peste Online";
+    document.documentElement.lang = "fa"; document.documentElement.dir = "rtl";
+    let description = document.head.querySelector<HTMLMetaElement>('meta[name="description"]');
+    if (!description) { description = document.createElement("meta"); description.name = "description"; document.head.appendChild(description); }
+    description.content = "مقالات و اطلاعات تخصصی درباره ارقام پسته ایرانی، تأمین عمده، فرآوری، کنترل کیفیت و تجارت پسته.";
+    let canonical = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (!canonical) { canonical = document.createElement("link"); canonical.rel = "canonical"; document.head.appendChild(canonical); }
+    canonical.href = "https://www.pesteonline.com/news";
 
     let active = true;
     void getPublishedArticles(["news", "article"])

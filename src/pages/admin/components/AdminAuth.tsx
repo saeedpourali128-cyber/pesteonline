@@ -39,6 +39,13 @@ export default function AdminAuth({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
+    let robots = document.head.querySelector<HTMLMetaElement>('meta[name="robots"]');
+    if (!robots) { robots = document.createElement("meta"); robots.name = "robots"; document.head.appendChild(robots); }
+    robots.content = "noindex,nofollow";
+    return () => { if (robots?.content === "noindex,nofollow") robots.remove(); };
+  }, []);
+
+  useEffect(() => {
     let active = true;
 
     void supabase.auth.getSession().then(({ data }) => {
@@ -96,7 +103,7 @@ export default function AdminAuth({ children }: { children: React.ReactNode }) {
             Peste<span className="text-emerald-400">Online</span>
           </div>
           <p className="mt-4 max-w-md text-slate-300 leading-8">
-            مرکز کنترل قیمت روز پسته، تاریخچه بازار، محتوا و آمار سایت.
+            مرکز مدیریت کاتالوگ محصولات عمده، صفحات شرکتی، رسانه‌ها و درخواست‌های همکاری Peste Online.
           </p>
         </div>
         <div className="relative rounded-3xl border border-white/10 bg-white/5 p-7 backdrop-blur">

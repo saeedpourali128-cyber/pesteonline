@@ -4,11 +4,23 @@ import { ArrowRight,MessageCircle,Images,Video,Globe2,CheckCircle2,Leaf } from "
 import { supabase } from "@/lib/supabase";
 import { catalogCopy,catalogLanguages,categoryName,languageDirection,languageFromUrl,languageQuery,productImage,productNarrative,localizedProductName,localizedProductText,type CatalogLanguage } from "@/lib/catalogLocale";
 type Product={id:string;name:string;slug:string;category:string;short_description:string;description:string;cover_image:string|null;gallery_urls:string[];video_url:string|null;specifications:string[]|null};
+const SITE_URL="https://www.pesteonline.com";
 const WHATSAPP="https://wa.me/989300299373";
 export default function ProductPage(){
  const {slug=""}=useParams();const [product,setProduct]=useState<Product|null>(null);const [loading,setLoading]=useState(true);const [error,setError]=useState("");const [activeImage,setActiveImage]=useState("");
  const [language]=useState<CatalogLanguage>(languageFromUrl);const t=catalogCopy(language);const dir=languageDirection(language);
- useEffect(()=>{let active=true;supabase.from("shop_products").select("id,name,slug,category,short_description,description,cover_image,gallery_urls,video_url,specifications").eq("slug",slug).eq("is_active",true).maybeSingle().then(({data,error:queryError})=>{if(!active)return;if(queryError)setError(queryError.message);const next=data as Product|null;setProduct(next);setActiveImage(next?.cover_image||next?.gallery_urls?.[0]||"");if(next)document.title=next.name+" | Peste Online";setLoading(false);});return()=>{active=false;};},[slug]);
+ useEffect(()=>{let active=true;supabase.from("shop_products").select("id,name,slug,category,short_description,description,cover_image,gallery_urls,video_url,specifications").eq("slug",slug).eq("is_active",true).maybeSingle().then(({data,error:queryError})=>{if(!active)return;if(queryError)setError(queryError.message);const next=data as Product|null;setProduct(next);setActiveImage(next?.cover_image||next?.gallery_urls?.[0]||"");if(next){
+ const title=localizedProductName(language,next.category,next.name)+" | Peste Online";
+ const description=next.short_description||next.description||title;
+ document.title=title;document.documentElement.lang=language;
+ let meta=document.querySelector<HTMLMetaElement>('meta[name="description"]');if(!meta){meta=document.createElement("meta");meta.name="description";document.head.appendChild(meta);}meta.content=description;
+ let canonical=document.querySelector<HTMLLinkElement>('link[rel="canonical"]');if(!canonical){canonical=document.createElement("link");canonical.rel="canonical";document.head.appendChild(canonical);}canonical.href=SITE_URL+"/shop/"+encodeURIComponent(next.slug)+languageQuery(language);
+ const setMeta=(key:string,value:string)=>{let tag=document.querySelector<HTMLMetaElement>(`meta[property="${key}"]`);if(!tag){tag=document.createElement("meta");tag.setAttribute("property",key);document.head.appendChild(tag);}tag.content=value;};
+ setMeta("og:title",title);setMeta("og:description",description);setMeta("og:url",canonical.href);setMeta("og:type","product");
+ }else{
+ let robots=document.querySelector<HTMLMetaElement>('meta[name="robots"]');if(!robots){robots=document.createElement("meta");robots.name="robots";document.head.appendChild(robots);}robots.content="noindex,follow";
+ }
+ setLoading(false);});return()=>{active=false;};},[slug]);
  useEffect(()=>{document.documentElement.lang=language;document.documentElement.dir=dir;return()=>{document.documentElement.lang="fa";document.documentElement.dir="rtl";};},[language,dir]);
  if(loading)return <div dir={dir} className="grid min-h-screen place-items-center bg-[#f7faf7] text-[#174d39]">{t.loading}</div>;
  if(error||!product)return <main dir={dir} className="grid min-h-screen place-items-center bg-[#f7faf7] p-6 text-[#173c2d]"><div className="text-center"><h1 className="text-2xl font-black">{t.notFound}</h1><p className="mt-2 text-sm text-[#789084]">{error}</p><Link to={"/shop"+languageQuery(language)} className="mt-5 inline-block font-bold text-[#168052]">{t.back}</Link></div></main>;

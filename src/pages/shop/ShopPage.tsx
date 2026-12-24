@@ -10,6 +10,10 @@ export default function ShopPage() {
  const [products,setProducts]=useState<Product[]>([]); const [loading,setLoading]=useState(true); const [error,setError]=useState(""); const [category,setCategory]=useState("all"); const [search,setSearch]=useState("");
  const [language]=useState<CatalogLanguage>(languageFromUrl); const t=catalogCopy(language); const dir=languageDirection(language);
  useEffect(()=>{ document.title=t.catalog+" | Peste Online"; document.documentElement.lang=language; document.documentElement.dir=dir;
+  const desc="Wholesale Iranian pistachios and pistachio kernels. Browse varieties, specifications and send a direct inquiry to Peste Online.";
+  let meta=document.querySelector<HTMLMetaElement>('meta[name="description"]');if(!meta){meta=document.createElement("meta");meta.name="description";document.head.appendChild(meta);}meta.content=desc;
+  let canonical=document.querySelector<HTMLLinkElement>('link[rel="canonical"]');if(!canonical){canonical=document.createElement("link");canonical.rel="canonical";document.head.appendChild(canonical);}canonical.href="https://www.pesteonline.com/shop"+languageQuery(language);
+  let og=document.querySelector<HTMLMetaElement>('meta[property="og:title"]');if(!og){og=document.createElement("meta");og.setAttribute("property","og:title");document.head.appendChild(og);}og.content=t.catalog+" | Peste Online";
   const params=new URLSearchParams(window.location.search); const requested=params.get("category"); if(requested&&categories.includes(requested))setCategory(requested);
   let active=true; supabase.from("shop_products").select("id,name,slug,category,short_description,cover_image,is_featured").eq("is_active",true).order("sort_order",{ascending:true}).then(({data,error:queryError})=>{if(!active)return;if(queryError)setError(queryError.message);setProducts((data||[]) as Product[]);setLoading(false);});
   return ()=>{active=false;document.documentElement.lang="fa";document.documentElement.dir="rtl";};
