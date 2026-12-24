@@ -124,9 +124,10 @@ function localizedName(product,language){
  const grade=String(product.name||"").match(/\d{1,2}\s*[-–/]\s*\d{1,2}/);
  return localized[language].categories[product.category]||localized[language].categories.other ? (localized[language].categories[product.category]||localized[language].categories.other)+(grade?" "+grade[0]:"") : product.name;
 }
-function productCard(product,language){
+function productCard(product,language,index){
  const name=localizedName(product,language),route=catalogPath(language,product.slug),desc=localized[language].descriptions[product.category]||localized[language].intro;
- const image=product.cover_image?`<img src="${escapeHtml(product.cover_image)}" alt="${escapeHtml(name)}" width="640" height="480" loading="lazy">`:"";
+ const imagePriority=index===0?'loading="eager" fetchpriority="high"':'loading="lazy"';
+ const image=product.cover_image?`<img src="${escapeHtml(product.cover_image)}" alt="${escapeHtml(name)}" width="640" height="480" decoding="async" ${imagePriority}>`:"";
  return `<article><a href="${escapeHtml(route)}">${image}<h2>${escapeHtml(name)}</h2></a><p>${escapeHtml(desc)}</p></article>`;
 }
 await fs.access(path.join(OUTPUT,"index.html"));
@@ -163,7 +164,7 @@ generated.push(await writeRoute(baseHtml,"/",{title:homeTitle,description:locali
 
 for(const language of languages){
  const copy=localized[language],route=catalogPath(language),title=copy.catalog+" | Peste Online";
- const cards=products.map((p)=>productCard(p,language)).join("");
+ const cards=products.map((p,index)=>productCard(p,language,index)).join("");
  const body=`<main lang="${language}" dir="${copy.dir}"><nav><a href="${language==="fa"?"/":"/"+language}">Peste Online</a> · <a href="${escapeHtml(route)}">${escapeHtml(copy.catalog)}</a></nav><header><p>IRANIAN PISTACHIO · WHOLESALE & EXPORT</p><h1>${escapeHtml(copy.catalog)}</h1><p>${escapeHtml(copy.intro)}</p></header><section><h2>${escapeHtml(copy.catalog)}</h2><div>${cards}</div></section><footer><a href="https://wa.me/989300299373">${escapeHtml(copy.contact)}</a></footer></main>`;
  const schema={"@context":"https://schema.org","@type":"CollectionPage","name":title,"description":copy.intro,"url":absolute(route),"inLanguage":language,"mainEntity":{"@type":"ItemList","itemListElement":products.map((p,index)=>({"@type":"ListItem","position":index+1,"name":localizedName(p,language),"url":absolute(catalogPath(language,p.slug))}))}};
  generated.push(await writeRoute(baseHtml,route,{title,description:copy.intro,language,canonical:absolute(route),body,image:products[0]?.cover_image,structuredData:schema,alternates:alternateLinks((lang)=>catalogPath(lang)),data:{type:"catalog",products},modulePreloads:catalogModulePreloads,preserveSnapshot:true}));
