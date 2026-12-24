@@ -46,8 +46,32 @@ const staticPaths = [
   "/en/contact",
   "/ar/contact",
   "/ru/contact",
-  "/zh/contact"
-];
+  "/zh/contact",
+  "/en/products/akbari",
+  "/ar/products/akbari",
+  "/ru/products/akbari",
+  "/zh/products/akbari",
+  "/en/products/ahmad-aghaei",
+  "/ar/products/ahmad-aghaei",
+  "/ru/products/ahmad-aghaei",
+  "/zh/products/ahmad-aghaei",
+  "/en/products/fandoghi",
+  "/ar/products/fandoghi",
+  "/ru/products/fandoghi",
+  "/zh/products/fandoghi",
+  "/en/products/kaleh-ghouchi",
+  "/ar/products/kaleh-ghouchi",
+  "/ru/products/kaleh-ghouchi",
+  "/zh/products/kaleh-ghouchi",
+  "/en/products/badami",
+  "/ar/products/badami",
+  "/ru/products/badami",
+  "/zh/products/badami",
+  "/en/products/pistachio-kernels",
+  "/ar/products/pistachio-kernels",
+  "/ru/products/pistachio-kernels",
+  "/zh/products/pistachio-kernels"
+];;
 
 const builtInArticleFiles = [
   path.join(rootDirectory, "src", "mocks", "newsArticles.ts"),

@@ -27,16 +27,16 @@ interface DisplayNewsArticle {
 
 
 const newsImages: Record<number, string> = {
-  1: "https://readdy.ai/api/search-image?query=Premium%20Akbari%20pistachios%20arranged%20on%20a%20market%20stall%2C%20rich%20green%20kernels%20visible%20through%20split%20shells%2C%20vibrant%20bazaar%20atmosphere%20with%20warm%20golden%20lighting%2C%20Persian%20marketplace%20photography%2C%20detailed%20close-up%20of%20luxury%20nuts%2C%20editorial%20food%20journalism%20style%2C%20warm%20amber%20and%20green%20tones&width=600&height=400&seq=news-img-01&orientation=landscape",
-  2: "https://readdy.ai/api/search-image?query=Iranian%20pistachios%20in%20export%20packaging%20on%20shipping%20pallets%2C%20industrial%20warehouse%20setting%20with%20natural%20light%2C%20stacks%20of%20export-grade%20nut%20packages%20with%20Persian%20labels%2C%20international%20trade%20photography%20style%2C%20professional%20logistics%20environment%2C%20clean%20industrial%20aesthetic&width=600&height=400&seq=news-img-02&orientation=landscape",
-  3: "https://readdy.ai/api/search-image?query=Vast%20Iranian%20pistachio%20orchard%20in%20Kerman%20province%20at%20golden%20hour%2C%20rows%20of%20mature%20pistachio%20trees%20with%20clusters%20of%20ripening%20nuts%2C%20majestic%20agricultural%20landscape%20with%20distant%20mountains%2C%20warm%20desert%20tones%2C%20documentary%20agricultural%20photography%2C%20rich%20earthy%20colors&width=600&height=400&seq=news-img-03&orientation=landscape",
-  4: "https://readdy.ai/api/search-image?query=Financial%20trading%20desk%20with%20Iranian%20currency%20notes%20and%20a%20bowl%20of%20premium%20pistachios%20side%20by%20side%2C%20business%20newspaper%20in%20Persian%2C%20warm%20office%20lighting%2C%20economic%20analysis%20concept%20photography%2C%20professional%20editorial%20style%2C%20rich%20amber%20tones%20with%20green%20accents&width=600&height=400&seq=news-img-04&orientation=landscape",
-  5: "https://readdy.ai/api/search-image?query=Vibrant%20green%20pistachio%20kernels%20in%20a%20premium%20glass%20jar%20on%20a%20luxury%20confectionery%20counter%2C%20European%20chocolate%20factory%20setting%2C%20high-end%20food%20photography%20with%20soft%20diffused%20lighting%2C%20professional%20commercial%20product%20photography%2C%20rich%20emerald%20greens%20and%20warm%20cream%20tones&width=600&height=400&seq=news-img-05&orientation=landscape",
-  6: "https://readdy.ai/api/search-image?query=Jumbo%20Kaleh%20Ghouchi%20pistachios%20displayed%20on%20luxury%20dark%20marble%2C%20dramatic%20spotlight%20effect%20on%20the%20largest%20Iranian%20pistachio%20variety%2C%20high-end%20food%20product%20photography%2C%20premium%20nuts%20retail%20display%2C%20sophisticated%20gold%20and%20cream%20palette%20with%20deep%20shadows&width=600&height=400&seq=news-img-06&orientation=landscape",
-  7: "https://readdy.ai/api/search-image?query=Indian%20spice%20market%20with%20sacks%20of%20Iranian%20pistachios%20prominently%20displayed%2C%20vibrant%20colorful%20bazaar%20atmosphere%2C%20traditional%20Indian%20trading%20scene%20with%20Persian%20nuts%2C%20cultural%20commerce%20photography%2C%20rich%20warm%20colors%20and%20textures%2C%20bustling%20marketplace%20energy&width=600&height=400&seq=news-img-07&orientation=landscape",
-  8: "https://readdy.ai/api/search-image?query=Modern%20pistachio%20processing%20facility%20interior%20with%20laser%20sorting%20machines%2C%20industrial%20food%20processing%20technology%2C%20clean%20sterile%20environment%20with%20conveyor%20belts%20of%20green%20pistachios%2C%20high-tech%20agricultural%20industry%20photography%2C%20sleek%20metallic%20surfaces%20with%20warm%20nut%20tones&width=600&height=400&seq=news-img-08&orientation=landscape",
-  9: "https://readdy.ai/api/search-image?query=Bulk%20Fandoghi%20pistachios%20being%20weighed%20on%20traditional%20market%20scales%2C%20bustling%20Iranian%20nut%20bazaar%20with%20sacks%20of%20nuts%2C%20authentic%20trading%20scene%20with%20merchants%20and%20customers%2C%20warm%20ambient%20lighting%2C%20documentary%20style%20Persian%20marketplace%20photography&width=600&height=400&seq=news-img-09&orientation=landscape",
-  10: "https://readdy.ai/api/search-image?query=Chinese%20wholesale%20market%20with%20Iranian%20pistachio%20imports%20on%20display%2C%20modern%20Asian%20trading%20floor%20with%20nut%20samples%2C%20international%20trade%20scene%20with%20Persian%20products%2C%20global%20commerce%20photography%2C%20clean%20contemporary%20aesthetic%20with%20warm%20nut%20tones&width=600&height=400&seq=news-img-10&orientation=landscape",
+  1: "https://dgaknvzguxrdfgtrrtis.supabase.co/storage/v1/object/public/site-assets/peste%20online/New%20folder/03-products/akbari/akbari-pistachio.webp",
+  2: "https://dgaknvzguxrdfgtrrtis.supabase.co/storage/v1/object/public/site-assets/peste%20online/New%20folder/03-products/pistachio-in-shell/in-shell-pistachio-01.webp",
+  3: "https://dgaknvzguxrdfgtrrtis.supabase.co/storage/v1/object/public/site-assets/peste%20online/New%20folder/03-products/pistachio-in-shell/in-shell-pistachio-02.webp",
+  4: "https://dgaknvzguxrdfgtrrtis.supabase.co/storage/v1/object/public/site-assets/peste%20online/New%20folder/03-products/pistachio-in-shell/in-shell-pistachio-01.webp",
+  5: "https://dgaknvzguxrdfgtrrtis.supabase.co/storage/v1/object/public/site-assets/peste%20online/New%20folder/03-products/pistachio-kernels/kernel-bowl-01.webp",
+  6: "https://dgaknvzguxrdfgtrrtis.supabase.co/storage/v1/object/public/site-assets/peste%20online/New%20folder/03-products/akbari/akbari-pistachio.webp",
+  7: "https://dgaknvzguxrdfgtrrtis.supabase.co/storage/v1/object/public/site-assets/peste%20online/New%20folder/03-products/pistachio-in-shell/in-shell-pistachio-02.webp",
+  8: "https://dgaknvzguxrdfgtrrtis.supabase.co/storage/v1/object/public/site-assets/peste%20online/New%20folder/02-quality/laboratory.webp",
+  9: "https://dgaknvzguxrdfgtrrtis.supabase.co/storage/v1/object/public/site-assets/peste%20online/New%20folder/03-products/pistachio-in-shell/in-shell-pistachio-01.webp",
+  10: "https://dgaknvzguxrdfgtrrtis.supabase.co/storage/v1/object/public/site-assets/peste%20online/New%20folder/03-products/pistachio-kernels/kernel-bowl-02.webp",
 };
 
 export default function NewsPage() {
@@ -180,7 +180,7 @@ export default function NewsPage() {
                         <a href={`/articles/${article.slug}`} aria-label={article.title}>
                           <img
                             src={article.coverImage || newsImages[1]}
-                            alt={article.title}
+                            alt={article.id.startsWith("mock-") ? "تصویر نمونه از محصولات پسته ایرانی" : article.title}
                             title={article.title}
                             className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                             loading="lazy"

@@ -45,7 +45,7 @@ const routes: RouteObject[] = [
   { path: "/kaleh-ghouchi", element: <Suspense fallback={<div className="flex min-h-[45vh] items-center justify-center" dir="rtl" role="status"><div className="text-sm text-gray-500">در حال بارگذاری...</div></div>}><PistachioTypePage pistachioType="kaleh-ghouchi" /></Suspense> },
   { path: "/badami", element: <Suspense fallback={<div className="flex min-h-[45vh] items-center justify-center" dir="rtl" role="status"><div className="text-sm text-gray-500">در حال بارگذاری...</div></div>}><PistachioTypePage pistachioType="badami" /></Suspense> },
   { path: "/kernel", element: <Suspense fallback={<div className="flex min-h-[45vh] items-center justify-center" dir="rtl" role="status"><div className="text-sm text-gray-500">در حال بارگذاری...</div></div>}><PistachioTypePage pistachioType="kernel" /></Suspense> },
-  { path: "/analysis", element: <Navigate to="/news?category=analysis" replace /> },
+  { path: "/analysis", element: <Navigate to="/news" replace /> },
   { path: "/news", element: <Suspense fallback={<div className="flex min-h-[45vh] items-center justify-center" dir="rtl" role="status"><div className="text-sm text-gray-500">در حال بارگذاری...</div></div>}><NewsPage /></Suspense> },
   { path: "/articles/:slug", element: <Suspense fallback={<div className="flex min-h-[45vh] items-center justify-center" dir="rtl" role="status"><div className="text-sm text-gray-500">در حال بارگذاری...</div></div>}><ArticlePage /></Suspense> },
   {
