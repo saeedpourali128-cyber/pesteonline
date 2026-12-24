@@ -126,13 +126,14 @@ function localizedName(product,language){
 }
 function productCard(product,language,index){
  const name=localizedName(product,language),route=catalogPath(language,product.slug),desc=localized[language].descriptions[product.category]||localized[language].intro;
- const imagePriority=index===0?'loading="eager" fetchpriority="high"':'loading="lazy"';
+ const imagePriority=index<2?'loading="eager" fetchpriority="high"':'loading="lazy"';
  const image=product.cover_image?`<img src="${escapeHtml(product.cover_image)}" alt="${escapeHtml(name)}" width="640" height="480" decoding="async" ${imagePriority}>`:"";
  return `<article><a href="${escapeHtml(route)}">${image}<h2>${escapeHtml(name)}</h2></a><p>${escapeHtml(desc)}</p></article>`;
 }
 await fs.access(path.join(OUTPUT,"index.html"));
 const baseHtml=await fs.readFile(path.join(OUTPUT,"index.html"),"utf8");
 const products=await getProducts();
+const firstCatalogImage=products.find((product)=>Boolean(product.cover_image))?.cover_image;
 const generated=[];
 const manifestPath=path.join(OUTPUT,".vite","manifest.json");
 let viteManifest={};
@@ -160,14 +161,14 @@ console.log(`SEO prerender: preloading ${catalogModulePreloads.length} catalog a
 const homeTitle=localized.fa.homeTitle;
 const homeBody=`<main lang="fa" dir="rtl"><nav><a href="/">Peste Online</a> · <a href="/shop">کاتالوگ محصولات</a> · <a href="/about">درباره مجموعه</a> · <a href="/contact">تماس</a></nav><header><p>PESTE ONLINE · IRANIAN PISTACHIO WHOLESALE</p><h1>تأمین عمده پسته ایرانی و صادرات</h1><p>${escapeHtml(localized.fa.homeIntro)}</p></header><section><h2>محصولات قابل تأمین</h2><p>${escapeHtml(localized.fa.intro)}</p><ul>${products.map((p)=>`<li><a href="${escapeHtml(catalogPath("fa",p.slug))}">${escapeHtml(p.name)}</a></li>`).join("")}</ul></section><section><h2>تأمین، کنترل کیفیت و آماده‌سازی</h2><p>بررسی نمونه و مشخصات فنی، هماهنگی سورتینگ و بسته‌بندی و بررسی الزامات سفارش پیش از ارسال انجام می‌شود.</p></section></main>`;
 const homeSchema={"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":homeTitle,"description":localized.fa.homeIntro,"url":absolute("/"),"inLanguage":"fa"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"صفحه اصلی","item":absolute("/") }]}]};
-generated.push(await writeRoute(baseHtml,"/",{title:homeTitle,description:localized.fa.homeIntro,language:"fa",canonical:absolute("/"),body:homeBody,image:products[0]?.cover_image,structuredData:homeSchema,alternates:alternateLinks((lang)=>lang==="fa"?"/":"/"+lang)}));
+generated.push(await writeRoute(baseHtml,"/",{title:homeTitle,description:localized.fa.homeIntro,language:"fa",canonical:absolute("/"),body:homeBody,image:firstCatalogImage,structuredData:homeSchema,alternates:alternateLinks((lang)=>lang==="fa"?"/":"/"+lang)}));
 
 for(const language of languages){
  const copy=localized[language],route=catalogPath(language),title=copy.catalog+" | Peste Online";
  const cards=products.map((p,index)=>productCard(p,language,index)).join("");
  const body=`<main lang="${language}" dir="${copy.dir}"><nav><a href="${language==="fa"?"/":"/"+language}">Peste Online</a> · <a href="${escapeHtml(route)}">${escapeHtml(copy.catalog)}</a></nav><header><p>IRANIAN PISTACHIO · WHOLESALE & EXPORT</p><h1>${escapeHtml(copy.catalog)}</h1><p>${escapeHtml(copy.intro)}</p></header><section><h2>${escapeHtml(copy.catalog)}</h2><div>${cards}</div></section><footer><a href="https://wa.me/989300299373">${escapeHtml(copy.contact)}</a></footer></main>`;
  const schema={"@context":"https://schema.org","@type":"CollectionPage","name":title,"description":copy.intro,"url":absolute(route),"inLanguage":language,"mainEntity":{"@type":"ItemList","itemListElement":products.map((p,index)=>({"@type":"ListItem","position":index+1,"name":localizedName(p,language),"url":absolute(catalogPath(language,p.slug))}))}};
- generated.push(await writeRoute(baseHtml,route,{title,description:copy.intro,language,canonical:absolute(route),body,image:products[0]?.cover_image,structuredData:schema,alternates:alternateLinks((lang)=>catalogPath(lang)),data:{type:"catalog",products},modulePreloads:catalogModulePreloads,preserveSnapshot:true}));
+ generated.push(await writeRoute(baseHtml,route,{title,description:copy.intro,language,canonical:absolute(route),body,image:firstCatalogImage,structuredData:schema,alternates:alternateLinks((lang)=>catalogPath(lang)),data:{type:"catalog",products},modulePreloads:catalogModulePreloads,preserveSnapshot:true}));
 }
 
 for(const product of products){
@@ -177,7 +178,7 @@ for(const product of products){
   const fullDescription=language==="fa"?(product.description||description):description;
   const images=[product.cover_image,...(product.gallery_urls||[])].filter(Boolean);
   const specs=(product.specifications||[]).length?`<section><h2>${language==="fa"?"سایزبندی و مشخصات قابل عرضه":"Available sizes & specifications"}</h2><ul>${product.specifications.map((spec)=>`<li>${escapeHtml(spec)}</li>`).join("")}</ul></section>`:"";
-  const image=images[0]?`<img src="${escapeHtml(images[0])}" alt="${escapeHtml(name)}" width="1200" height="900" fetchpriority="high">`:"";
+  const image=images[0]?`<img src="${escapeHtml(images[0])}" alt="${escapeHtml(name)}" width="1200" height="900" fetchpriority="high" decoding="async">`:"";
   const gallery=images.slice(1).map((src,i)=>`<img src="${escapeHtml(src)}" alt="${escapeHtml(name+" "+(i+2))}" width="640" height="480" loading="lazy">`).join("");
   const inquiry="https://wa.me/989300299373?text="+encodeURIComponent("Hello, I am interested in "+name+". Please share wholesale specifications and availability.");
   const body=`<main lang="${language}" dir="${copy.dir}"><nav><a href="${language==="fa"?"/":"/"+language}">${escapeHtml(copy.home)}</a> · <a href="${escapeHtml(catalogPath(language))}">${escapeHtml(copy.catalog)}</a> · <span>${escapeHtml(name)}</span></nav><header><p>PESTE ONLINE · WHOLESALE PRODUCT</p><h1>${escapeHtml(name)}</h1><p>${escapeHtml(description)}</p></header><section>${image}<div>${gallery}</div></section><section><h2>${language==="fa"?"مشخصات و معرفی محصول":"Product profile and specifications"}</h2><p>${escapeHtml(fullDescription)}</p>${specs}</section><section><h2>${escapeHtml(copy.contact)}</h2><a href="${escapeHtml(inquiry)}">${escapeHtml(copy.contact)}</a></section></main>`;
