@@ -135,6 +135,7 @@ export default function Home() {
     image: product.cover_image || product.gallery_urls?.[0] || categoryFallbackImage(product.category),
     label: product.name,
   }));
+  const activeHeroSlide = heroSlides[heroSlide] || heroSlides[0];
 
   useEffect(() => {
     if (heroSlides.length <= 1) return;
@@ -216,9 +217,17 @@ export default function Home() {
 
       <section className="relative isolate min-h-[620px] overflow-hidden bg-[#132b22] md:min-h-[690px]">
         <div className="absolute inset-0 -z-20">
-          {heroSlides.map((slide, index) => (
-            <img key={slide.image} src={slide.image} alt={slide.label} fetchPriority={index === 0 ? "high" : "auto"} decoding="async" className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ${heroSlide === index ? "opacity-55" : "opacity-0"}`} />
-          ))}
+          {activeHeroSlide && (
+            <img
+              key={activeHeroSlide.image}
+              src={activeHeroSlide.image}
+              alt={activeHeroSlide.label}
+              loading="eager"
+              fetchPriority="high"
+              decoding="async"
+              className="absolute inset-0 h-full w-full object-cover"
+            />
+          )}
         </div>
         <div className="absolute inset-0 -z-10 bg-gradient-to-l from-[#10271f]/95 via-[#10271f]/75 to-[#10271f]/20" />
         <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#10271f]/55 via-transparent to-[#10271f]/15" />

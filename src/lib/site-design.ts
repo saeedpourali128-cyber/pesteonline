@@ -140,6 +140,28 @@ export const FONT_OPTIONS = [
   },
  ] as const;
 
+const OPTIONAL_FONT_STYLESHEETS: Record<string, string> = {
+  estedad: "https://fonts.googleapis.com/css2?family=Estedad:wght@300;400;500;600;700;800;900&display=swap",
+  "noto-sans": "https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@300;400;500;600;700;800;900&display=swap",
+  "noto-kufi": "https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@300;400;500;600;700;800;900&display=swap",
+  markazi: "https://fonts.googleapis.com/css2?family=Markazi+Text:wght@400;500;600;700&display=swap",
+  lalezar: "https://fonts.googleapis.com/css2?family=Lalezar&display=swap",
+};
+
+function loadOptionalSiteFonts(fontIds: string[]) {
+  for (const fontId of new Set(fontIds)) {
+    const href = OPTIONAL_FONT_STYLESHEETS[fontId];
+    if (!href) continue;
+    const elementId = `site-font-${fontId}`;
+    if (document.getElementById(elementId)) continue;
+    const link = document.createElement("link");
+    link.id = elementId;
+    link.rel = "stylesheet";
+    link.href = href;
+    document.head.appendChild(link);
+  }
+}
+
 export const COLOR_PRESETS: Array<{
   id: string;
   label: string;
@@ -601,6 +623,7 @@ function applyScale(
 export function applySiteDesignToDocument(input: SiteDesignSettings) {
   if (typeof document === "undefined") return;
   const design = normalizeSiteDesign(input);
+  loadOptionalSiteFonts([design.fonts.body, design.fonts.heading, design.fonts.label]);
   const root = document.documentElement;
 
   const primary = sanitizeHex(design.colors.primary, DEFAULT_SITE_DESIGN.colors.primary);
