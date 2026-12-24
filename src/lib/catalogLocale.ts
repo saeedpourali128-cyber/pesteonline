@@ -12,6 +12,11 @@ export const languageFromUrl = (): CatalogLanguage => {
 };
 export const languageDirection = (language: CatalogLanguage) => language === "fa" || language === "ar" ? "rtl" : "ltr";
 export const languageQuery = (language: CatalogLanguage) => language === "fa" ? "" : "?lang=" + language;
+export const catalogPath = (language: CatalogLanguage, slug?: string) => {
+ const prefix = language === "fa" ? "" : "/" + language;
+ return prefix + "/shop" + (slug ? "/" + encodeURIComponent(slug) : "");
+};
+export const catalogHomePath = (language: CatalogLanguage) => language === "fa" ? "/" : "/" + language;
 export const categoryLabels: Record<CatalogLanguage, Record<string, string>> = {
   fa: { all:"همه محصولات", akbari:"پسته اکبری", "ahmad-aghaei":"پسته احمدآقایی", fandoghi:"پسته فندقی", "kaleh-ghouchi":"پسته کله‌قوچی", badami:"پسته بادامی", "pistachio-kernels":"مغز پسته", other:"سایر محصولات" },
   en: { all:"All products", akbari:"Akbari pistachios", "ahmad-aghaei":"Ahmad Aghaei pistachios", fandoghi:"Fandoghi pistachios", "kaleh-ghouchi":"Kaleh Ghouchi pistachios", badami:"Badami pistachios", "pistachio-kernels":"Pistachio kernels", other:"Other products" },

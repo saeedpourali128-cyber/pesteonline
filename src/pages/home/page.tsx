@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
+import { structuredDataScript } from "@/components/feature/StructuredData";
 import { Link } from "react-router-dom";
 import {
   ArrowLeft,
@@ -79,6 +80,39 @@ export default function Home() {
   const [catalogProducts, setCatalogProducts] = useState<HomeCatalogProduct[]>(fallbackProducts);
 
   useEffect(() => {
+    const title = "تأمین عمده پسته ایرانی و صادرات | Peste Online";
+    const description = "تأمین عمده پسته اکبری، احمدآقایی، فندقی و مغز پسته از کاشمر ایران؛ بررسی نمونه، مشخصات فنی، سورتینگ، بسته‌بندی و هماهنگی صادرات.";
+    document.title = title;
+    document.documentElement.lang = "fa";
+    document.documentElement.dir = "rtl";
+    const setMeta = (attribute: "name" | "property", key: string, value: string) => {
+      let tag = document.head.querySelector<HTMLMetaElement>(`meta[${attribute}="${key}"]`);
+      if (!tag) { tag = document.createElement("meta"); tag.setAttribute(attribute, key); document.head.appendChild(tag); }
+      tag.content = value;
+    };
+    setMeta("name", "description", description);
+    setMeta("name", "robots", "index,follow,max-image-preview:large");
+    setMeta("property", "og:title", title);
+    setMeta("property", "og:description", description);
+    setMeta("property", "og:url", "https://www.pesteonline.com/");
+    setMeta("property", "og:type", "website");
+    setMeta("name", "twitter:card", "summary_large_image");
+    setMeta("name", "twitter:title", title);
+    setMeta("name", "twitter:description", description);
+    let canonical = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (!canonical) { canonical = document.createElement("link"); canonical.rel = "canonical"; document.head.appendChild(canonical); }
+    canonical.href = "https://www.pesteonline.com/";
+    document.querySelectorAll('link[data-home-hreflang="true"]').forEach((item) => item.remove());
+    ([["fa", "/"], ["en", "/en"], ["ar", "/ar"], ["ru", "/ru"], ["zh", "/zh"]] as const).forEach(([code, route]) => {
+      const link = document.createElement("link"); link.rel = "alternate"; link.hreflang = code;
+      link.href = "https://www.pesteonline.com" + route; link.dataset.homeHreflang = "true"; document.head.appendChild(link);
+    });
+    const fallback = document.createElement("link"); fallback.rel = "alternate"; fallback.hreflang = "x-default";
+    fallback.href = "https://www.pesteonline.com/en"; fallback.dataset.homeHreflang = "true"; document.head.appendChild(fallback);
+    return () => document.querySelectorAll('link[data-home-hreflang="true"]').forEach((item) => item.remove());
+  }, []);
+
+  useEffect(() => {
     let active = true;
     void supabase
       .from("shop_products")
@@ -111,7 +145,16 @@ export default function Home() {
   }, [heroSlides.length]);
 
   return (
-    <main dir="rtl" className="min-h-screen overflow-hidden bg-[#f7f8f4] text-[#17372b]">
+    <main dir="rtl" className="min-h-screen overflow-hidden bg-[#f7f8f4] text-[#17372b]">\n      <script type="application/ld+json" dangerouslySetInnerHTML={{__html:structuredDataScript({
+        "@context":"https://schema.org",
+        "@type":"WebPage",
+        name:"تأمین عمده پسته ایرانی و صادرات | Peste Online",
+        description:"تأمین عمده پسته ایرانی از کاشمر، بررسی نمونه و مشخصات فنی، سورتینگ، بسته‌بندی و هماهنگی صادرات.",
+        url:"https://www.pesteonline.com/",
+        inLanguage:"fa",
+        isPartOf:{"@type":"WebSite",name:"Peste Online",url:"https://www.pesteonline.com"},
+      })}} />
+
       <div className="bg-[#123b2d] text-white">
         <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-2 px-5 py-2.5 text-[11px] md:px-10">
           <span className="tracking-wide text-white/75">تأمین و تجارت عمده پسته ایرانی</span>

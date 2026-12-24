@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, useParams } from "react-router-dom";
+import { catalogPath } from "@/lib/catalogLocale";
 
 type Language = "en" | "ar" | "ru" | "zh";
 const SITE_URL = "https://www.pesteonline.com";
@@ -119,7 +120,7 @@ export default function ExportLandingPage({ language }: { language: Language }) 
       document.head.appendChild(meta);
     }
     meta.setAttribute("content", description);
-    const canonicalPath = product ? `/${language}/products/${product.slug}` : `/${language}`;
+    const canonicalPath = product ? catalogPath(language, product.slug) : `/${language}`;
     let canonical = document.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
     if (!canonical) {
       canonical = document.createElement("link");
@@ -133,13 +134,13 @@ export default function ExportLandingPage({ language }: { language: Language }) 
       const link = document.createElement("link");
       link.rel = "alternate";
       link.hreflang = code;
-      link.href = `${SITE_URL}${product ? `/${code}/products/${product.slug}` : `/${code}`}`;
+      link.href = `${SITE_URL}${product ? catalogPath(code, product.slug) : `/${code}`}`;
       link.dataset.exportHreflang = "true";
       document.head.appendChild(link);
     });
     const xDefault = document.createElement("link");
     xDefault.rel = "alternate"; xDefault.hreflang = "x-default";
-    xDefault.href = `${SITE_URL}${product ? `/en/products/${product.slug}` : "/en"}`;
+    xDefault.href = `${SITE_URL}${product ? catalogPath("en", product.slug) : "/en"}`;
     xDefault.dataset.exportHreflang = "true"; document.head.appendChild(xDefault);
     return () => {
       document.documentElement.lang = "fa";
@@ -178,7 +179,7 @@ export default function ExportLandingPage({ language }: { language: Language }) 
             <a href={product ? `/${language}#contact` : "#contact"}>{t.navContact}</a>
           </nav>
           <div className="flex flex-wrap gap-1" aria-label="Language">
-            {languages.map((item) => <Link key={item.code} to={product ? `/${item.code}/products/${product.slug}` : `/${item.code}`} className={`rounded-full px-2.5 py-1 text-xs ${item.code === language ? "bg-primary-700 text-white" : "bg-background-100 text-foreground-700"}`}>{item.label}</Link>)}
+            {languages.map((item) => <Link key={item.code} to={product ? catalogPath(item.code, product.slug) : `/${item.code}`} className={`rounded-full px-2.5 py-1 text-xs ${item.code === language ? "bg-primary-700 text-white" : "bg-background-100 text-foreground-700"}`}>{item.label}</Link>)}
           </div>
         </div>
       </header>
@@ -205,7 +206,7 @@ export default function ExportLandingPage({ language }: { language: Language }) 
                 <span className="mb-5 flex h-11 w-11 items-center justify-center rounded-xl bg-primary-50 text-primary-700"><i className="ri-seedling-line text-2xl" aria-hidden="true" /></span>
                 <h3 className="text-lg font-bold">{item.names[language]}</h3>
                 <p className="mt-2 text-sm leading-7 text-foreground-500">{item.short[language]}</p>
-                <Link to={`/${language}/products/${item.slug}`} className="mt-5 inline-flex items-center gap-2 font-bold text-primary-700">{t.details} <span aria-hidden="true">→</span></Link>
+                <Link to={catalogPath(language, item.slug)} className="mt-5 inline-flex items-center gap-2 font-bold text-primary-700">{t.details} <span aria-hidden="true">→</span></Link>
               </article>)}
             </div>
           </section>
