@@ -18,7 +18,7 @@ const mediaBase="https://dgaknvzguxrdfgtrrtis.supabase.co/storage/v1/object/publ
 const defaultGallery: Record<PistachioType,string[]> = {
  akbari:[mediaBase+"03-products/akbari/akbari-pistachio.webp"],
  "ahmad-aghaei":["https://img2.tradewheel.com/uploads/images/products/4/1/0715568001760991824-ahmad-aghaei-pistach.jpg.webp"],
- fandoghi:["https://nutexco.com/wp-content/uploads/2021/06/20210628_192959.jpg"],
+ fandoghi:["https://dgaknvzguxrdfgtrrtis.supabase.co/storage/v1/object/public/site-assets/peste%20online/New%20folder/03-products/Untitled%20folder/fandoghi%20pistachio.jpg"],
  "kaleh-ghouchi":["https://cpimg.tistatic.com/6480940/b/4/pistachio-kale-ghouchi-iranian-.jpg"],
  badami:["https://neginelx.com/wp-content/uploads/2024/12/Badami.webp"],
  kernel:[mediaBase+"03-products/pistachio-kernels/kernel-bowl-01.webp",mediaBase+"03-products/pistachio-kernels/kernel-bowl-02.webp"],
