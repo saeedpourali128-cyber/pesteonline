@@ -92,7 +92,7 @@ function buildHtml(baseHtml,{title,description,language,canonical,body,image,str
  for(const key of ["og:title","og:description","og:url","og:type","og:image","og:image:alt","og:locale"])html=replaceMeta(html,"property",key,metaTag("property",key,key==="og:locale"?({fa:"fa_IR",en:"en_US",ar:"ar",ru:"ru_RU",zh:"zh_CN"})[language]:key==="og:title"?title:key==="og:description"?description:key==="og:url"?canonical:key==="og:type"?"website":image||title));
  for(const key of ["twitter:card","twitter:title","twitter:description","twitter:image"])html=replaceMeta(html,"name",key,metaTag("name",key,key==="twitter:card"?"summary_large_image":key==="twitter:title"?title:key==="twitter:description"?description:image||""));
  html=html.replace(/<link\s+rel="canonical"[^>]*>\s*/iu,"");
- html=html.replace("</head>",`<link rel="canonical" href="${escapeHtml(canonical)}">\n${alternates}\n${structuredData?`<script type="application/ld+json">${jsonForHtml(structuredData)}</script>`:""}\n</head>`);
+ html=html.replace("</head>",`${image?`<link rel="preload" as="image" href="${escapeHtml(image)}" fetchpriority="high">\n`:""}<link rel="canonical" href="${escapeHtml(canonical)}">\n${alternates}\n${structuredData?`<script type="application/ld+json">${jsonForHtml(structuredData)}</script>`:""}\n</head>`);
  html=html.replace('<div id="root"></div>',`<div id="root">${body}</div>`);
  return html;
 }
