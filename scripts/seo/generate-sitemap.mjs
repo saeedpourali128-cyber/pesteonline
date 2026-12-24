@@ -97,6 +97,21 @@ function escapeXml(value) {
   });
 }
 
+async function loadPublicEnvironmentExample() {
+  const filePath = path.join(rootDirectory, ".env.example");
+  try {
+    const source = await fs.readFile(filePath, "utf8");
+    for (const line of source.split(/\r?\n/u)) {
+      const match = line.match(/^([A-Z0-9_]+)=(.*)$/u);
+      if (match && !process.env[match[1]]) {
+        process.env[match[1]] = match[2].trim().replace(/^["']|["']$/gu, "");
+      }
+    }
+  } catch {
+    // Hosting environments may inject these public variables directly.
+  }
+}
+
 async function getBuiltInArticles() {
   const articles = [];
 
@@ -236,6 +251,8 @@ for (const routePath of staticPaths) {
   const normalizedPath = normalizePath(routePath);
   urls.set(`${SITE_URL}${normalizedPath}`, null);
 }
+
+await loadPublicEnvironmentExample();
 
 const builtInArticles = await getBuiltInArticles();
 const databaseArticles = await getDatabaseArticles();
