@@ -49,7 +49,7 @@ export function generateArticleJsonLd(article: {
     "publisher": {
       "@type": "Organization",
       "name": article.publisherName,
-      "url": "https://pesteonline.com",
+      "url": "https://www.pesteonline.com",
     },
     "mainEntityOfPage": {
       "@type": "WebPage",
@@ -91,12 +91,15 @@ export function generateCollectionPageJsonLd(title: string, description: string,
     "url": url,
     "isPartOf": {
       "@type": "WebSite",
-      "name": "PesteOnline - مرجع قیمت و تحلیل بازار پسته ایران",
-      "url": "https://pesteonline.com",
+      "name": "Peste Online - تأمین عمده و صادرات پسته ایرانی",
+      "url": "https://www.pesteonline.com",
     },
   };
 }
 
 export function structuredDataScript(json: Record<string, unknown>) {
-  return JSON.stringify(json);
+  return JSON.stringify(json)
+    .replace(/</gu, "\\u003c")
+    .replace(/>/gu, "\\u003e")
+    .replace(/&/gu, "\\u0026");
 }

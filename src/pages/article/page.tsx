@@ -89,6 +89,21 @@ function databaseToDisplay(article: ArticleRecord): DisplayArticle {
   };
 }
 
+const ARTICLE_MEDIA = {
+  shell: "https://dgaknvzguxrdfgtrrtis.supabase.co/storage/v1/object/public/site-assets/peste%20online/New%20folder/03-products/pistachio-in-shell/in-shell-pistachio-01.webp",
+  akbari: "https://dgaknvzguxrdfgtrrtis.supabase.co/storage/v1/object/public/site-assets/peste%20online/New%20folder/03-products/akbari/akbari-pistachio.webp",
+  kernels: "https://dgaknvzguxrdfgtrrtis.supabase.co/storage/v1/object/public/site-assets/peste%20online/New%20folder/03-products/pistachio-kernels/kernel-bowl-01.webp",
+  quality: "https://dgaknvzguxrdfgtrrtis.supabase.co/storage/v1/object/public/site-assets/peste%20online/New%20folder/02-quality/laboratory.webp",
+};
+
+function getArticleCoverImage(id: string, title: string): string {
+  const descriptor = `${id} ${title}`.toLowerCase();
+  if (/kernel|moghz|مغز|مغز پسته/u.test(descriptor)) return ARTICLE_MEDIA.kernels;
+  if (/quality|aflatoxin|lab|test|آزمایش|کیفیت|آفلاتوکسین/u.test(descriptor)) return ARTICLE_MEDIA.quality;
+  if (/akbari|اکبری/u.test(descriptor)) return ARTICLE_MEDIA.akbari;
+  return ARTICLE_MEDIA.shell;
+}
+
 function getBuiltInArticle(slug: string): DisplayArticle | null {
   const news = allNewsArticles.find((article) => article.slug === slug);
   if (news) {
@@ -97,7 +112,7 @@ function getBuiltInArticle(slug: string): DisplayArticle | null {
       slug: news.slug,
       excerpt: news.summary,
       content: news.content,
-      coverImage: `https://readdy.ai/api/search-image?query=${encodeURIComponent(news.imageQuery)}&width=1200&height=700&seq=article-${news.id}&orientation=landscape`,
+      coverImage: getArticleCoverImage(news.id, news.title),
       contentType: "news",
       publishedLabel: news.date,
       publishedIso: null,
@@ -117,7 +132,7 @@ function getBuiltInArticle(slug: string): DisplayArticle | null {
       slug: analysis.slug,
       excerpt: analysis.content,
       content: analysis.content,
-      coverImage: `https://readdy.ai/api/search-image?query=${encodeURIComponent(analysis.imageQuery)}&width=1200&height=700&seq=analysis-article-${analysis.id}&orientation=landscape`,
+      coverImage: getArticleCoverImage(analysis.id, analysis.title),
       contentType: "analysis",
       publishedLabel: analysis.date,
       publishedIso: null,
