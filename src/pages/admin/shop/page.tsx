@@ -52,7 +52,7 @@ export default function AdminShop() {
     setDraft({
       name: product.name, slug: product.slug, category: product.category,
       short_description: product.short_description || "", description: product.description || "",
-      cover_image: product.cover_image || "", gallery_urls: (product.gallery_urls || []).join("\n"),
+      cover_image: product.cover_image || "", gallery_urls: product.gallery_urls || [],
       video_url: product.video_url || "", specifications: (product.specifications || []).join("\n"),
       is_featured: product.is_featured, is_active: product.is_active, sort_order: product.sort_order ?? 0,
     });
