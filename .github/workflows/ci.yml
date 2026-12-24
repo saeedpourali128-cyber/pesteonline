@@ -42,3 +42,16 @@ jobs:
         run: npm run seo:audit:source
       - name: Runtime smoke audit
         run: npm run seo:audit:runtime
+      - name: Bundle size audit
+        run: npm run seo:audit:bundle
+      - name: Lighthouse performance audit
+        continue-on-error: true
+        run: npx lhci autorun --config=./lighthouserc.cjs
+      - name: Upload Lighthouse reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pesteonline-lighthouse-${{ github.run_id }}
+          path: reports/lighthouse/
+          if-no-files-found: warn
+          retention-days: 14
