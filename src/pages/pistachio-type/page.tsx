@@ -41,25 +41,30 @@ export default function PistachioTypePage({pistachioType}:{pistachioType:Pistach
    const cover=next.cover_image||gallery[0]||"";
    setMedia({...next,cover_image:cover,gallery_urls:gallery});
    setActive(cover);
+
+   const title=`${item.name} | Peste Online Wholesale`;
+   const description=next.description||item.summary;
+   document.title=title;document.documentElement.lang="fa";document.documentElement.dir="rtl";
+   let descriptionTag=document.querySelector<HTMLMetaElement>('meta[name="description"]');
+   if(!descriptionTag){descriptionTag=document.createElement("meta");descriptionTag.name="description";document.head.appendChild(descriptionTag);}
+   descriptionTag.content=description;
+   let canonical=document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+   if(!canonical){canonical=document.createElement("link");canonical.rel="canonical";document.head.appendChild(canonical);}
+   canonical.href=`${SITE_URL}/${pistachioType}`;
+   const setMeta=(attribute:"name"|"property",key:string,value:string)=>{
+    let tag=document.head.querySelector<HTMLMetaElement>(`meta[${attribute}="${key}"]`);
+    if(!tag){tag=document.createElement("meta");tag.setAttribute(attribute,key);document.head.appendChild(tag);}
+    tag.content=value;
+   };
+   setMeta("property","og:title",title);setMeta("property","og:description",description);setMeta("property","og:url",canonical.href);setMeta("property","og:type","product");setMeta("property","og:image",cover);
+   setMeta("name","twitter:card","summary_large_image");setMeta("name","twitter:title",title);setMeta("name","twitter:description",description);setMeta("name","twitter:image",cover);
+   document.getElementById("peste-product-jsonld")?.remove();
+   const jsonLd=document.createElement("script");jsonLd.id="peste-product-jsonld";jsonLd.type="application/ld+json";
+   jsonLd.textContent=JSON.stringify({"@context":"https://schema.org","@type":"Product","name":item.english,"alternateName":item.name,"description":description,"category":"Iranian Pistachio","brand":{"@type":"Brand","name":"Peste Online"},"image":cover||undefined,"url":canonical.href});
+   document.head.appendChild(jsonLd);
   });
-  const title=`${item.name} | Peste Online Wholesale`;
-  const description=next.description||item.summary;
-  document.title=title;document.documentElement.lang="fa";document.documentElement.dir="rtl";
-  let descriptionTag=document.querySelector<HTMLMetaElement>('meta[name="description"]');
-  if(!descriptionTag){descriptionTag=document.createElement("meta");descriptionTag.name="description";document.head.appendChild(descriptionTag);}
-  descriptionTag.content=description;
-  let canonical=document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
-  if(!canonical){canonical=document.createElement("link");canonical.rel="canonical";document.head.appendChild(canonical);}
-  canonical.href=`${SITE_URL}/${pistachioType}`;
-  const setMeta=(attribute:"name"|"property",key:string,value:string)=>{let tag=document.head.querySelector<HTMLMetaElement>(`meta[${attribute}="${key}"]`);if(!tag){tag=document.createElement("meta");tag.setAttribute(attribute,key);document.head.appendChild(tag);}tag.content=value;};
-  setMeta("property","og:title",title);setMeta("property","og:description",description);setMeta("property","og:url",canonical.href);setMeta("property","og:type","product");
-  setMeta("name","twitter:card","summary_large_image");setMeta("name","twitter:title",title);setMeta("name","twitter:description",description);
-  document.getElementById("peste-product-jsonld")?.remove();
-  const jsonLd=document.createElement("script");jsonLd.id="peste-product-jsonld";jsonLd.type="application/ld+json";
-  jsonLd.textContent=JSON.stringify({"@context":"https://schema.org","@type":"Product","name":item.english,"alternateName":item.name,"description":description,"category":"Iranian Pistachio","brand":{"@type":"Brand","name":"Peste Online"},"image":cover||undefined,"url":canonical.href});
-  document.head.appendChild(jsonLd);
   return()=>{alive=false;document.getElementById("peste-product-jsonld")?.remove();};
- },[pistachioType,item.name]);
+ },[pistachioType,item.name,item.english,item.summary]);
  const images=[...new Set([media.cover_image,...(media.gallery_urls||[])].filter((x):x is string=>!!x))];
  const message=encodeURIComponent(`سلام، برای خرید عمده ${item.name} درخواست اطلاعات دارم. لطفاً مشخصات فنی، سایزهای موجود، حداقل حجم سفارش و شرایط همکاری را ارسال کنید.`);
  return <main dir="rtl" className="min-h-screen bg-[#101b17] text-[#f4f0e5]">

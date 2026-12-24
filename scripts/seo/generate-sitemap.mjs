@@ -49,8 +49,6 @@ const staticPaths = [
   "/zh/contact"
 ];
 
-const builtInArticleFiles];
-
 const builtInArticleFiles = [
   path.join(rootDirectory, "src", "mocks", "newsArticles.ts"),
 ];
