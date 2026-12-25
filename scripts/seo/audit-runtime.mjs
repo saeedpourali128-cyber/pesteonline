@@ -261,13 +261,23 @@ try {
     };
     const criticalFailedRequests = failedRequests.filter((request) => isCriticalRequest(request.url));
     const criticalBadResponses = badResponses.filter((response) => isCriticalRequest(response.url));
+    const seoProblems = [];
+    if (route.indexable !== false) {
+      if (!snapshot.title) seoProblems.push("Missing document title");
+      if (!snapshot.description) seoProblems.push("Missing meta description");
+      if (!snapshot.canonical) seoProblems.push("Missing canonical URL");
+      if (snapshot.h1Count !== 1) seoProblems.push(`Expected one H1, found ${snapshot.h1Count}`);
+      if (!snapshot.htmlLang) seoProblems.push("Missing html lang attribute");
+    }
+    if (snapshot.imagesMissingAlt.length > 0) seoProblems.push(`${snapshot.imagesMissingAlt.length} image(s) missing alt text`);
     const fatal =
       Boolean(navigationError) ||
       snapshot.rootTextLength < config.runtime.minimumRootTextLength ||
       pageErrors.length > 0 ||
       snapshot.brokenImages.length > 0 ||
       criticalFailedRequests.length > 0 ||
-      criticalBadResponses.length > 0;
+      criticalBadResponses.length > 0 ||
+      seoProblems.length > 0;
 
     if (fatal) fatalCount += 1;
 
@@ -282,6 +292,7 @@ try {
       badResponses,
       criticalFailedRequests,
       criticalBadResponses,
+      seoProblems,
       ...snapshot,
     });
 
