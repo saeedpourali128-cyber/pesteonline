@@ -1,7 +1,6 @@
 import fs from "node:fs/promises";
 import { spawn } from "node:child_process";
 import { chromium } from "playwright";
-import config from "../../seo.config.mjs";
 
 const baseUrl = process.env.BASE_URL?.replace(/\/+$/u, "") || "http://127.0.0.1:4174";
 const useLocalPreview = !process.env.BASE_URL;
@@ -46,6 +45,7 @@ if (useLocalPreview) {
   server = spawn("npm", ["run", "preview", "--", "--host", "127.0.0.1", "--port", "4174"], {
     stdio: "ignore",
     env: process.env,
+    detached: true,
   });
   await waitForServer(baseUrl);
 }
@@ -134,7 +134,7 @@ try {
   }
 } finally {
   await browser.close();
-  if (server?.pid) server.kill("SIGTERM");
+  if (server?.pid) { try { process.kill(-server.pid, "SIGTERM"); } catch { server.kill("SIGTERM"); } }
   await fs.mkdir("reports", { recursive: true });
   await fs.writeFile("reports/interaction-audit.json", JSON.stringify({ baseUrl, results, pageErrors }, null, 2));
 }
