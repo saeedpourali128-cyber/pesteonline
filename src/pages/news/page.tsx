@@ -180,6 +180,8 @@ export default function NewsPage() {
                         <a href={`/articles/${article.slug}`} aria-label={article.title}>
                           <img
                             src={article.coverImage || newsImages[1]}
+                            width="640"
+                            height="480"
                             alt={article.id.startsWith("mock-") ? "تصویر نمونه از محصولات پسته ایرانی" : article.title}
                             title={article.title}
                             className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
@@ -197,9 +199,9 @@ export default function NewsPage() {
                           <span className="text-xs text-foreground-400">{article.date}</span>
                           <span className="text-xs text-foreground-300">{article.source}</span>
                         </div>
-                        <h3 className="text-sm md:text-base font-bold text-foreground-950 mb-2 leading-[1.5] group-hover:text-primary-600 transition-colors">
+                        <h2 className="text-sm md:text-base font-bold text-foreground-950 mb-2 leading-[1.5] group-hover:text-primary-600 transition-colors">
                           <a href={`/articles/${article.slug}`}>{article.title}</a>
-                        </h3>
+                        </h2>
                         <p className="text-xs md:text-sm text-foreground-500 leading-[1.9] font-light flex-1">
                           {article.summary}
                         </p>
