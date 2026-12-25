@@ -45,13 +45,13 @@ export const productNarrative = (language: CatalogLanguage, category: string) =>
 };
 export const productImage = (category: string) => {
  const images: Record<string,string> = {
- akbari:"https://images.unsplash.com/photo-1599599810694-b5ac4dd8a9b5?auto=format&fit=crop&w=1200&q=85",
- "ahmad-aghaei":"https://images.unsplash.com/photo-1604495772376-9657f0035eb5?auto=format&fit=crop&w=1200&q=85",
- fandoghi:"https://images.unsplash.com/photo-1505576399279-565b52d4ac71?auto=format&fit=crop&w=1200&q=85",
- "kaleh-ghouchi":"https://images.unsplash.com/photo-1518977676601-b53f82aba655?auto=format&fit=crop&w=1200&q=85",
- badami:"https://images.unsplash.com/photo-1528825871115-3581a5387919?auto=format&fit=crop&w=1200&q=85",
- "pistachio-kernels":"https://images.unsplash.com/photo-1606313564200-e75d5e30476c?auto=format&fit=crop&w=1200&q=85",
- other:"https://images.unsplash.com/photo-1505253716362-afb6d9d4c3a5?auto=format&fit=crop&w=1200&q=85"
+  akbari: "/images/optimized/akbari-pistachio.webp",
+  "ahmad-aghaei": "/images/optimized/in-shell-pistachio-01.webp",
+  fandoghi: "/images/optimized/fandoghi.webp",
+  "kaleh-ghouchi": "/images/optimized/in-shell-pistachio-02.webp",
+  badami: "/images/optimized/in-shell-pistachio-01.webp",
+  "pistachio-kernels": "/images/optimized/kernel-bowl-01.webp",
+  other: "/images/optimized/akbari-pistachio.webp",
  };
  return images[category] || images.other;
 };
