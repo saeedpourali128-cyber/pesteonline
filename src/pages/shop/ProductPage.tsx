@@ -4,7 +4,7 @@ import { ArrowRight,MessageCircle,Images,Video,Globe2,CheckCircle2,Leaf } from "
 import { supabase } from "@/lib/supabase";
 import { catalogCopy,catalogLanguages,categoryName,catalogPath,catalogHomePath,languageDirection,languageFromUrl,productImage,productNarrative,localizedProductName,localizedProductText,type CatalogLanguage } from "@/lib/catalogLocale";
 import { structuredDataScript } from "@/components/feature/StructuredData";
-import { optimizedImageUrl } from "@/lib/optimizedImage";
+import { optimizedImageUrl, optimizedImageSrcSet } from "@/lib/optimizedImage";
 type Product={id:string;name:string;slug:string;category:string;short_description:string;description:string;cover_image:string|null;gallery_urls:string[];video_url:string|null;specifications:string[]|null};
 function readPrerenderProduct(slug:string): Product | null {
  try {
@@ -110,8 +110,8 @@ export default function ProductPage({languageOverride}:{languageOverride?:Catalo
    <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-sm font-bold text-[#52675b]"><Link to={catalogPath(language)} className="hover:text-[#168052]"><ArrowRight size={16} className="inline"/>{t.back}</Link><span aria-hidden="true">/</span><span>{title}</span></nav>
    <div className="mt-7 grid items-start gap-10 lg:grid-cols-[1.05fr_.95fr]">
     <section>
-     <div className="aspect-[4/3] overflow-hidden rounded-[1.8rem] border border-[#e0eae3] bg-[#edf3ed] shadow-lg"><img src={optimizedImageUrl(activeImage||productImage(product.category))} alt={title} width="1200" height="900" fetchPriority="high" className="h-full w-full object-cover"/></div>
-     <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">{(images.length?images:[productImage(product.category)]).map((url,index)=><button key={url} type="button" onClick={()=>setActiveImage(url)} aria-label={`View product image ${index+1}`} className={"aspect-[4/3] overflow-hidden rounded-xl border-2 "+(activeImage===url?"border-[#21865d]":"border-[#e0eae3]")}><img src={optimizedImageUrl(url)} alt={title+" "+(index+1)} width="320" height="240" loading="lazy" className="h-full w-full object-cover"/></button>)}</div>
+     <div className="aspect-square overflow-hidden rounded-[1.8rem] border border-[#e0eae3] bg-[#edf3ed] shadow-lg"><img src={optimizedImageUrl(activeImage||productImage(product.category))} srcSet={optimizedImageSrcSet(activeImage||productImage(product.category))} sizes="(min-width: 1024px) 50vw, 100vw" alt={title} width="1200" height="1200" fetchPriority="high" className="h-full w-full object-cover"/></div>
+     <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">{(images.length?images:[productImage(product.category)]).map((url,index)=><button key={url} type="button" onClick={()=>setActiveImage(url)} aria-label={`View product image ${index+1}`} className={"aspect-square overflow-hidden rounded-xl border-2 "+(activeImage===url?"border-[#21865d]":"border-[#e0eae3]")}><img src={optimizedImageUrl(url)} srcSet={optimizedImageSrcSet(url)} sizes="(min-width: 640px) 25vw, 50vw" alt={title+" "+(index+1)} width="320" height="320" loading="lazy" className="h-full w-full object-cover"/></button>)}</div>
     </section>
     <section className="py-2">
      <p className="text-xs font-black tracking-[.2em] text-[#168052]">{categoryName(language,product.category)}</p>
