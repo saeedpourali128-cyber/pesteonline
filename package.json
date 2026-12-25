@@ -52,7 +52,8 @@
     "seo:safe-fix": "node scripts/seo/safe-fix.mjs",
     "seo:ai-review": "node scripts/seo/ai-review.mjs",
     "seo:generate:sitemap": "node scripts/seo/generate-sitemap.mjs",
-    "prebuild": "npm run seo:generate:sitemap"
+    "prebuild": "npm run seo:generate:sitemap",
+    "seo:audit:interactions": "node scripts/seo/audit-interactions.mjs"
   },
   "type": "module",
   "version": "0.0.0"
