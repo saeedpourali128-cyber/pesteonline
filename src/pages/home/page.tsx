@@ -254,7 +254,7 @@ export default function Home() {
         </div>
         <div className="absolute bottom-7 right-1/2 z-10 flex translate-x-1/2 items-center gap-2 rounded-full border border-white/20 bg-[#10271f]/55 px-4 py-2.5 backdrop-blur-md" aria-label="اسلایدهای بنر اصلی">
           {heroSlides.map((slide, index) => (
-            <button key={slide.image} type="button" onClick={() => setHeroSlide(index)} aria-label={`نمایش ${slide.label}`} aria-pressed={heroSlide === index} className="inline-flex h-[44px] w-[44px] items-center justify-center rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"><span aria-hidden="true" className={`block h-2 rounded-full transition-all ${heroSlide === index ? "w-8 bg-[#d7c18d]" : "w-2 bg-white/75 hover:bg-white"}`} /></button>
+            <button key={slide.image} type="button" onClick={() => setHeroSlide(index)} aria-label={`نمایش ${slide.label}`} aria-pressed={heroSlide === index} className="inline-flex h-[44px] w-[44px] min-h-[44px] min-w-[44px] items-center justify-center rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"><span aria-hidden="true" className={`block h-2 rounded-full transition-all ${heroSlide === index ? "w-8 bg-[#d7c18d]" : "w-2 bg-white/75 hover:bg-white"}`} /></button>
           ))}
           <span className="mr-2 border-r border-white/25 pr-3 text-[10px] font-bold text-white/75">{String(heroSlide + 1).padStart(2, "0")} / {String(heroSlides.length).padStart(2, "0")}</span>
         </div>
