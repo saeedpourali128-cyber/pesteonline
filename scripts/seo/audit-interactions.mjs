@@ -38,7 +38,7 @@ async function waitForServer(url) {
 async function open(page, route) {
   const response = await page.goto(baseUrl + route, { waitUntil: "domcontentloaded", timeout: 45000 });
   assert(response && response.status() < 400, `Navigation failed for ${route}: ${response?.status()}`);
-  await page.waitForFunction(() => (document.querySelector("#root")?.textContent?.trim().length ?? 0) > 25, { timeout: 10000 }).catch(() => {});
+  await page.waitForFunction(() => (document.querySelector("#root")?.textContent?.trim().length ?? 0) > 25, null, { timeout: 10000 }).catch(() => {});
   await page.waitForTimeout(350);
 }
 
