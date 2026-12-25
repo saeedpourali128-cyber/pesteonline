@@ -77,14 +77,15 @@ const localized = {
   },
 };
 const optimizedImageAssets = [
-  ["fandoghi pistachio.jpg", "/images/optimized/fandoghi.webp"],
-  ["akbari-pistachio.webp", "/images/optimized/akbari-pistachio.webp"],
-  ["in-shell-pistachio-01.webp", "/images/optimized/in-shell-pistachio-01.webp"],
-  ["in-shell-pistachio-02.webp", "/images/optimized/in-shell-pistachio-02.webp"],
-  ["kernel-bowl-01.webp", "/images/optimized/kernel-bowl-01.webp"],
-  ["kernel-bowl-02.webp", "/images/optimized/kernel-bowl-02.webp"],
-  ["laboratory.webp", "/images/optimized/laboratory.webp"],
-  ["saeed-pourali.webp", "/images/optimized/saeed-pourali.webp"],
+  ["fandoghi pistachio.jpg", "/images/optimized/fandoghi.webp", [480,800,1200]],
+  ["fandoghi.webp", "/images/optimized/fandoghi.webp", [480,800,1200]],
+  ["akbari-pistachio.webp", "/images/optimized/akbari-pistachio.webp", [480,800,1200]],
+  ["in-shell-pistachio-01.webp", "/images/optimized/in-shell-pistachio-01.webp", [480,800,1000]],
+  ["in-shell-pistachio-02.webp", "/images/optimized/in-shell-pistachio-02.webp", [480,800,1000]],
+  ["kernel-bowl-01.webp", "/images/optimized/kernel-bowl-01.webp", [480,800,1000]],
+  ["kernel-bowl-02.webp", "/images/optimized/kernel-bowl-02.webp", [480,800,1000]],
+  ["laboratory.webp", "/images/optimized/laboratory.webp", [480,800,1000]],
+  ["saeed-pourali.webp", "/images/optimized/saeed-pourali.webp", [480,512]],
 ];
 function optimizedImage(url) {
   if (!url) return "";
@@ -143,7 +144,7 @@ function localizedName(product,language){
 function productCard(product,language,index){
  const name=localizedName(product,language),route=catalogPath(language,product.slug),desc=localized[language].descriptions[product.category]||localized[language].intro;
  const imagePriority=index<2?'loading="eager" fetchpriority="high"':'loading="lazy"';
- const image=product.cover_image?`<img src="${escapeHtml(optimizedImage(product.cover_image))}" alt="${escapeHtml(name)}" width="640" height="480" decoding="async" ${imagePriority}>`:"";
+ const image=product.cover_image?`<img src="${escapeHtml(optimizedImage(product.cover_image))}" alt="${escapeHtml(name)}" width="640" height="640" srcset="${escapeHtml(optimizedImageSet(product.cover_image))}" sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" decoding="async" ${imagePriority}>`:"";
  return `<article><a href="${escapeHtml(route)}">${image}<h2>${escapeHtml(name)}</h2></a><p>${escapeHtml(desc)}</p></article>`;
 }
 await fs.access(path.join(OUTPUT,"index.html"));
@@ -194,8 +195,8 @@ for(const product of products){
   const fullDescription=language==="fa"?(product.description||description):description;
   const images=[product.cover_image,...(product.gallery_urls||[])].filter(Boolean);
   const specs=(product.specifications||[]).length?`<section><h2>${language==="fa"?"سایزبندی و مشخصات قابل عرضه":"Available sizes & specifications"}</h2><ul>${product.specifications.map((spec)=>`<li>${escapeHtml(spec)}</li>`).join("")}</ul></section>`:"";
-  const image=images[0]?`<img src="${escapeHtml(optimizedImage(images[0]))}" alt="${escapeHtml(name)}" width="1200" height="900" fetchpriority="high" decoding="async">`:"";
-  const gallery=images.slice(1).map((src,i)=>`<img src="${escapeHtml(optimizedImage(src))}" alt="${escapeHtml(name+" "+(i+2))}" width="640" height="480" loading="lazy">`).join("");
+  const image=images[0]?`<img src="${escapeHtml(optimizedImage(images[0]))}" alt="${escapeHtml(name)}" width="1200" height="1200" srcset="${escapeHtml(optimizedImageSet(images[0]))}" sizes="(min-width: 1024px) 50vw, 100vw" fetchpriority="high" decoding="async">`:"";
+  const gallery=images.slice(1).map((src,i)=>`<img src="${escapeHtml(optimizedImage(src))}" alt="${escapeHtml(name+" "+(i+2))}" width="640" height="640" srcset="${escapeHtml(optimizedImageSet(src))}" sizes="(min-width: 640px) 25vw, 50vw" loading="lazy">`).join("");
   const inquiry="https://wa.me/989300299373?text="+encodeURIComponent("Hello, I am interested in "+name+". Please share wholesale specifications and availability.");
   const body=`<main lang="${language}" dir="${copy.dir}"><nav><a href="${language==="fa"?"/":"/"+language}">${escapeHtml(copy.home)}</a> · <a href="${escapeHtml(catalogPath(language))}">${escapeHtml(copy.catalog)}</a> · <span>${escapeHtml(name)}</span></nav><header><p>PESTE ONLINE · WHOLESALE PRODUCT</p><h1>${escapeHtml(name)}</h1><p>${escapeHtml(description)}</p></header><section>${image}<div>${gallery}</div></section><section><h2>${language==="fa"?"مشخصات و معرفی محصول":"Product profile and specifications"}</h2><p>${escapeHtml(fullDescription)}</p>${specs}</section><section><h2>${escapeHtml(copy.contact)}</h2><a href="${escapeHtml(inquiry)}">${escapeHtml(copy.contact)}</a></section></main>`;
   const schema={"@context":"https://schema.org","@graph":[
