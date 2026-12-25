@@ -6,7 +6,18 @@ module.exports = {
       url: [
         "http://localhost/",
         "http://localhost/shop/",
-        "http://localhost/shop/akbari/"
+        "http://localhost/shop/akbari/",
+        "http://localhost/en",
+        "http://localhost/ar",
+        "http://localhost/ru",
+        "http://localhost/zh",
+        "http://localhost/about",
+        "http://localhost/en/about",
+        "http://localhost/contact",
+        "http://localhost/en/contact",
+        "http://localhost/news",
+        "http://localhost/en/shop",
+        "http://localhost/en/shop/akbari"
       ],
       settings: {
         formFactor: "mobile",
