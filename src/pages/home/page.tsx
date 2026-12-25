@@ -224,8 +224,8 @@ export default function Home() {
               src={optimizedImageUrl(activeHeroSlide.image)}
               srcSet={optimizedImageSrcSet(activeHeroSlide.image)}
               sizes="100vw"
-              width="1600"
-              height="900"
+              width="1200"
+              height="1200"
               alt={activeHeroSlide.label}
               loading="eager"
               fetchPriority="high"
