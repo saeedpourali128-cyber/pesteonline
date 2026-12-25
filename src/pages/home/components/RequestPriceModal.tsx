@@ -108,32 +108,26 @@ export default function RequestPriceModal({ onClose }: RequestPriceModalProps) {
     return formData.full_name !== "" && formData.loading_location !== "" && formData.phone !== "";
   }
 
-  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
+  function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!canSubmit()) return;
 
-    const payload = new URLSearchParams();
-    payload.append("pistachio_type", formData.pistachio_type);
-    payload.append("pistachio_size", formData.pistachio_size);
-    payload.append("dahan_bast", `${formData.dahan_bast}%`);
-    payload.append("kejo_nokhod", `${formData.kejo_nokhod}%`);
-    payload.append("touchin", `${formData.touchin}%`);
-    payload.append("full_name", formData.full_name);
-    payload.append("loading_location", formData.loading_location);
-    payload.append("phone", formData.phone);
-    if (formData.pistachio_image) {
-      payload.append("has_image", "بله");
-    }
+    const message = [
+      "سلام، برای خرید عمده پسته درخواست قیمت دارم.",
+      `نوع پسته: ${formData.pistachio_type}`,
+      `سایز: ${formData.pistachio_size}`,
+      `درصد دهن‌بست: ${formData.dahan_bast}%`,
+      `درصد نخود: ${formData.kejo_nokhod}%`,
+      `درصد توچین: ${formData.touchin}%`,
+      `نام: ${formData.full_name}`,
+      `محل بارگیری: ${formData.loading_location}`,
+      `شماره تماس: ${formData.phone}`,
+      `تصویر محصول: ${formData.pistachio_image ? "موجود است" : "ارسال نشده"}`,
+    ].join("\\n");
 
-    try {
-      await fetch("https://readdy.ai/api/form/d8t42qob9jno5e72bh30", {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: payload.toString(),
-      });
-    } catch {
-      // silently handle
-    }
+    const whatsappUrl = `https://wa.me/989300299373?text=${encodeURIComponent(message)}`;
+    const popup = window.open(whatsappUrl, "_blank", "noopener,noreferrer");
+    if (!popup) window.location.assign(whatsappUrl);
     setSubmitted(true);
   }
 
@@ -200,10 +194,10 @@ export default function RequestPriceModal({ onClose }: RequestPriceModalProps) {
               <i className="ri-check-line w-7 h-7 md:w-8 md:h-8 flex items-center justify-center text-emerald-600"></i>
             </div>
             <h4 className="text-base md:text-lg font-bold text-gray-900 mb-2">
-              درخواست شما با موفقیت ثبت شد!
+              پیام درخواست برای ارسال در واتساپ آماده شد.
             </h4>
             <p className="text-xs md:text-sm text-gray-500 mb-5 md:mb-6">
-              اطلاعات پسته شما دریافت شد. کارشناسان ما به زودی با شما تماس می‌گیرند و قیمت دقیق رو اعلام می‌کنند.
+              واتساپ با متن آماده باز می‌شود. برای ثبت درخواست، پیام را در واتساپ ارسال کنید.
             </p>
             <button
               onClick={handleClose}
@@ -394,7 +388,6 @@ export default function RequestPriceModal({ onClose }: RequestPriceModalProps) {
         ) : (
           /* ---- STEP 2: اطلاعات تماس ---- */
           <form
-            data-readdy-form
             onSubmit={handleSubmit}
             className="px-4 md:px-6 py-4 md:py-5 space-y-3 md:space-y-4 overflow-y-auto flex-1"
           >
@@ -402,7 +395,7 @@ export default function RequestPriceModal({ onClose }: RequestPriceModalProps) {
               اطلاعات تماس
             </h4>
             <p className="text-[11px] md:text-xs text-gray-400 text-center -mt-1.5 md:-mt-2">
-              این اطلاعات برای ارسال قیمت دقیق به شما استفاده می‌شود
+              پس از ادامه، متن درخواست شما در واتساپ آماده می‌شود.
             </p>
 
             {/* Honeypot */}

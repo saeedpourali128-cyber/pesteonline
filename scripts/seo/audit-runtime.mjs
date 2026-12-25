@@ -169,11 +169,36 @@ try {
     const url = `${baseUrl}${route.path}`;
     let navigationError = null;
 
+    await page.route("**/*", (route) => {
+      const hostname = new URL(route.request().url()).hostname;
+      if (
+        hostname === "www.googletagmanager.com" ||
+        hostname.endsWith(".clarity.ms") ||
+        hostname === "fonts.googleapis.com" ||
+        hostname === "fonts.gstatic.com"
+      ) return route.abort();
+      return route.continue();
+    });
+
     try {
       await page.goto(url, {
-        waitUntil: "networkidle",
+        waitUntil: "domcontentloaded",
         timeout: config.runtime.navigationTimeoutMs,
       });
+      await page.waitForFunction(
+        (minimumLength) => (document.querySelector("#root")?.textContent?.trim().length ?? 0) >= minimumLength,
+        config.runtime.minimumRootTextLength,
+        { timeout: 10000 },
+      ).catch(() => {});
+      await page.evaluate(async () => {
+        const images = [...document.images];
+        images.forEach((image) => { image.loading = "eager"; });
+        await Promise.race([
+          Promise.all(images.map((image) => image.decode().catch(() => undefined))),
+          new Promise((resolve) => setTimeout(resolve, 3000)),
+        ]);
+      });
+      await page.waitForTimeout(150);
     } catch (error) {
       navigationError =
         error instanceof Error ? error.message : String(error);
@@ -226,10 +251,33 @@ try {
       };
     });
 
+    const isCriticalRequest = (url) => {
+      try {
+        const parsed = new URL(url);
+        return parsed.origin === new URL(baseUrl).origin || parsed.hostname.endsWith(".supabase.co");
+      } catch {
+        return false;
+      }
+    };
+    const criticalFailedRequests = failedRequests.filter((request) => isCriticalRequest(request.url));
+    const criticalBadResponses = badResponses.filter((response) => isCriticalRequest(response.url));
+    const seoProblems = [];
+    if (route.indexable !== false) {
+      if (!snapshot.title) seoProblems.push("Missing document title");
+      if (!snapshot.description) seoProblems.push("Missing meta description");
+      if (!snapshot.canonical) seoProblems.push("Missing canonical URL");
+      if (snapshot.h1Count !== 1) seoProblems.push(`Expected one H1, found ${snapshot.h1Count}`);
+      if (!snapshot.htmlLang) seoProblems.push("Missing html lang attribute");
+    }
+    if (snapshot.imagesMissingAlt.length > 0) seoProblems.push(`${snapshot.imagesMissingAlt.length} image(s) missing alt text`);
     const fatal =
       Boolean(navigationError) ||
       snapshot.rootTextLength < config.runtime.minimumRootTextLength ||
-      pageErrors.length > 0;
+      pageErrors.length > 0 ||
+      snapshot.brokenImages.length > 0 ||
+      criticalFailedRequests.length > 0 ||
+      criticalBadResponses.length > 0 ||
+      seoProblems.length > 0;
 
     if (fatal) fatalCount += 1;
 
@@ -242,6 +290,9 @@ try {
       pageErrors,
       failedRequests,
       badResponses,
+      criticalFailedRequests,
+      criticalBadResponses,
+      seoProblems,
       ...snapshot,
     });
 

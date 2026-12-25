@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { faqItems, type FAQRelatedLink } from "@/mocks/faqData";
 import ScrollReveal from "@/components/base/ScrollReveal";
+import { structuredDataScript } from "@/components/feature/StructuredData";
 
 function buildAnswerText(answer: string, relatedLinks: FAQRelatedLink[]): string {
   if (!relatedLinks || relatedLinks.length === 0) return answer;
@@ -36,7 +37,7 @@ export default function FAQSection() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: structuredDataScript(faqJsonLd) }}
       />
 
       <section id="faq" className="w-full bg-background-50 py-12 md:py-16 px-4 md:px-6">

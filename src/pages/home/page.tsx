@@ -1,25 +1,356 @@
+import { useEffect, useState } from "react";
+import { supabase } from "@/lib/supabase";
+import { structuredDataScript } from "@/components/feature/StructuredData";
+import { optimizedImageUrl, optimizedImageSrcSet } from "@/lib/optimizedImage";
 import { Link } from "react-router-dom";
-import { productImage } from "@/lib/catalogLocale";
-import { ArrowLeft, ArrowUpLeft, BadgeCheck, Boxes, Globe2, Instagram, Leaf, MessageCircle, ShieldCheck, Truck } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowUpLeft,
+  BadgeCheck,
+  Boxes,
+  Globe2,
+  Instagram,
+  Leaf,
+  MessageCircle,
+  Menu,
+  X,
+  Microscope,
+  PackageCheck,
+  Truck,
+} from "lucide-react";
 
 const whatsapp = "https://wa.me/989300299373";
 const instagram = "https://instagram.com/saeedpourali10";
-const products = [
- { slug:"akbari", name:"پسته اکبری", en:"AKBARI", desc:"دانه‌های کشیده و درشت؛ مناسب بازارهای ممتاز و بسته‌بندی صادراتی", tone:"from-[#b5a16b] to-[#334d32]", mark:"01" },
- { slug:"ahmad-aghaei", name:"پسته احمدآقایی", en:"AHMAD AGHAEI", desc:"ظاهر روشن و کشیده؛ انتخابی پرکاربرد برای بازارهای بین‌المللی", tone:"from-[#c7b77e] to-[#526c42]", mark:"02" },
- { slug:"fandoghi", name:"پسته فندقی", en:"FANDOGHI", desc:"گرد و خوش‌خوراک؛ مناسب سفارش‌های حجمی و کاربردهای متنوع", tone:"from-[#a58b52] to-[#294b36]", mark:"03" },
- { slug:"kaleh-ghouchi", name:"پسته کله‌قوچی", en:"KALEH GHOUCHI", desc:"دانه‌های درشت و گرد با جلوه‌ای ممتاز", tone:"from-[#b9a36b] to-[#3d5940]", mark:"04" },
- { slug:"badami", name:"پسته بادامی", en:"BADAMI", desc:"فرم کشیده و کاربردهای متنوع در بازار عمده", tone:"from-[#a58d5d] to-[#35563d]", mark:"05" },
- { slug:"kernel", name:"مغز پسته", en:"PISTACHIO KERNELS", desc:"برای صنایع غذایی، شیرینی‌پزی، شکلات و فرآوری", tone:"from-[#c1a96c] to-[#4a6840]", mark:"06" },
+
+const media = {
+  portrait: "/images/optimized/saeed-pourali.webp",
+  lab: "/images/optimized/laboratory.webp",
+  shell1: "/images/optimized/in-shell-pistachio-01.webp",
+  shell2: "/images/optimized/in-shell-pistachio-02.webp",
+  kernel1: "/images/optimized/kernel-bowl-01.webp",
+  kernel2: "/images/optimized/kernel-bowl-02.webp",
+  akbari: "/images/optimized/akbari-pistachio.webp",
+};
+
+type HomeCatalogProduct = {
+  id?: string;
+  slug: string;
+  name: string;
+  category: string;
+  short_description: string;
+  cover_image: string | null;
+  gallery_urls: string[];
+};
+
+const fallbackProducts: HomeCatalogProduct[] = [
+  { slug: "akbari", name: "پسته اکبری", category: "akbari", short_description: "دانه‌های کشیده و درشت برای بازارهای ممتاز", cover_image: media.akbari, gallery_urls: [] },
+  { slug: "ahmad-aghaei", name: "پسته احمدآقایی", category: "ahmad-aghaei", short_description: "ظاهر کشیده و روشن با درجات قابل عرضه متنوع", cover_image: media.shell1, gallery_urls: [media.shell2] },
+  { slug: "fandoghi", name: "پسته فندقی", category: "fandoghi", short_description: "گزینه‌ای پرکاربرد برای سفارش‌های عمده", cover_image: "/images/optimized/fandoghi.webp", gallery_urls: [media.shell1] },
+  { slug: "kaleh-ghouchi", name: "پسته کله‌قوچی", category: "kaleh-ghouchi", short_description: "دانه‌های درشت و گرد با سایزبندی متنوع", cover_image: media.shell2, gallery_urls: [media.shell1] },
+  { slug: "badami", name: "پسته بادامی", category: "badami", short_description: "فرم کشیده برای مصارف و بازارهای گوناگون", cover_image: media.shell1, gallery_urls: [media.shell2] },
+  { slug: "pistachio-kernels", name: "مغز پسته", category: "pistachio-kernels", short_description: "برای صنایع غذایی و فرآوری", cover_image: media.kernel1, gallery_urls: [media.kernel2] },
 ];
+
+const englishCategoryNames: Record<string, string> = {
+  akbari: "AKBARI",
+  "ahmad-aghaei": "AHMAD AGHAEI",
+  fandoghi: "FANDOGHI",
+  "kaleh-ghouchi": "KALEH GHOUCHI",
+  badami: "BADAMI",
+  "pistachio-kernels": "PISTACHIO KERNELS",
+  other: "PISTACHIO PRODUCTS",
+};
+
+const categoryFallbackImage = (category: string) => {
+  if (category === "akbari") return media.akbari;
+  if (category === "pistachio-kernels") return media.kernel1;
+  if (category === "fandoghi") return "/images/optimized/fandoghi.webp";
+  return media.shell1;
+};
+
+const services = [
+  { icon: Leaf, number: "01", title: "تأمین از مبدأ", text: "بررسی نیاز خریدار و هماهنگی تأمین بر اساس رقم، سایز، کیفیت و حجم سفارش." },
+  { icon: Microscope, number: "02", title: "کنترل و بررسی کیفیت", text: "ارزیابی نمونه و مشخصات فنی؛ آزمایش‌های موردنیاز با توافق طرفین و برای همان محموله." },
+  { icon: PackageCheck, number: "03", title: "آماده‌سازی و بسته‌بندی", text: "هماهنگی سورتینگ، درجه‌بندی، نوع بسته‌بندی و وزن خالص مطابق سفارش." },
+  { icon: Truck, number: "04", title: "هماهنگی صادرات", text: "بررسی مقصد، شرایط تحویل، اسناد و جزئیات لجستیکی پیش از نهایی‌کردن معامله." },
+];
+
 export default function Home() {
- return <main dir="rtl" className="min-h-screen overflow-hidden bg-[#f7faf7] text-[#15382b]">
-  <div className="border-b border-[#e0eae3] bg-white"><div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 text-xs text-[#61796b]"><span>تأمین و عرضه عمده پسته ایرانی</span><div className="flex items-center gap-5"><a href={whatsapp} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 hover:text-[#d9bd79]"><MessageCircle size={15}/> ارتباط مستقیم واتساپ</a><a href={instagram} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 hover:text-[#d9bd79]"><Instagram size={15}/> اینستاگرام</a></div></div></div>
-  <header className="sticky top-0 z-40 border-b border-[#e0eae3] bg-[#f7faf7]/90 backdrop-blur-xl"><div className="mx-auto flex max-w-7xl items-center justify-between gap-5 px-4 py-5"><Link to="/" className="text-2xl font-black tracking-tight">PESTE<span className="text-[#20865c]">ONLINE</span><span className="mr-2 block text-[9px] font-medium tracking-[.38em] text-[#809589]">IRANIAN PISTACHIO SUPPLIER</span></Link><nav className="hidden items-center gap-8 text-sm text-[#61796b] lg:flex"><a href="#products" className="hover:text-[#e4c87f]">محصولات</a><Link to="/quality" className="hover:text-[#e4c87f]">کنترل کیفیت</Link><Link to="/sourcing" className="hover:text-[#e4c87f]">تأمین و فرآوری</Link><Link to="/about" className="hover:text-[#e4c87f]">درباره ما</Link><Link to="/export-services" className="hover:text-[#e4c87f]">خدمات صادرات</Link><Link to="/contact" className="hover:text-[#e4c87f]">تماس با ما</Link></nav><div className="hidden items-center gap-1 rounded-full border border-[#dce8df] bg-[#f5f8f5] p-1 xl:flex" aria-label="Language"><Link to="/">FA</Link><Link to="/en">EN</Link><Link to="/ar">AR</Link><Link to="/ru">RU</Link><Link to="/zh">中文</Link></div><a href={whatsapp} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full bg-[#176341] px-5 py-3 text-xs font-black text-white transition hover:bg-[#f0d48d]"><MessageCircle size={16}/> استعلام خرید عمده</a></div></header>
-  <section className="relative isolate min-h-[650px] overflow-hidden"><div className="absolute inset-0 -z-20 bg-[radial-gradient(ellipse_at_75%_40%,rgba(175,144,74,.24),transparent_35%),radial-gradient(ellipse_at_15%_80%,rgba(47,104,69,.28),transparent_40%),linear-gradient(115deg,#101b17,#1b3025_55%,#0d1713)]"/><div className="absolute -left-32 top-20 -z-10 h-[520px] w-[520px] rounded-full border border-[#d7b86e]/15"/><div className="absolute -left-16 top-36 -z-10 h-[390px] w-[390px] rounded-full border border-[#d7b86e]/10"/><div className="mx-auto grid max-w-7xl items-center gap-14 px-4 py-24 md:grid-cols-[1.05fr_.95fr] md:py-32"><div><p className="flex items-center gap-3 text-[11px] font-bold tracking-[.32em] text-[#20865c]"><span className="h-px w-10 bg-[#176341]"/> FROM IRAN, TO THE WORLD</p><h1 className="mt-7 max-w-3xl text-5xl font-black leading-[1.5] md:text-7xl">پسته ایرانی،<span className="block text-[#20865c]">تأمین برای تجارت جهانی</span></h1><p className="mt-7 max-w-2xl text-base leading-9 text-[#61796b] md:text-lg">معرفی تخصصی انواع پسته و مغز پسته، مشاهده تصاویر و ویدیوهای واقعی محصولات و ارتباط مستقیم برای سفارش‌های عمده و صادراتی.</p><div className="mt-9 flex flex-wrap gap-3"><a href="#products" className="inline-flex items-center gap-3 rounded-full bg-[#176341] px-7 py-4 font-black text-white hover:bg-[#f0d48d]">مشاهده کاتالوگ محصولات <ArrowLeft size={18}/></a><a href={whatsapp} target="_blank" rel="noreferrer" className="inline-flex items-center gap-3 rounded-full border border-white/20 px-7 py-4 font-bold text-white hover:bg-white/5"><MessageCircle size={18}/> گفتگو با تأمین‌کننده</a></div><div className="mt-12 flex flex-wrap gap-x-8 gap-y-4 text-xs text-[#809589]"><span className="flex items-center gap-2"><Leaf size={15} className="text-[#20865c]"/> تأمین پسته ایرانی</span><span className="flex items-center gap-2"><ShieldCheck size={15} className="text-[#20865c]"/> بررسی مشخصات کیفی</span><span className="flex items-center gap-2"><Globe2 size={15} className="text-[#20865c]"/> همکاری صادراتی</span></div></div><div className="relative mx-auto w-full max-w-[560px]"><div className="absolute inset-12 rounded-full bg-[#176341]/20 blur-[90px]"/><div className="relative aspect-[4/5] overflow-hidden rounded-[2rem] border border-[#c9dfcf] bg-gradient-to-br from-[#b69b5e] via-[#536d45] to-[#162b20] p-5 shadow-2xl"><div className="flex h-full flex-col justify-between rounded-[1.5rem] border border-white/25 bg-black/10 p-6"><div className="flex justify-between text-[10px] font-bold tracking-[.3em] text-white/75"><span>PESTE ONLINE</span><span>EST. IRAN</span></div><div className="relative flex flex-1 items-center justify-center"><div className="absolute h-64 w-64 rounded-full border border-white/20"/><div className="absolute h-48 w-48 rounded-full border border-white/20"/><div className="flex -rotate-12 items-center gap-2 drop-shadow-2xl"><span className="h-36 w-20 rotate-[-18deg] rounded-[55%_45%_52%_48%] border-[9px] border-[#f1dfaa] bg-gradient-to-br from-[#81964e] to-[#344d2e]"/><span className="h-48 w-28 rounded-[55%_45%_52%_48%] border-[10px] border-[#f4e4b7] bg-gradient-to-br from-[#92a95a] to-[#405d35]"/><span className="h-36 w-20 rotate-[18deg] rounded-[55%_45%_52%_48%] border-[9px] border-[#f1dfaa] bg-gradient-to-br from-[#81964e] to-[#344d2e]"/></div></div><div><p className="text-xs tracking-[.25em] text-[#61796b]">IRANIAN PISTACHIO</p><p className="mt-2 text-3xl font-black">از باغ تا بازار جهانی</p></div></div><div className="absolute -bottom-5 -right-4 rounded-2xl border border-[#c9dfcf] bg-[#17251d] px-6 py-4 shadow-xl"><p className="text-[10px] text-[#809589]">DIRECT WHOLESALE INQUIRIES</p><p className="mt-1 text-sm font-black text-[#b8e2c5]">خرید عمده و صادرات</p></div></div></div></div></section>
-  <section id="products" className="mx-auto max-w-7xl px-4 py-24"><div className="mb-12 flex flex-wrap items-end justify-between gap-6"><div><p className="text-[10px] font-black tracking-[.35em] text-[#20865c]">PRODUCT COLLECTION</p><h2 className="mt-4 text-4xl font-black md:text-5xl">کاتالوگ محصولات</h2><p className="mt-4 text-sm leading-8 text-[#718579]">برای مشاهده گالری تصاویر، ویدیوی معرفی و مشخصات هر محصول وارد صفحه اختصاصی آن شوید.</p></div><span className="text-xs text-white/35">01 — 06 / IRANIAN PISTACHIO</span></div><div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{products.map((p,i)=><Link key={p.slug} to={`/shop?category=${p.slug === "kernel" ? "pistachio-kernels" : p.slug}`} className="group relative min-h-[390px] overflow-hidden rounded-[1.6rem] border border-[#dce8df] bg-white shadow-[0_8px_28px_rgba(16,54,36,.06)] transition duration-500 hover:-translate-y-2 hover:shadow-xl"><img src={productImage(p.slug === "kernel" ? "pistachio-kernels" : p.slug)} alt={p.name} className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-110"/><div className="absolute inset-0 bg-gradient-to-t from-[#102f22]/95 via-[#102f22]/25 to-transparent"/><div className="absolute inset-x-0 top-0 flex items-center justify-between p-6"><span className="text-[10px] font-black tracking-[.3em] text-white/85">{p.en}</span><span className="text-sm font-black text-white">{p.mark}</span></div><div className="absolute inset-x-0 bottom-0 p-7"><p className="text-xs leading-7 text-white/75">{p.desc}</p><div className="mt-4 flex items-center justify-between"><h3 className="text-2xl font-black text-white">{p.name}</h3><span className="grid h-11 w-11 place-items-center rounded-full border border-white/40 transition group-hover:bg-white group-hover:text-[#174d39]"><ArrowLeft size={19}/></span></div><div className="mt-5 h-px w-full bg-white/25"/><p className="mt-4 text-[10px] font-bold tracking-[.2em] text-white/65">VIEW PRODUCT GALLERY</p></div></Link>)}</div></section>
-  <section id="quality" className="border-y border-[#e0eae3] bg-[#edf5ef]"><div className="mx-auto grid max-w-7xl gap-12 px-4 py-20 md:grid-cols-[.8fr_1.2fr]"><div><p className="text-[10px] font-black tracking-[.3em] text-[#20865c]">QUALITY & SOURCING</p><h2 className="mt-4 text-4xl font-black leading-[1.6]">اطلاعات روشن،<span className="text-[#20865c]"> انتخاب مطمئن‌تر</span></h2><p className="mt-5 text-sm leading-9 text-[#6a7e72]">مشخصات هر سفارش بر اساس نوع محصول، سایز، درصد خندان، میزان دهن‌بست، عیوب، ویژگی‌های مغز و مقصد خریدار هماهنگ می‌شود.</p></div><div className="grid gap-4 sm:grid-cols-2">{[{icon:Leaf,title:"تأمین و انتخاب محصول",text:"هماهنگی محصول بر اساس رقم، مشخصات و حجم موردنیاز خریدار."},{icon:BadgeCheck,title:"کنترل کیفیت",text:"بررسی نمونه و مشخصات فنی پیش از نهایی‌کردن سفارش."},{icon:Boxes,title:"آماده‌سازی و بسته‌بندی",text:"هماهنگی سورتینگ، نوع بسته‌بندی و وزن خالص سفارش."},{icon:Truck,title:"هماهنگی ارسال",text:"بررسی شرایط تحویل، مقصد و اسناد موردنیاز معامله."}].map(({icon:Icon,title,text})=><article key={title} className="rounded-2xl border border-[#e0eae3] bg-[#f7faf7] p-6"><Icon className="text-[#20865c]" size={24}/><h3 className="mt-5 font-black">{title}</h3><p className="mt-3 text-sm leading-7 text-[#718579]">{text}</p></article>)}</div></div></section>
-  <section id="about" className="mx-auto max-w-7xl px-4 py-20"><div className="overflow-hidden rounded-[2rem] border border-[#d7b86e]/20 bg-gradient-to-l from-[#123b2d] to-[#174d39] p-8 md:p-14"><div className="grid items-center gap-10 md:grid-cols-[1fr_auto]"><div><p className="text-[10px] font-black tracking-[.3em] text-[#20865c]">LET'S BUILD BUSINESS</p><h2 className="mt-4 text-3xl font-black md:text-4xl">برای همکاری عمده و صادرات آماده‌ایم.</h2><p className="mt-4 max-w-2xl text-sm leading-8 text-[#61796b]">نام محصول، حجم موردنیاز، مشخصات کیفی و مقصد را ارسال کنید تا گفتگو را مستقیم ادامه دهیم.</p><div className="mt-6 flex flex-wrap gap-3 text-xs text-[#61796b]"><Link to="/en" className="rounded-full border border-white/15 px-4 py-2 hover:text-[#b8e2c5]">English</Link><Link to="/ar" className="rounded-full border border-white/15 px-4 py-2 hover:text-[#b8e2c5]">العربية</Link><Link to="/ru" className="rounded-full border border-white/15 px-4 py-2 hover:text-[#b8e2c5]">Русский</Link><Link to="/zh" className="rounded-full border border-white/15 px-4 py-2 hover:text-[#b8e2c5]">中文</Link></div></div><a href={whatsapp} target="_blank" rel="noreferrer" className="inline-flex items-center justify-center gap-3 rounded-full bg-[#176341] px-8 py-4 font-black text-white hover:bg-[#f0d48d]"><MessageCircle size={19}/> شروع گفتگو <ArrowUpLeft size={18}/></a></div></div></section>
-  <footer className="border-t border-[#e0eae3] bg-white"><div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-6 px-4 py-10"><div><p className="text-xl font-black">PESTE<span className="text-[#20865c]">ONLINE</span></p><p className="mt-2 text-xs text-[#91a197]">Iranian Pistachio • Wholesale & Export</p></div><div className="flex flex-wrap gap-5 text-sm text-[#6a7e72]"><a href={whatsapp} target="_blank" rel="noreferrer">واتساپ</a><a href={instagram} target="_blank" rel="noreferrer">اینستاگرام</a><Link to="/en">Export</Link><Link to="/news">مقالات</Link></div><p className="text-xs text-white/30">© ۱۴۰۵ Peste Online</p></div></footer>
- </main>;
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [heroSlide, setHeroSlide] = useState(0);
+  const [catalogProducts, setCatalogProducts] = useState<HomeCatalogProduct[]>(fallbackProducts);
+
+  useEffect(() => {
+    const title = "تأمین عمده پسته ایرانی و صادرات | Peste Online";
+    const description = "تأمین عمده پسته اکبری، احمدآقایی، فندقی و مغز پسته از کاشمر ایران؛ بررسی نمونه، مشخصات فنی، سورتینگ، بسته‌بندی و هماهنگی صادرات.";
+    document.title = title;
+    document.documentElement.lang = "fa";
+    document.documentElement.dir = "rtl";
+    const setMeta = (attribute: "name" | "property", key: string, value: string) => {
+      let tag = document.head.querySelector<HTMLMetaElement>(`meta[${attribute}="${key}"]`);
+      if (!tag) { tag = document.createElement("meta"); tag.setAttribute(attribute, key); document.head.appendChild(tag); }
+      tag.content = value;
+    };
+    setMeta("name", "description", description);
+    setMeta("name", "robots", "index,follow,max-image-preview:large");
+    setMeta("property", "og:title", title);
+    setMeta("property", "og:description", description);
+    setMeta("property", "og:url", "https://www.pesteonline.com/");
+    setMeta("property", "og:type", "website");
+    setMeta("name", "twitter:card", "summary_large_image");
+    setMeta("name", "twitter:title", title);
+    setMeta("name", "twitter:description", description);
+    let canonical = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (!canonical) { canonical = document.createElement("link"); canonical.rel = "canonical"; document.head.appendChild(canonical); }
+    canonical.href = "https://www.pesteonline.com/";
+    document.querySelectorAll('link[data-home-hreflang="true"]').forEach((item) => item.remove());
+    ([["fa", "/"], ["en", "/en"], ["ar", "/ar"], ["ru", "/ru"], ["zh", "/zh"]] as const).forEach(([code, route]) => {
+      const link = document.createElement("link"); link.rel = "alternate"; link.hreflang = code;
+      link.href = "https://www.pesteonline.com" + route; link.dataset.homeHreflang = "true"; document.head.appendChild(link);
+    });
+    const fallback = document.createElement("link"); fallback.rel = "alternate"; fallback.hreflang = "x-default";
+    fallback.href = "https://www.pesteonline.com/en"; fallback.dataset.homeHreflang = "true"; document.head.appendChild(fallback);
+    return () => document.querySelectorAll('link[data-home-hreflang="true"]').forEach((item) => item.remove());
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    void supabase
+      .from("shop_products")
+      .select("id,name,slug,category,short_description,cover_image,gallery_urls")
+      .eq("is_active", true)
+      .order("sort_order", { ascending: true })
+      .then(({ data, error }) => {
+        if (!active) return;
+        if (error) {
+          console.error("Homepage product catalogue could not be loaded:", error);
+          return;
+        }
+        setHeroSlide(0);
+        setCatalogProducts((data || []) as HomeCatalogProduct[]);
+      });
+    return () => { active = false; };
+  }, []);
+
+  const heroSlides = catalogProducts.map((product) => ({
+    image: optimizedImageUrl(product.cover_image || product.gallery_urls?.[0] || categoryFallbackImage(product.category)),
+    label: product.name,
+  }));
+  const activeHeroSlide = heroSlides[heroSlide] || heroSlides[0];
+
+  useEffect(() => {
+    if (heroSlides.length <= 1) return;
+    const timer = window.setInterval(() => {
+      setHeroSlide((current) => (current + 1) % heroSlides.length);
+    }, 5500);
+    return () => window.clearInterval(timer);
+  }, [heroSlides.length]);
+
+  return (
+    <main dir="rtl" className="min-h-screen overflow-hidden bg-[#f7f8f4] text-[#17372b]">\n      <script type="application/ld+json" dangerouslySetInnerHTML={{__html:structuredDataScript({
+        "@context":"https://schema.org",
+        "@type":"WebPage",
+        name:"تأمین عمده پسته ایرانی و صادرات | Peste Online",
+        description:"تأمین عمده پسته ایرانی از کاشمر، بررسی نمونه و مشخصات فنی، سورتینگ، بسته‌بندی و هماهنگی صادرات.",
+        url:"https://www.pesteonline.com/",
+        inLanguage:"fa",
+        isPartOf:{"@type":"WebSite",name:"Peste Online",url:"https://www.pesteonline.com"},
+      })}} />
+
+      <div className="bg-[#123b2d] text-white">
+        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-2 px-5 py-2.5 text-[11px] md:px-10">
+          <span className="tracking-wide text-white/75">تأمین و تجارت عمده پسته ایرانی</span>
+          <div className="flex items-center gap-5">
+            <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 transition hover:text-[#d8c18a]"><MessageCircle size={13} /> ارتباط با واحد فروش</a>
+            <a href={instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="transition hover:text-[#d8c18a]"><Instagram size={14} /></a>
+          </div>
+        </div>
+      </div>
+
+      <header className="sticky top-0 z-40 border-b border-[#e5e9e1] bg-[#fbfcf9]/95 backdrop-blur-md">
+        <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-5 px-5 py-4 md:px-10">
+          <Link to="/" className="shrink-0 leading-none">
+            <span className="text-[22px] font-black tracking-[-.06em] text-[#153c2e]">PESTE<span className="text-[#65946b]">ONLINE</span></span>
+            <span className="mt-1.5 block text-[8px] font-semibold tracking-[.28em] text-[#52675b]">IRANIAN PISTACHIO SUPPLY</span>
+          </Link>
+          <nav className="hidden items-center gap-7 text-[12px] font-semibold text-[#52675b] xl:flex">
+            <a href="#who-we-are" className="transition hover:text-[#75591f]">درباره ما</a>
+            <a href="#what-we-do" className="transition hover:text-[#75591f]">فعالیت‌های ما</a>
+            <a href="#products" className="transition hover:text-[#75591f]">محصولات</a>
+            <Link to="/quality" className="transition hover:text-[#75591f]">کنترل کیفیت</Link>
+            <Link to="/export-services" className="transition hover:text-[#75591f]">خدمات صادرات</Link>
+            <Link to="/contact" className="transition hover:text-[#75591f]">تماس</Link>
+          </nav>
+          <div className="hidden items-center gap-3 text-[10px] font-bold text-[#65786b] lg:flex" aria-label="Language">
+            <Link to="/" className="text-[#1b6246]">FA</Link><span className="text-[#d5ddd5]">/</span>
+            <Link to="/en">EN</Link><span className="text-[#d5ddd5]">/</span>
+            <Link to="/ar">AR</Link><span className="text-[#d5ddd5]">/</span>
+            <Link to="/ru">RU</Link><span className="text-[#d5ddd5]">/</span>
+            <Link to="/zh">中文</Link>
+          </div>
+          <button type="button" onClick={() => setMobileMenuOpen((open) => !open)} aria-label={mobileMenuOpen ? "بستن منو" : "باز کردن منو"} aria-expanded={mobileMenuOpen} className="inline-flex h-10 w-10 items-center justify-center border border-[#dce4da] text-[#1d6245] xl:hidden">
+            {mobileMenuOpen ? <X size={19} /> : <Menu size={19} />}
+          </button>
+          <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="inline-flex shrink-0 items-center gap-2 bg-[#1d6245] px-4 py-3 text-[11px] font-bold text-white transition hover:bg-[#70551e] md:px-5">
+            <MessageCircle size={15} /> <span className="hidden sm:inline">درخواست همکاری</span><span className="sm:hidden">تماس</span>
+          </a>
+        </div>
+        {mobileMenuOpen && (
+          <nav className="border-t border-[#e5e9e1] bg-[#fbfcf9] px-5 py-5 xl:hidden" aria-label="منوی اصلی">
+            <div className="grid gap-4 text-sm font-semibold text-[#52675b]">
+              <a href="#who-we-are" onClick={() => setMobileMenuOpen(false)}>درباره ما</a>
+              <a href="#what-we-do" onClick={() => setMobileMenuOpen(false)}>فعالیت‌های ما</a>
+              <a href="#products" onClick={() => setMobileMenuOpen(false)}>محصولات</a>
+              <Link to="/quality" onClick={() => setMobileMenuOpen(false)}>کنترل کیفیت</Link>
+              <Link to="/export-services" onClick={() => setMobileMenuOpen(false)}>خدمات صادرات</Link>
+              <Link to="/contact" onClick={() => setMobileMenuOpen(false)}>تماس</Link>
+            </div>
+            <div className="mt-5 flex items-center gap-4 border-t border-[#e5e9e1] pt-4 text-[11px] font-bold text-[#65786b]" aria-label="زبان">
+              <Link to="/" onClick={() => setMobileMenuOpen(false)}>FA</Link>
+              <Link to="/en" onClick={() => setMobileMenuOpen(false)}>EN</Link>
+              <Link to="/ar" onClick={() => setMobileMenuOpen(false)}>AR</Link>
+              <Link to="/ru" onClick={() => setMobileMenuOpen(false)}>RU</Link>
+              <Link to="/zh" onClick={() => setMobileMenuOpen(false)}>中文</Link>
+            </div>
+          </nav>
+        )}
+      </header>
+
+      <section className="relative isolate min-h-[620px] overflow-hidden bg-[#132b22] md:min-h-[690px]">
+        <div className="absolute inset-0 -z-20">
+          {activeHeroSlide && (
+            <img
+              key={activeHeroSlide.image}
+              src={optimizedImageUrl(activeHeroSlide.image)}
+              srcSet={optimizedImageSrcSet(activeHeroSlide.image)}
+              sizes="100vw"
+              width="1200"
+              height="1200"
+              alt={activeHeroSlide.label}
+              loading="eager"
+              fetchPriority="high"
+              decoding="async"
+              className="absolute inset-0 h-full w-full object-cover"
+            />
+          )}
+        </div>
+        <div className="absolute inset-0 -z-10 bg-gradient-to-l from-[#10271f]/95 via-[#10271f]/75 to-[#10271f]/20" />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#10271f]/55 via-transparent to-[#10271f]/15" />
+        <div className="mx-auto flex min-h-[620px] max-w-[1440px] items-center px-5 py-24 md:min-h-[690px] md:px-10">
+          <div className="max-w-[780px] text-white">
+            <div className="mb-8 flex items-center gap-3 text-[10px] font-bold tracking-[.32em] text-[#d7c18d]"><span className="h-px w-10 bg-[#d7c18d]" /> FROM IRAN TO GLOBAL MARKETS</div>
+            <h1 className="max-w-[760px] text-4xl font-black leading-[1.55] tracking-tight md:text-6xl lg:text-7xl">پسته ایرانی، از مزرعه تا بازار جهانی</h1>
+            <p className="mt-7 max-w-[620px] text-sm leading-9 text-white/75 md:text-base md:leading-10">معرفی، تأمین و هماهنگی عرضه عمده پسته و مغز پسته ایرانی برای خریداران و بازارهای بین‌المللی؛ با تمرکز بر شناخت محصول، شفافیت مشخصات و ارتباط تجاری مستقیم.</p>
+            <div className="mt-10 flex flex-wrap gap-3">
+              <a href="#who-we-are" className="inline-flex items-center gap-3 bg-[#d5bf8b] px-7 py-4 text-xs font-black text-[#18392c] transition hover:bg-white">آشنایی با مجموعه <ArrowLeft size={17} /></a>
+              <a href="#products" className="inline-flex items-center gap-3 border border-white/45 px-7 py-4 text-xs font-bold text-white transition hover:bg-white/10">مشاهده محصولات <ArrowLeft size={17} /></a>
+            </div>
+            <div className="mt-16 flex flex-wrap gap-x-10 gap-y-4 border-t border-white/20 pt-6 text-[10px] font-semibold tracking-wide text-white/65">
+              <span className="inline-flex items-center gap-2"><Leaf size={14} className="text-[#d7c18d]" /> تأمین پسته ایرانی</span>
+              <span className="inline-flex items-center gap-2"><BadgeCheck size={14} className="text-[#d7c18d]" /> مشخصات قابل بررسی</span>
+              <span className="inline-flex items-center gap-2"><Globe2 size={14} className="text-[#d7c18d]" /> همکاری بین‌المللی</span>
+            </div>
+          </div>
+        </div>
+        <div className="absolute bottom-7 right-1/2 z-10 flex translate-x-1/2 items-center gap-2 rounded-full border border-white/20 bg-[#10271f]/55 px-4 py-2.5 backdrop-blur-md" aria-label="اسلایدهای بنر اصلی">
+          {heroSlides.map((slide, index) => (
+            <button key={slide.image} type="button" onClick={() => setHeroSlide(index)} aria-label={`نمایش ${slide.label}`} aria-pressed={heroSlide === index} className="inline-flex h-[44px] w-[44px] min-h-[44px] min-w-[44px] items-center justify-center rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"><span aria-hidden="true" className={`block h-2 rounded-full transition-all ${heroSlide === index ? "w-8 bg-[#d7c18d]" : "w-2 bg-white/75 hover:bg-white"}`} /></button>
+          ))}
+          <span className="mr-2 border-r border-white/25 pr-3 text-[10px] font-bold text-white/75">{String(heroSlide + 1).padStart(2, "0")} / {String(heroSlides.length).padStart(2, "0")}</span>
+        </div>
+        <div className="absolute bottom-0 left-0 hidden border-t border-r border-white/20 bg-[#173b2d]/80 px-8 py-5 text-left text-[9px] font-semibold tracking-[.25em] text-white/65 backdrop-blur-sm md:block">PESTE ONLINE <span className="mx-3 text-[#d7c18d]">/</span> IRANIAN PISTACHIO</div>
+      </section>
+
+      <section id="who-we-are" className="scroll-mt-24 bg-[#fbfcf9]">
+        <div className="mx-auto grid max-w-[1440px] gap-12 px-5 py-24 md:grid-cols-[.8fr_1.2fr] md:gap-20 md:px-10 md:py-32">
+          <div className="relative min-h-[330px] overflow-hidden bg-[#dfe8dc] md:min-h-[480px]">
+            <img src={media.akbari} alt="پسته ایرانی برای عرضه عمده" width="1200" height="1200" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
+            <div className="absolute bottom-0 right-0 bg-[#173b2d] px-6 py-5 text-white"><span className="block text-[9px] tracking-[.25em] text-[#d7c18d]">OUR APPROACH</span><span className="mt-2 block text-sm font-bold">شناخت محصول از مبدأ</span></div>
+          </div>
+          <div className="flex flex-col justify-center">
+            <p className="text-[10px] font-black tracking-[.3em] text-[#75591f]">WHO WE ARE</p>
+            <h2 className="mt-5 max-w-[700px] text-3xl font-black leading-[1.7] text-[#173b2d] md:text-5xl">تخصص در محصول؛ ارتباط روشن در تجارت</h2>
+            <p className="mt-7 max-w-[700px] text-sm leading-9 text-[#4e6256] md:text-base md:leading-10">Peste Online بستری برای معرفی تخصصی پسته و مغز پسته ایرانی و ارتباط با خریداران عمده است. تلاش ما این است که خریدار پیش از تصمیم‌گیری، محصول، مشخصات، نمونه و شرایط سفارش را به‌روشنی بررسی کند.</p>
+            <p className="mt-4 max-w-[700px] text-sm leading-9 text-[#5d6f63]">از شناخت ارقام و انتخاب محصول تا هماهنگی آماده‌سازی، بسته‌بندی و ارسال، جزئیات هر سفارش بر اساس نیاز خریدار و توافق طرفین بررسی می‌شود.</p>
+            <Link to="/about" className="mt-8 inline-flex w-fit items-center gap-3 border-b border-[#75591f] pb-3 text-xs font-black text-[#1d6245] transition hover:gap-5">بیشتر درباره ما <ArrowUpLeft size={16} /></Link>
+          </div>
+        </div>
+      </section>
+
+      <section id="what-we-do" className="scroll-mt-24 bg-[#f0f3ed]">
+        <div className="mx-auto max-w-[1440px] px-5 py-20 md:px-10 md:py-28">
+          <div className="mb-12 grid gap-6 md:grid-cols-[1fr_420px] md:items-end">
+            <div>
+              <p className="text-[10px] font-black tracking-[.3em] text-[#75591f]">OUR CAPABILITIES</p>
+              <h2 className="mt-5 max-w-3xl text-3xl font-black leading-[1.55] text-[#173b2d] md:text-5xl">خدمات ما برای تأمین مطمئن پسته</h2>
+            </div>
+            <p className="text-sm leading-8 text-[#5d6f63]">از انتخاب رقم و بررسی نمونه تا آماده‌سازی سفارش و هماهنگی حمل؛ هر مرحله با توجه به مشخصات موردنیاز خریدار برنامه‌ریزی می‌شود.</p>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            {services.map(({ icon: Icon, number, title, text }) => (
+              <article key={number} className="group relative min-h-[270px] overflow-hidden rounded-2xl border border-[#e1e8df] bg-white p-7 shadow-[0_12px_35px_rgba(25,55,39,.045)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_18px_42px_rgba(25,55,39,.10)]">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-black tracking-[.22em] text-[#70551e]">{number}</span>
+                  <span className="grid h-12 w-12 place-items-center rounded-xl bg-[#edf3eb] text-[#1d6245] transition group-hover:bg-[#1d6245] group-hover:text-white"><Icon size={23} strokeWidth={1.7} /></span>
+                </div>
+                <h3 className="mt-8 text-lg font-black text-[#173b2d]">{title}</h3>
+                <p className="mt-3 text-xs leading-8 text-[#5d6f63]">{text}</p>
+                <span className="absolute bottom-0 right-0 h-1 w-0 bg-[#70551e] transition-all duration-300 group-hover:w-full" />
+              </article>
+            ))}
+          </div>
+          <div className="mt-9 flex flex-wrap gap-x-7 gap-y-3 text-xs font-bold text-[#1d6245]">
+            <Link to="/sourcing" className="inline-flex items-center gap-2 hover:text-[#75591f]">تأمین و آماده‌سازی <ArrowUpLeft size={14} /></Link>
+            <Link to="/quality" className="inline-flex items-center gap-2 hover:text-[#75591f]">کنترل کیفیت <ArrowUpLeft size={14} /></Link>
+            <Link to="/export-services" className="inline-flex items-center gap-2 hover:text-[#75591f]">خدمات صادرات <ArrowUpLeft size={14} /></Link>
+          </div>
+        </div>
+      </section>
+
+      <section id="products" className="scroll-mt-24 bg-[#fbfcf9]">
+        <div className="mx-auto max-w-[1440px] px-5 py-24 md:px-10 md:py-32">
+          <div className="mb-14 flex flex-wrap items-end justify-between gap-6">
+            <div><p className="text-[10px] font-black tracking-[.3em] text-[#75591f]">OUR PRODUCTS</p><h2 className="mt-5 text-3xl font-black text-[#173b2d] md:text-5xl">محصولات قابل تأمین</h2><p className="mt-5 max-w-[580px] text-sm leading-8 text-[#5d6f63]">برای مشاهده معرفی، تصاویر، ویدیو و مشخصات هر محصول وارد صفحه اختصاصی آن شوید.</p></div>
+            <Link to="/shop" className="inline-flex items-center gap-3 border-b border-[#75591f] pb-3 text-xs font-black text-[#1d6245]">مشاهده کاتالوگ کامل <ArrowLeft size={16} /></Link>
+          </div>
+          {catalogProducts.length === 0 ? (
+            <div className="rounded-2xl border border-[#dfe5dc] bg-white p-10 text-center text-sm text-[#52675b]">در حال حاضر محصولی برای نمایش منتشر نشده است.</div>
+          ) : (
+            <div className="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+              {catalogProducts.map((product, index) => {
+                const image = product.cover_image || product.gallery_urls?.[0] || categoryFallbackImage(product.category);
+                return (
+                  <Link key={product.id || product.slug} to={`/shop/${product.slug}`} className="group block">
+                    <div className="relative aspect-square overflow-hidden bg-[#e8ede5]">
+                      <img src={optimizedImageUrl(image)} srcSet={optimizedImageSrcSet(image)} sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" alt={product.name} width="640" height="640" loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.04]" />
+                      <span className="absolute right-4 top-4 bg-[#fbfcf9]/95 px-3 py-2 text-[9px] font-black tracking-[.2em] text-[#1d6245]">{String(index + 1).padStart(2, "0")} / {String(catalogProducts.length).padStart(2, "0")}</span>
+                    </div>
+                    <div className="flex items-start justify-between gap-4 border-b border-[#dfe5dc] py-5">
+                      <div><span className="text-[9px] font-bold tracking-[.24em] text-[#75591f]">{englishCategoryNames[product.category] || "PISTACHIO PRODUCTS"}</span><h3 className="mt-2 text-xl font-black text-[#173b2d]">{product.name}</h3><p className="mt-2 text-xs leading-7 text-[#5d6e62]">{product.short_description}</p></div>
+                      <span className="mt-3 grid h-10 w-10 shrink-0 place-items-center border border-[#d4ddd2] text-[#1d6245] transition group-hover:border-[#1d6245] group-hover:bg-[#1d6245] group-hover:text-white"><ArrowLeft size={17} /></span>
+                    </div>
+                  </Link>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </section>
+
+      <section className="bg-[#173b2d] text-white">
+        <div className="mx-auto grid max-w-[1440px] gap-12 px-5 py-20 md:grid-cols-[1fr_auto] md:items-center md:px-10 md:py-24">
+          <div><p className="text-[10px] font-black tracking-[.3em] text-[#d7c18d]">LET'S WORK TOGETHER</p><h2 className="mt-5 max-w-[800px] text-3xl font-black leading-[1.6] md:text-5xl">برای تأمین عمده و همکاری صادراتی گفتگو کنیم.</h2><p className="mt-5 max-w-[650px] text-sm leading-8 text-white/65">نوع محصول، حجم موردنیاز، مشخصات کیفی و کشور مقصد را ارسال کنید تا درخواست شما بررسی شود.</p></div>
+          <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="inline-flex w-fit items-center gap-3 bg-[#d7c18d] px-7 py-4 text-xs font-black text-[#173b2d] transition hover:bg-white"><MessageCircle size={17} /> ارتباط با واحد فروش <ArrowUpLeft size={16} /></a>
+        </div>
+      </section>
+
+      <footer className="bg-[#102d23] text-white/70">
+        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-8 px-5 py-10 md:px-10">
+          <div><span className="text-xl font-black tracking-[-.06em] text-white">PESTE<span className="text-[#8eae88]">ONLINE</span></span><p className="mt-2 text-[10px] tracking-wide text-white/60">Iranian Pistachio Supply • Wholesale & Export</p></div>
+          <div className="flex flex-wrap gap-x-6 gap-y-3 text-xs"><Link to="/about" className="hover:text-[#d7c18d]">درباره ما</Link><Link to="/quality" className="hover:text-[#d7c18d]">کیفیت</Link><Link to="/export-services" className="hover:text-[#d7c18d]">صادرات</Link><Link to="/contact" className="hover:text-[#d7c18d]">تماس</Link><a href={instagram} target="_blank" rel="noopener noreferrer" className="hover:text-[#d7c18d]">اینستاگرام</a><a href={whatsapp} target="_blank" rel="noopener noreferrer" className="hover:text-[#d7c18d]">واتساپ</a></div>
+          <p className="text-[10px] text-white/60">© ۱۴۰۵ Peste Online</p>
+        </div>
+      </footer>
+    </main>
+  );
 }

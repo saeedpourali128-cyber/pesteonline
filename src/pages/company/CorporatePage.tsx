@@ -10,8 +10,19 @@ type PageCopy = { label: string; title: string; intro: string; blocks: Block[]; 
 
 const paths: Record<Section, string> = { about: "about", quality: "quality", sourcing: "sourcing", export: "export-services", contact: "contact" };
 
+const SITE_URL = "https://www.pesteonline.com";
 const whatsapp = "https://wa.me/989300299373";
 const instagram = "https://instagram.com/saeedpourali10";
+
+const media = {
+  "portrait": "https://dgaknvzguxrdfgtrrtis.supabase.co/storage/v1/object/public/site-assets/peste%20online/New%20folder/01-founder/saeed-pourali.webp",
+  "lab": "https://dgaknvzguxrdfgtrrtis.supabase.co/storage/v1/object/public/site-assets/peste%20online/New%20folder/02-quality/laboratory.webp",
+  "shell1": "https://dgaknvzguxrdfgtrrtis.supabase.co/storage/v1/object/public/site-assets/peste%20online/New%20folder/03-products/pistachio-in-shell/in-shell-pistachio-01.webp",
+  "shell2": "https://dgaknvzguxrdfgtrrtis.supabase.co/storage/v1/object/public/site-assets/peste%20online/New%20folder/03-products/pistachio-in-shell/in-shell-pistachio-02.webp",
+  "kernel1": "https://dgaknvzguxrdfgtrrtis.supabase.co/storage/v1/object/public/site-assets/peste%20online/New%20folder/03-products/pistachio-kernels/kernel-bowl-01.webp",
+  "kernel2": "https://dgaknvzguxrdfgtrrtis.supabase.co/storage/v1/object/public/site-assets/peste%20online/New%20folder/03-products/pistachio-kernels/kernel-bowl-02.webp",
+  "akbari": "https://dgaknvzguxrdfgtrrtis.supabase.co/storage/v1/object/public/site-assets/peste%20online/New%20folder/03-products/akbari/akbari-pistachio.webp"
+};
 const languages: { code: Language; label: string }[] = [
   { code: "fa", label: "فارسی" }, { code: "en", label: "English" },
   { code: "ar", label: "العربية" }, { code: "ru", label: "Русский" }, { code: "zh", label: "中文" },
@@ -202,6 +213,8 @@ export default function CorporatePage({ language, section }: { language: Languag
     return () => { active = false; };
   }, [fallback, language, section]);
   const t = publishedCopy || fallback;
+  const gallery = t.gallery?.length ? t.gallery : section === "about" ? [media.portrait, media.akbari, media.shell1, media.shell2] : section === "quality" ? [media.lab, media.kernel1, media.kernel2] : section === "sourcing" ? [media.shell1, media.akbari, media.shell2] : section === "export" ? [media.shell2, media.kernel1, media.akbari] : [media.akbari, media.kernel1];
+  const heroImage = t.heroImage || (section === "quality" ? media.lab : section === "about" ? media.akbari : media.shell1);
   const rtl = language === "fa" || language === "ar";
   const prefix = language === "fa" ? "" : `/${language}`;
     const labels = copy[language];
@@ -215,29 +228,62 @@ export default function CorporatePage({ language, section }: { language: Languag
     if (!meta.parentElement) document.head.appendChild(meta);
     let canonical = document.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
     if (!canonical) { canonical = document.createElement("link"); canonical.rel = "canonical"; document.head.appendChild(canonical); }
-    canonical.href = `${window.location.origin}${prefix}/${paths[section]}`;
-    return () => { document.documentElement.lang = "fa"; document.documentElement.dir = "rtl"; };
+    const canonicalPath = `${prefix}/${paths[section]}`;
+    canonical.href = `${SITE_URL}${canonicalPath}`;
+    const setMeta = (attribute: "name" | "property", key: string, value: string) => {
+      let tag = document.head.querySelector<HTMLMetaElement>(`meta[${attribute}="${key}"]`);
+      if (!tag) { tag = document.createElement("meta"); tag.setAttribute(attribute, key); document.head.appendChild(tag); }
+      tag.content = value;
+    };
+    setMeta("property", "og:title", `${t.title} | Peste Online`);
+    setMeta("property", "og:description", t.intro);
+    setMeta("property", "og:url", `${SITE_URL}${canonicalPath}`);
+    setMeta("property", "og:type", "website");
+    setMeta("name", "twitter:card", "summary_large_image");
+    setMeta("name", "twitter:title", `${t.title} | Peste Online`);
+    setMeta("name", "twitter:description", t.intro);
+    document.querySelectorAll('link[data-corporate-hreflang="true"]').forEach((item) => item.remove());
+    (["fa", "en", "ar", "ru", "zh"] as const).forEach((code) => {
+      const link = document.createElement("link"); link.rel = "alternate"; link.hreflang = code;
+      link.href = `${SITE_URL}${code === "fa" ? "" : `/${code}`}/${paths[section]}`;
+      link.dataset.corporateHreflang = "true"; document.head.appendChild(link);
+    });
+    const fallback = document.createElement("link"); fallback.rel = "alternate"; fallback.hreflang = "x-default";
+    fallback.href = `${SITE_URL}/${paths[section]}`; fallback.dataset.corporateHreflang = "true"; document.head.appendChild(fallback);
+    return () => { document.querySelectorAll('link[data-corporate-hreflang="true"]').forEach((item) => item.remove()); document.documentElement.lang = "fa"; document.documentElement.dir = "rtl"; };
   }, [language, prefix, rtl, section, t]);
   const message = encodeURIComponent(`Peste Online inquiry\nTopic: ${t.label}\nPlease share more information.`);
   return <main dir={rtl ? "rtl" : "ltr"} className="min-h-screen bg-[#f7faf7] text-[#173c2c]">
-    <div className="border-b border-[#e1eae3] bg-white"><div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 text-xs text-[#708477]">
-      <Link to={prefix || "/"} className="font-black tracking-wide text-[#174d39]">PESTE<span className="text-[#20865c]">ONLINE</span></Link>
+    <div className="border-b border-[#e1eae3] bg-white"><div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 text-xs text-[#52695b]">
+      <Link to={prefix || "/"} className="font-black tracking-wide text-[#174d39]">PESTE<span className="text-[#176341]">ONLINE</span></Link>
       <div className="flex flex-wrap items-center gap-2">{languages.map((item) => <Link key={item.code} to={item.code === "fa" ? `/${paths[section]}` : `/${item.code}/${paths[section]}`} className={`rounded-full px-3 py-1.5 ${item.code === language ? "bg-[#174d39] text-white" : "bg-[#eef4ef] hover:bg-[#dfece2]"}`}>{item.label}</Link>)}</div>
     </div></div>
     <header className="sticky top-0 z-30 border-b border-[#e1eae3] bg-white/90 backdrop-blur"><div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-4">
-      <nav className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-[#587163]">{sectionOrder.map((key) => <Link key={key} to={`${prefix}/${paths[key]}`} className={key === section ? "font-black text-[#176341]" : "hover:text-[#176341]"}>{labels[key].label}</Link>)}</nav>
+      <nav className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-[#405d4c]">{sectionOrder.map((key) => <Link key={key} to={`${prefix}/${paths[key]}`} className={key === section ? "font-black text-[#176341]" : "hover:text-[#176341]"}>{labels[key].label}</Link>)}</nav>
       <Link to={prefix || "/"} className="text-xs font-bold text-[#176341]">{t.products} <ArrowLeft className="inline" size={14}/></Link>
     </div></header>
-    <section className="relative overflow-hidden bg-[#12271d] px-4 py-20 text-white md:py-28">
+    <section className="relative isolate overflow-hidden bg-[#12271d] px-4 py-20 text-white md:py-28">
+      <img src={heroImage} alt="" aria-hidden="true" width={1600} height={900} className="absolute inset-0 -z-20 h-full w-full object-cover opacity-25"/><div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#12271d]/95 via-[#12271d]/85 to-[#12271d]/65"/>
       <div className="absolute -left-24 -top-32 h-96 w-96 rounded-full border border-[#d7b86e]/20"/><div className="absolute -left-10 -top-16 h-64 w-64 rounded-full border border-[#d7b86e]/15"/>
       <div className="relative mx-auto max-w-7xl"><p className="text-xs font-black tracking-[.25em] text-[#a8d1b3]">{t.label.toUpperCase()} · PESTE ONLINE</p><h1 className="mt-6 max-w-4xl text-4xl font-black leading-tight md:text-6xl">{t.title}</h1><p className="mt-7 max-w-3xl text-base leading-9 text-white/70 md:text-lg">{t.intro}</p>
         <div className="mt-9 flex flex-wrap gap-3"><a href={`${whatsapp}?text=${message}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-3 rounded-full bg-[#a8d1b3] px-7 py-4 font-black text-[#143b2a]">{t.cta}<MessageCircle size={18}/></a><Link to={`${prefix || ""}/shop`} className="inline-flex items-center gap-3 rounded-full border border-white/25 px-7 py-4 font-bold text-white">{t.products}<ArrowUpRight size={17}/></Link></div>
       </div>
     </section>
-    <section className="mx-auto max-w-7xl px-4 py-16 md:py-24"><div className="grid gap-5 md:grid-cols-2">{t.blocks.map((block, index) => { const Icon = icons[index % icons.length]; return <article key={block.title} className="rounded-3xl border border-[#e0eae3] bg-white p-7 shadow-[0_8px_28px_rgba(16,54,36,.045)] md:p-9"><span className="grid h-12 w-12 place-items-center rounded-2xl bg-[#edf5ef] text-[#176341]"><Icon size={23}/></span><h2 className="mt-6 text-xl font-black">{block.title}</h2><p className="mt-4 text-sm leading-8 text-[#64796d]">{block.text}</p></article>; })}</div></section>
+    <section className="mx-auto max-w-7xl px-4 py-16 md:py-24"><div className="grid gap-5 md:grid-cols-2">{t.blocks.map((block, index) => { const Icon = icons[index % icons.length]; return <article key={block.title} className="rounded-3xl border border-[#e0eae3] bg-white p-7 shadow-[0_8px_28px_rgba(16,54,36,.045)] md:p-9"><span className="grid h-12 w-12 place-items-center rounded-2xl bg-[#edf5ef] text-[#176341]"><Icon size={23}/></span><h2 className="mt-6 text-xl font-black">{block.title}</h2><p className="mt-4 text-sm leading-8 text-[#52675b]">{block.text}</p></article>; })}</div></section>
+    {section === "about" && gallery[0] && <section className="mx-auto max-w-7xl px-4 pb-16">
+      <div className="grid items-center gap-8 overflow-hidden rounded-[2rem] border border-[#e0eae3] bg-white p-6 shadow-[0_8px_28px_rgba(16,54,36,.045)] md:grid-cols-[280px_1fr] md:p-9">
+        <img src={gallery[0]} alt="Saeed Pourali, Founder and Managing Director of Peste Online" width={600} height={750} loading="lazy" className="aspect-[4/5] w-full rounded-2xl object-cover object-top"/>
+        <div>
+          <p className="text-xs font-black tracking-[.2em] text-[#176341]">FOUNDER & MANAGING DIRECTOR</p>
+          <h2 className="mt-3 text-3xl font-black">Saeed Pourali</h2>
+          <p className="mt-4 text-sm leading-8 text-[#52675b]">{language === "fa" ? "سعید پورعلی، مدیر Peste Online، در زمینه تأمین، فرآوری، سورت و بسته‌بندی پسته ایرانی فعالیت می‌کند. فعالیت مجموعه در کاشمر متمرکز است و ظرفیت تأمین آن تا ۵۰ تن در ماه است." : language === "ar" ? "سعيد بورعلي، مدير Peste Online، يعمل في مجال توريد الفستق الإيراني ومعالجته وفرزه وتعبئته. يتركز نشاط المجموعة في كاشمر، وتصل طاقتها التوريدية إلى 50 طنًا شهريًا." : language === "ru" ? "Саид Пурали, руководитель Peste Online, занимается поставками, переработкой, сортировкой и упаковкой иранских фисташек. Основная деятельность сосредоточена в Кашмаре; мощность поставок — до 50 тонн в месяц." : language === "zh" ? "Saeed Pourali 是 Peste Online 负责人，专注于伊朗开心果采购、加工、分选和包装。业务位于卡什马尔，供应能力最高为每月 50 吨。" : "Saeed Pourali leads Peste Online, focusing on sourcing, processing, sorting and packaging Iranian pistachios. The business is based in Kashmar, with supply capacity of up to 50 metric tons per month."}</p>
+          <div className="mt-5 flex flex-wrap gap-3 text-xs font-bold text-[#176341]"><span className="rounded-full bg-[#edf5ef] px-4 py-2">Kashmar, Iran</span><span className="rounded-full bg-[#edf5ef] px-4 py-2">Up to 50 MT / month</span></div>
+        </div>
+      </div>
+    </section>}
     {t.video && <section className="mx-auto max-w-5xl px-4 pb-16"><div className="overflow-hidden rounded-3xl border border-[#e0eae3] bg-black shadow-lg"><video src={t.video} controls playsInline preload="metadata" className="max-h-[560px] w-full"/></div></section>}
-    {t.gallery && t.gallery.length > 0 && <section className="mx-auto max-w-7xl px-4 pb-16"><div className="mb-6"><p className="text-xs font-black tracking-widest text-[#20865c]">PESTE ONLINE · GALLERY</p><h2 className="mt-2 text-2xl font-black">{t.label}</h2></div><div className="grid grid-cols-2 gap-4 md:grid-cols-3">{t.gallery.map((url, index) => <img key={url} src={url} alt={`${t.label} ${index + 1}`} loading="lazy" className="h-52 w-full rounded-2xl object-cover md:h-64"/> )}</div></section>}
-    <section className="mx-auto max-w-7xl px-4 pb-16"><div className="flex flex-col items-start justify-between gap-6 rounded-[2rem] bg-[#eaf3ec] p-8 md:flex-row md:items-center md:p-12"><div><p className="text-xs font-black tracking-widest text-[#20865c]">PESTE ONLINE · WHOLESALE</p><h2 className="mt-3 text-2xl font-black">{t.cta}</h2><p className="mt-3 max-w-2xl text-sm leading-7 text-[#64796d]">{t.intro}</p></div><a href={`${whatsapp}?text=${message}`} target="_blank" rel="noreferrer" className="inline-flex shrink-0 items-center gap-3 rounded-full bg-[#176341] px-7 py-4 text-sm font-black text-white"><MessageCircle size={18}/>{t.cta}</a></div></section>
-    <footer className="border-t border-[#e0eae3] bg-white px-4 py-9"><div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 text-xs text-[#74877c]"><div><p className="text-lg font-black text-[#174d39]">PESTE<span className="text-[#20865c]">ONLINE</span></p><p className="mt-2">{t.footer}</p></div><div className="flex gap-5"><a href={whatsapp} target="_blank" rel="noreferrer">WhatsApp</a><a href={instagram} target="_blank" rel="noreferrer">Instagram</a><Link to={prefix || "/"}>{t.products}</Link></div></div></footer>
+    {gallery.length > 0 && <section className="mx-auto max-w-7xl px-4 pb-16"><div className="mb-6"><p className="text-xs font-black tracking-widest text-[#176341]">PESTE ONLINE · GALLERY</p><h2 className="mt-2 text-2xl font-black">{t.label}</h2></div><div className="grid grid-cols-2 gap-4 md:grid-cols-3">{(section === "about" ? gallery.slice(1) : gallery).map((url, index) => <img key={url} src={url} alt={`${t.label} ${index + 1}`} width={800} height={600} loading="lazy" className="h-52 w-full rounded-2xl object-cover md:h-64"/> )}</div></section>}
+    <section className="mx-auto max-w-7xl px-4 pb-16"><div className="flex flex-col items-start justify-between gap-6 rounded-[2rem] bg-[#eaf3ec] p-8 md:flex-row md:items-center md:p-12"><div><p className="text-xs font-black tracking-widest text-[#176341]">PESTE ONLINE · WHOLESALE</p><h2 className="mt-3 text-2xl font-black">{t.cta}</h2><p className="mt-3 max-w-2xl text-sm leading-7 text-[#52675b]">{t.intro}</p></div><a href={`${whatsapp}?text=${message}`} target="_blank" rel="noreferrer" className="inline-flex shrink-0 items-center gap-3 rounded-full bg-[#176341] px-7 py-4 text-sm font-black text-white"><MessageCircle size={18}/>{t.cta}</a></div></section>
+    <footer className="border-t border-[#e0eae3] bg-white px-4 py-9"><div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 text-xs text-[#53675b]"><div><p className="text-lg font-black text-[#174d39]">PESTE<span className="text-[#176341]">ONLINE</span></p><p className="mt-2">{t.footer}</p></div><div className="flex gap-5"><a href={whatsapp} target="_blank" rel="noreferrer">WhatsApp</a><a href={instagram} target="_blank" rel="noreferrer">Instagram</a><Link to={prefix || "/"}>{t.products}</Link></div></div></footer>
   </main>;
 }

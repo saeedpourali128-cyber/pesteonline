@@ -140,6 +140,28 @@ export const FONT_OPTIONS = [
   },
  ] as const;
 
+const OPTIONAL_FONT_STYLESHEETS: Record<string, string> = {
+  estedad: "https://fonts.googleapis.com/css2?family=Estedad:wght@300;400;500;600;700;800;900&display=swap",
+  "noto-sans": "https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@300;400;500;600;700;800;900&display=swap",
+  "noto-kufi": "https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@300;400;500;600;700;800;900&display=swap",
+  markazi: "https://fonts.googleapis.com/css2?family=Markazi+Text:wght@400;500;600;700&display=swap",
+  lalezar: "https://fonts.googleapis.com/css2?family=Lalezar&display=swap",
+};
+
+function loadOptionalSiteFonts(fontIds: string[]) {
+  for (const fontId of new Set(fontIds)) {
+    const href = OPTIONAL_FONT_STYLESHEETS[fontId];
+    if (!href) continue;
+    const elementId = `site-font-${fontId}`;
+    if (document.getElementById(elementId)) continue;
+    const link = document.createElement("link");
+    link.id = elementId;
+    link.rel = "stylesheet";
+    link.href = href;
+    document.head.appendChild(link);
+  }
+}
+
 export const COLOR_PRESETS: Array<{
   id: string;
   label: string;
@@ -237,7 +259,7 @@ export const COLOR_PRESETS: Array<{
 ];
 
 const DEFAULT_HERO_IMAGE =
-  "https://readdy.ai/api/search-image?query=Abstract%20flowing%20green%20waves%20on%20a%20dark%20background%20forming%20elegant%20financial%20market%20chart%20patterns%2C%20smooth%20organic%20curves%20overlapping%20in%20layers%20of%20emerald%20green%20and%20dark%20teal%20tones%20with%20subtle%20golden%20highlights%20tracing%20the%20wave%20crests%2C%20minimalist%20gradient%20style%20reminiscent%20of%20audio%20equalizer%20bars%20and%20stock%20market%20candlestick%20silhouettes%2C%20soft%20glowing%20light%20emanating%20from%20behind%20the%20waves%20creating%20depth%20and%20dimension%2C%20dark%20sophisticated%20atmosphere%20with%20rich%20emerald%20greens%2C%20clean%20modern%20aesthetic%2C%20no%20text%2C%20premium%20editorial%20quality&width=1600&height=800&seq=hero-green-waves-v1&orientation=landscape";
+  "https://dgaknvzguxrdfgtrrtis.supabase.co/storage/v1/object/public/site-assets/peste%20online/New%20folder/03-products/akbari/akbari-pistachio.webp";
 
 export const DEFAULT_SITE_DESIGN: SiteDesignSettings = {
   version: 1,
@@ -601,6 +623,7 @@ function applyScale(
 export function applySiteDesignToDocument(input: SiteDesignSettings) {
   if (typeof document === "undefined") return;
   const design = normalizeSiteDesign(input);
+  loadOptionalSiteFonts([design.fonts.body, design.fonts.heading, design.fonts.label]);
   const root = document.documentElement;
 
   const primary = sanitizeHex(design.colors.primary, DEFAULT_SITE_DESIGN.colors.primary);
