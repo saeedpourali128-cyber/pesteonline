@@ -97,7 +97,7 @@ function optimizedImage(url) { return findOptimizedImage(url)?.[1] || url; }
 function optimizedImageSet(url) {
   const match = findOptimizedImage(url);
   if (!match) return "";
-  const stem = match[1].replace(/\\.webp$/u, "");
+  const stem = match[1].replace(/\.webp$/u, "");
   return match[2].map((width) => `${stem}-${width}.webp ${width}w`).join(", ");
 }
 function escapeHtml(value){return String(value??"").replace(/[&<>"']/gu,(c)=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
