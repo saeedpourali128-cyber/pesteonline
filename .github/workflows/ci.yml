@@ -56,6 +56,8 @@ jobs:
         run: npm run seo:audit:source
       - name: Runtime smoke audit
         run: npm run seo:audit:runtime
+      - name: Interactive browser audit
+        run: npm run seo:audit:interactions
       - name: Bundle size audit
         run: npm run seo:audit:bundle
       - name: Lighthouse performance audit
