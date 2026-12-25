@@ -95,6 +95,7 @@ export default function AdminShop() {
     setUploading(true);
     setNotice("");
     const uploadedUrls: string[] = [];
+    let uploadFailure = "";
     try {
       for (const file of files) {
         const compressed = await compressProductImage(file);
@@ -107,7 +108,7 @@ export default function AdminShop() {
           contentType: "image/webp",
         });
         if (error) {
-          setNotice(`بارگذاری تصویر ناموفق بود: ${error.message}`);
+          uploadFailure = error.message;
           break;
         }
         const { data } = supabase.storage.from("site-assets").getPublicUrl(path);
@@ -125,9 +126,14 @@ export default function AdminShop() {
               ...current,
               gallery_urls: Array.from(new Set([...current.gallery_urls, ...uploadedUrls])),
             });
-        setNotice(kind === "cover"
+        const successMessage = kind === "cover"
           ? "تصویر اصلی بارگذاری شد و به گالری هم اضافه شد."
-          : `${uploadedUrls.length} تصویر به گالری اضافه شد.`);
+          : `${uploadedUrls.length} تصویر به گالری اضافه شد.`;
+        setNotice(uploadFailure
+          ? `${successMessage}؛ اما بارگذاری بقیه تصاویر ناموفق بود: ${uploadFailure}`
+          : successMessage);
+      } else if (uploadFailure) {
+        setNotice(`بارگذاری تصویر ناموفق بود: ${uploadFailure}`);
       }
     } catch (error) {
       setNotice(`بارگذاری تصویر انجام نشد: ${error instanceof Error ? error.message : "خطای نامشخص"}`);
