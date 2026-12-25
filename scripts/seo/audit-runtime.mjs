@@ -185,8 +185,20 @@ try {
         waitUntil: "domcontentloaded",
         timeout: config.runtime.navigationTimeoutMs,
       });
-      await page.waitForLoadState("networkidle", { timeout: 8000 }).catch(() => {});
-      await page.waitForTimeout(200);
+      await page.waitForFunction(
+        (minimumLength) => (document.querySelector("#root")?.textContent?.trim().length ?? 0) >= minimumLength,
+        config.runtime.minimumRootTextLength,
+        { timeout: 10000 },
+      ).catch(() => {});
+      await page.evaluate(async () => {
+        const images = [...document.images];
+        images.forEach((image) => { image.loading = "eager"; });
+        await Promise.race([
+          Promise.all(images.map((image) => image.decode().catch(() => undefined))),
+          new Promise((resolve) => setTimeout(resolve, 3000)),
+        ]);
+      });
+      await page.waitForTimeout(150);
     } catch (error) {
       navigationError =
         error instanceof Error ? error.message : String(error);
