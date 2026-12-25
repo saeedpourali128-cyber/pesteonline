@@ -6,6 +6,7 @@ type OptimizedAsset = {
 
 const optimizedAssets: OptimizedAsset[] = [
   { filename: "fandoghi pistachio.jpg", path: "/images/optimized/fandoghi.webp", widths: [480, 800, 1200] },
+  { filename: "fandoghi.webp", path: "/images/optimized/fandoghi.webp", widths: [480, 800, 1200] },
   { filename: "akbari-pistachio.webp", path: "/images/optimized/akbari-pistachio.webp", widths: [480, 800, 1200] },
   { filename: "in-shell-pistachio-01.webp", path: "/images/optimized/in-shell-pistachio-01.webp", widths: [480, 800, 1000] },
   { filename: "in-shell-pistachio-02.webp", path: "/images/optimized/in-shell-pistachio-02.webp", widths: [480, 800, 1000] },
