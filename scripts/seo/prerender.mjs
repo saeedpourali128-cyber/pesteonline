@@ -87,11 +87,18 @@ const optimizedImageAssets = [
   ["laboratory.webp", "/images/optimized/laboratory.webp", [480,800,1000]],
   ["saeed-pourali.webp", "/images/optimized/saeed-pourali.webp", [480,512]],
 ];
-function optimizedImage(url) {
-  if (!url) return "";
+function findOptimizedImage(url) {
+  if (!url) return undefined;
   let decoded = url;
   try { decoded = decodeURIComponent(url); } catch {}
-  return optimizedImageAssets.find(([filename]) => decoded.toLowerCase().includes(filename.toLowerCase()))?.[1] || url;
+  return optimizedImageAssets.find(([filename]) => decoded.toLowerCase().includes(filename.toLowerCase()));
+}
+function optimizedImage(url) { return findOptimizedImage(url)?.[1] || url; }
+function optimizedImageSet(url) {
+  const match = findOptimizedImage(url);
+  if (!match) return "";
+  const stem = match[1].replace(/\\.webp$/u, "");
+  return match[2].map((width) => `${stem}-${width}.webp ${width}w`).join(", ");
 }
 function escapeHtml(value){return String(value??"").replace(/[&<>"']/gu,(c)=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function jsonForHtml(value){return JSON.stringify(value).replace(/</gu,"\\u003c").replace(/>/gu,"\\u003e").replace(/&/gu,"\\u0026");}
