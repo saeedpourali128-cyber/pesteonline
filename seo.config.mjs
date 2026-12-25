@@ -9,6 +9,7 @@ const mainRoutes = [
   { path: "/sourcing", name: "تأمین و آماده‌سازی", indexable: true },
   { path: "/export-services", name: "خدمات صادرات", indexable: true },
   { path: "/contact", name: "تماس", indexable: true },
+  { path: "/admin", name: "ورود مدیریت", indexable: false },
 ];
 const languageRoutes = languages.flatMap((language) => [
   { path: `/${language}`, name: `صفحه اصلی ${language}`, indexable: true },
