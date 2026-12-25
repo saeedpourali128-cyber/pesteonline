@@ -297,6 +297,8 @@ export default function ArticlePage() {
                 <ScrollReveal>
                   <img
                     src={article.coverImage}
+                    width={1200}
+                    height={800}
                     alt={article.title}
                     className="w-full max-h-[520px] object-cover rounded-2xl md:rounded-3xl border border-background-200 bg-white"
                   />
