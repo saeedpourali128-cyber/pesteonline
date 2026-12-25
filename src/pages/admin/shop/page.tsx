@@ -26,6 +26,22 @@ const emptyDraft = (): Draft => ({
 });
 const slugify = (value: string) => value.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
+async function compressProductImage(file: File): Promise<File> {
+  const bitmap = await createImageBitmap(file);
+  const maxDimension = 1600;
+  const scale = Math.min(1, maxDimension / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+  canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+  const context = canvas.getContext("2d");
+  if (!context) { bitmap.close(); throw new Error("مرورگر امکان فشرده‌سازی تصویر را فراهم نکرد."); }
+  context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  bitmap.close();
+  const blob = await new Promise<Blob>((resolve, reject) => canvas.toBlob((result) => result ? resolve(result) : reject(new Error("تبدیل تصویر به WebP ناموفق بود.")), "image/webp", 0.82));
+  const safeName = file.name.replace(/\.[^.]+$/u, "") + ".webp";
+  return new File([blob], safeName, { type: "image/webp", lastModified: Date.now() });
+}
+
 export default function AdminShop() {
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
@@ -69,9 +85,9 @@ export default function AdminShop() {
       return;
     }
     const allowed = ["image/jpeg", "image/png", "image/webp"];
-    const invalid = files.find((file) => !allowed.includes(file.type) || file.size > 5 * 1024 * 1024);
+    const invalid = files.find((file) => !allowed.includes(file.type) || file.size > 15 * 1024 * 1024);
     if (invalid) {
-      setNotice("فقط تصاویر JPG، PNG یا WebP با حجم حداکثر ۵ مگابایت مجاز هستند.");
+      setNotice("فقط تصاویر JPG، PNG یا WebP با حجم حداکثر ۱۵ مگابایت هستند؛ تصاویر پس از انتخاب به WebP و حداکثر عرض ۱۶۰۰ پیکسل تبدیل می‌شوند.");
       input.value = "";
       return;
     }
@@ -81,13 +97,14 @@ export default function AdminShop() {
     const uploadedUrls: string[] = [];
     try {
       for (const file of files) {
-        const extension = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
+        const compressed = await compressProductImage(file);
+        const extension = "webp";
         const productFolder = slugify(draft.slug || draft.name) || "new-product";
         const path = `shop-products/${productFolder}/${crypto.randomUUID()}.${extension}`;
-        const { error } = await supabase.storage.from("site-assets").upload(path, file, {
-          cacheControl: "3600",
+        const { error } = await supabase.storage.from("site-assets").upload(path, compressed, {
+          cacheControl: "31536000",
           upsert: false,
-          contentType: file.type,
+          contentType: "image/webp",
         });
         if (error) {
           setNotice(`بارگذاری تصویر ناموفق بود: ${error.message}`);
@@ -206,7 +223,7 @@ export default function AdminShop() {
             <ImagePlus size={18}/> انتخاب چند تصویر هم‌زمان
             <input type="file" multiple accept="image/jpeg,image/png,image/webp" onChange={(event) => void uploadImages(event, "gallery")} className="hidden" disabled={uploading}/>
           </label>
-          <p className="text-xs leading-6 text-slate-500">حداکثر ۱۲ تصویر در هر نوبت؛ JPG، PNG یا WebP تا ۵ مگابایت برای هر تصویر.</p>
+          <p className="text-xs leading-6 text-slate-500">حداکثر ۱۲ تصویر در هر نوبت؛ JPG، PNG یا WebP تا ۱۵ مگابایت؛ تصاویر هنگام بارگذاری فشرده و به WebP تبدیل می‌شوند.</p>
           <textarea rows={3} value={draft.gallery_urls.join("\n")} onChange={(event) => setDraft({...draft, gallery_urls:event.target.value.split(/\r?\n/).map((value) => value.trim()).filter(Boolean)})} dir="ltr" placeholder="نشانی تصاویر دیگر؛ هر آدرس در یک خط" className="w-full rounded-xl border p-3 text-sm font-normal"/>
         </div>
       </div>
