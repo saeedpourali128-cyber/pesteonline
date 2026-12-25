@@ -175,11 +175,11 @@ export default function Home() {
           </Link>
           <nav className="hidden items-center gap-7 text-[12px] font-semibold text-[#52675b] xl:flex">
             <a href="#who-we-are" className="transition hover:text-[#75591f]">درباره ما</a>
-            <a href="#what-we-do" className="transition hover:text-[#9b8048]">فعالیت‌های ما</a>
-            <a href="#products" className="transition hover:text-[#9b8048]">محصولات</a>
-            <Link to="/quality" className="transition hover:text-[#9b8048]">کنترل کیفیت</Link>
-            <Link to="/export-services" className="transition hover:text-[#9b8048]">خدمات صادرات</Link>
-            <Link to="/contact" className="transition hover:text-[#9b8048]">تماس</Link>
+            <a href="#what-we-do" className="transition hover:text-[#75591f]">فعالیت‌های ما</a>
+            <a href="#products" className="transition hover:text-[#75591f]">محصولات</a>
+            <Link to="/quality" className="transition hover:text-[#75591f]">کنترل کیفیت</Link>
+            <Link to="/export-services" className="transition hover:text-[#75591f]">خدمات صادرات</Link>
+            <Link to="/contact" className="transition hover:text-[#75591f]">تماس</Link>
           </nav>
           <div className="hidden items-center gap-3 text-[10px] font-bold text-[#65786b] lg:flex" aria-label="Language">
             <Link to="/" className="text-[#1b6246]">FA</Link><span className="text-[#d5ddd5]">/</span>
@@ -191,7 +191,7 @@ export default function Home() {
           <button type="button" onClick={() => setMobileMenuOpen((open) => !open)} aria-label={mobileMenuOpen ? "بستن منو" : "باز کردن منو"} aria-expanded={mobileMenuOpen} className="inline-flex h-10 w-10 items-center justify-center border border-[#dce4da] text-[#1d6245] xl:hidden">
             {mobileMenuOpen ? <X size={19} /> : <Menu size={19} />}
           </button>
-          <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="inline-flex shrink-0 items-center gap-2 bg-[#1d6245] px-4 py-3 text-[11px] font-bold text-white transition hover:bg-[#a58b55] md:px-5">
+          <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="inline-flex shrink-0 items-center gap-2 bg-[#1d6245] px-4 py-3 text-[11px] font-bold text-white transition hover:bg-[#70551e] md:px-5">
             <MessageCircle size={15} /> <span className="hidden sm:inline">درخواست همکاری</span><span className="sm:hidden">تماس</span>
           </a>
         </div>
@@ -268,11 +268,11 @@ export default function Home() {
             <div className="absolute bottom-0 right-0 bg-[#173b2d] px-6 py-5 text-white"><span className="block text-[9px] tracking-[.25em] text-[#d7c18d]">OUR APPROACH</span><span className="mt-2 block text-sm font-bold">شناخت محصول از مبدأ</span></div>
           </div>
           <div className="flex flex-col justify-center">
-            <p className="text-[10px] font-black tracking-[.3em] text-[#9b8048]">WHO WE ARE</p>
+            <p className="text-[10px] font-black tracking-[.3em] text-[#75591f]">WHO WE ARE</p>
             <h2 className="mt-5 max-w-[700px] text-3xl font-black leading-[1.7] text-[#173b2d] md:text-5xl">تخصص در محصول؛ ارتباط روشن در تجارت</h2>
             <p className="mt-7 max-w-[700px] text-sm leading-9 text-[#4e6256] md:text-base md:leading-10">Peste Online بستری برای معرفی تخصصی پسته و مغز پسته ایرانی و ارتباط با خریداران عمده است. تلاش ما این است که خریدار پیش از تصمیم‌گیری، محصول، مشخصات، نمونه و شرایط سفارش را به‌روشنی بررسی کند.</p>
             <p className="mt-4 max-w-[700px] text-sm leading-9 text-[#68796e]">از شناخت ارقام و انتخاب محصول تا هماهنگی آماده‌سازی، بسته‌بندی و ارسال، جزئیات هر سفارش بر اساس نیاز خریدار و توافق طرفین بررسی می‌شود.</p>
-            <Link to="/about" className="mt-8 inline-flex w-fit items-center gap-3 border-b border-[#9b8048] pb-3 text-xs font-black text-[#1d6245] transition hover:gap-5">بیشتر درباره ما <ArrowUpLeft size={16} /></Link>
+            <Link to="/about" className="mt-8 inline-flex w-fit items-center gap-3 border-b border-[#75591f] pb-3 text-xs font-black text-[#1d6245] transition hover:gap-5">بیشتر درباره ما <ArrowUpLeft size={16} /></Link>
           </div>
         </div>
       </section>
@@ -281,7 +281,7 @@ export default function Home() {
         <div className="mx-auto max-w-[1440px] px-5 py-20 md:px-10 md:py-28">
           <div className="mb-12 grid gap-6 md:grid-cols-[1fr_420px] md:items-end">
             <div>
-              <p className="text-[10px] font-black tracking-[.3em] text-[#9b8048]">OUR CAPABILITIES</p>
+              <p className="text-[10px] font-black tracking-[.3em] text-[#75591f]">OUR CAPABILITIES</p>
               <h2 className="mt-5 max-w-3xl text-3xl font-black leading-[1.55] text-[#173b2d] md:text-5xl">خدمات ما برای تأمین مطمئن پسته</h2>
             </div>
             <p className="text-sm leading-8 text-[#68796e]">از انتخاب رقم و بررسی نمونه تا آماده‌سازی سفارش و هماهنگی حمل؛ هر مرحله با توجه به مشخصات موردنیاز خریدار برنامه‌ریزی می‌شود.</p>
@@ -295,14 +295,14 @@ export default function Home() {
                 </div>
                 <h3 className="mt-8 text-lg font-black text-[#173b2d]">{title}</h3>
                 <p className="mt-3 text-xs leading-8 text-[#68796e]">{text}</p>
-                <span className="absolute bottom-0 right-0 h-1 w-0 bg-[#a58b55] transition-all duration-300 group-hover:w-full" />
+                <span className="absolute bottom-0 right-0 h-1 w-0 bg-[#70551e] transition-all duration-300 group-hover:w-full" />
               </article>
             ))}
           </div>
           <div className="mt-9 flex flex-wrap gap-x-7 gap-y-3 text-xs font-bold text-[#1d6245]">
-            <Link to="/sourcing" className="inline-flex items-center gap-2 hover:text-[#9b8048]">تأمین و آماده‌سازی <ArrowUpLeft size={14} /></Link>
-            <Link to="/quality" className="inline-flex items-center gap-2 hover:text-[#9b8048]">کنترل کیفیت <ArrowUpLeft size={14} /></Link>
-            <Link to="/export-services" className="inline-flex items-center gap-2 hover:text-[#9b8048]">خدمات صادرات <ArrowUpLeft size={14} /></Link>
+            <Link to="/sourcing" className="inline-flex items-center gap-2 hover:text-[#75591f]">تأمین و آماده‌سازی <ArrowUpLeft size={14} /></Link>
+            <Link to="/quality" className="inline-flex items-center gap-2 hover:text-[#75591f]">کنترل کیفیت <ArrowUpLeft size={14} /></Link>
+            <Link to="/export-services" className="inline-flex items-center gap-2 hover:text-[#75591f]">خدمات صادرات <ArrowUpLeft size={14} /></Link>
           </div>
         </div>
       </section>
@@ -310,8 +310,8 @@ export default function Home() {
       <section id="products" className="scroll-mt-24 bg-[#fbfcf9]">
         <div className="mx-auto max-w-[1440px] px-5 py-24 md:px-10 md:py-32">
           <div className="mb-14 flex flex-wrap items-end justify-between gap-6">
-            <div><p className="text-[10px] font-black tracking-[.3em] text-[#9b8048]">OUR PRODUCTS</p><h2 className="mt-5 text-3xl font-black text-[#173b2d] md:text-5xl">محصولات قابل تأمین</h2><p className="mt-5 max-w-[580px] text-sm leading-8 text-[#68796e]">برای مشاهده معرفی، تصاویر، ویدیو و مشخصات هر محصول وارد صفحه اختصاصی آن شوید.</p></div>
-            <Link to="/shop" className="inline-flex items-center gap-3 border-b border-[#9b8048] pb-3 text-xs font-black text-[#1d6245]">مشاهده کاتالوگ کامل <ArrowLeft size={16} /></Link>
+            <div><p className="text-[10px] font-black tracking-[.3em] text-[#75591f]">OUR PRODUCTS</p><h2 className="mt-5 text-3xl font-black text-[#173b2d] md:text-5xl">محصولات قابل تأمین</h2><p className="mt-5 max-w-[580px] text-sm leading-8 text-[#68796e]">برای مشاهده معرفی، تصاویر، ویدیو و مشخصات هر محصول وارد صفحه اختصاصی آن شوید.</p></div>
+            <Link to="/shop" className="inline-flex items-center gap-3 border-b border-[#75591f] pb-3 text-xs font-black text-[#1d6245]">مشاهده کاتالوگ کامل <ArrowLeft size={16} /></Link>
           </div>
           {catalogProducts.length === 0 ? (
             <div className="rounded-2xl border border-[#dfe5dc] bg-white p-10 text-center text-sm text-[#52675b]">در حال حاضر محصولی برای نمایش منتشر نشده است.</div>
@@ -326,7 +326,7 @@ export default function Home() {
                       <span className="absolute right-4 top-4 bg-[#fbfcf9]/95 px-3 py-2 text-[9px] font-black tracking-[.2em] text-[#1d6245]">{String(index + 1).padStart(2, "0")} / {String(catalogProducts.length).padStart(2, "0")}</span>
                     </div>
                     <div className="flex items-start justify-between gap-4 border-b border-[#dfe5dc] py-5">
-                      <div><span className="text-[9px] font-bold tracking-[.24em] text-[#9b8048]">{englishCategoryNames[product.category] || "PISTACHIO PRODUCTS"}</span><h3 className="mt-2 text-xl font-black text-[#173b2d]">{product.name}</h3><p className="mt-2 text-xs leading-7 text-[#718075]">{product.short_description}</p></div>
+                      <div><span className="text-[9px] font-bold tracking-[.24em] text-[#75591f]">{englishCategoryNames[product.category] || "PISTACHIO PRODUCTS"}</span><h3 className="mt-2 text-xl font-black text-[#173b2d]">{product.name}</h3><p className="mt-2 text-xs leading-7 text-[#718075]">{product.short_description}</p></div>
                       <span className="mt-3 grid h-10 w-10 shrink-0 place-items-center border border-[#d4ddd2] text-[#1d6245] transition group-hover:border-[#1d6245] group-hover:bg-[#1d6245] group-hover:text-white"><ArrowLeft size={17} /></span>
                     </div>
                   </Link>
