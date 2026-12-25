@@ -36,9 +36,10 @@ async function waitForServer(url) {
   throw new Error("Preview server did not start.");
 }
 async function open(page, route) {
-  const response = await page.goto(baseUrl + route, { waitUntil: "networkidle", timeout: 45000 });
+  const response = await page.goto(baseUrl + route, { waitUntil: "domcontentloaded", timeout: 45000 });
   assert(response && response.status() < 400, `Navigation failed for ${route}: ${response?.status()}`);
-  await page.waitForTimeout(250);
+  await page.waitForFunction(() => (document.querySelector("#root")?.textContent?.trim().length ?? 0) > 25, { timeout: 10000 }).catch(() => {});
+  await page.waitForTimeout(350);
 }
 
 if (useLocalPreview) {
@@ -53,7 +54,7 @@ if (useLocalPreview) {
 const browser = await chromium.launch({ headless: true, args: ["--no-sandbox", "--disable-dev-shm-usage"] });
 const page = await browser.newPage({ viewport: { width: 390, height: 844 }, locale: "fa-IR" });
 page.on("pageerror", (error) => pageErrors.push(error.message));
-await page.route(/https:\/\/(www\.)?(googletagmanager\.com|clarity\.ms)/u, (route) => route.abort());
+await page.route(/https:\/\/(www\.)?(googletagmanager\.com|clarity\.ms|fonts\.googleapis\.com|fonts\.gstatic\.com)/u, (route) => route.abort());
 
 try {
   await check("Homepage mobile navigation opens and closes", async () => {
