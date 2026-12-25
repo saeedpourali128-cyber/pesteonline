@@ -24,7 +24,7 @@ export default function ShopPage({languageOverride}:{languageOverride?:CatalogLa
  const [error,setError]=useState("");
  const [category,setCategory]=useState("all");
  const [search,setSearch]=useState("");
- const [language]=useState<CatalogLanguage>(languageOverride||languageFromUrl);
+ const language=languageOverride||languageFromUrl();
  const t=catalogCopy(language);
  const dir=languageDirection(language);
  useEffect(()=>{
