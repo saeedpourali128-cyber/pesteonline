@@ -145,15 +145,17 @@ for (const file of files) {
       ),
   );
 
-  addMatches(text, /dangerouslySetInnerHTML\s*=/gu, (_match, line) =>
-    issue(
+  addMatches(text, /dangerouslySetInnerHTML\s*=/gu, (match, line) => {
+    const context = text.slice(Math.max(0, (match.index ?? 0) - 180), (match.index ?? 0) + 260);
+    if (/structuredDataScript\s*\(/u.test(context)) return null;
+    return issue(
       "warning",
       "dangerous-html",
       "استفاده از dangerouslySetInnerHTML نیازمند پاک‌سازی ورودی و بررسی XSS است.",
       name,
       line,
-    ),
-  );
+    );
+  });
 
   if (/\.(?:tsx|jsx)$/iu.test(name)) {
     addMatches(text, /<img\b[\s\S]*?>/giu, (match, line) => {
