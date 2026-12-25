@@ -70,7 +70,7 @@ try {
 
   await check("Homepage hero slide controls are usable touch targets", async () => {
     await open(page, "/");
-    const dots = page.locator('button[aria-label^="نمایش"]');
+    const dots = page.locator('[aria-label="اسلایدهای بنر اصلی"] button[aria-label^="نمایش"]');
     assert(await dots.count() >= 2, "Hero slide controls are missing.");
     await dots.nth(1).click();
     assert(await dots.nth(1).getAttribute("aria-pressed") === "true", "Selected hero slide did not update.");
@@ -78,7 +78,7 @@ try {
       const rect = item.getBoundingClientRect();
       return { width: rect.width, height: rect.height };
     }));
-    assert(sizes.every((item) => item.width >= 44 && item.height >= 44), "One or more hero controls are smaller than 44×44 CSS pixels.");
+    assert(sizes.every((item) => item.width >= 44 && item.height >= 44), `One or more hero controls are smaller than 44×44 CSS pixels: ${JSON.stringify(sizes)}`);
   });
 
   await check("Catalog category filter and product search work", async () => {
