@@ -226,10 +226,23 @@ try {
       };
     });
 
+    const isCriticalRequest = (url) => {
+      try {
+        const parsed = new URL(url);
+        return parsed.origin === new URL(baseUrl).origin || parsed.hostname.endsWith(".supabase.co");
+      } catch {
+        return false;
+      }
+    };
+    const criticalFailedRequests = failedRequests.filter((request) => isCriticalRequest(request.url));
+    const criticalBadResponses = badResponses.filter((response) => isCriticalRequest(response.url));
     const fatal =
       Boolean(navigationError) ||
       snapshot.rootTextLength < config.runtime.minimumRootTextLength ||
-      pageErrors.length > 0;
+      pageErrors.length > 0 ||
+      snapshot.brokenImages.length > 0 ||
+      criticalFailedRequests.length > 0 ||
+      criticalBadResponses.length > 0;
 
     if (fatal) fatalCount += 1;
 
@@ -242,6 +255,8 @@ try {
       pageErrors,
       failedRequests,
       badResponses,
+      criticalFailedRequests,
+      criticalBadResponses,
       ...snapshot,
     });
 
