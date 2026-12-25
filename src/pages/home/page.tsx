@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { structuredDataScript } from "@/components/feature/StructuredData";
-import { optimizedImageUrl } from "@/lib/optimizedImage";
+import { optimizedImageUrl, optimizedImageSrcSet } from "@/lib/optimizedImage";
 import { Link } from "react-router-dom";
 import {
   ArrowLeft,
@@ -222,6 +222,10 @@ export default function Home() {
             <img
               key={activeHeroSlide.image}
               src={optimizedImageUrl(activeHeroSlide.image)}
+              srcSet={optimizedImageSrcSet(activeHeroSlide.image)}
+              sizes="100vw"
+              width="1600"
+              height="900"
               alt={activeHeroSlide.label}
               loading="eager"
               fetchPriority="high"
@@ -260,7 +264,7 @@ export default function Home() {
       <section id="who-we-are" className="scroll-mt-24 bg-[#fbfcf9]">
         <div className="mx-auto grid max-w-[1440px] gap-12 px-5 py-24 md:grid-cols-[.8fr_1.2fr] md:gap-20 md:px-10 md:py-32">
           <div className="relative min-h-[330px] overflow-hidden bg-[#dfe8dc] md:min-h-[480px]">
-            <img src={media.akbari} alt="پسته ایرانی برای عرضه عمده" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
+            <img src={media.akbari} alt="پسته ایرانی برای عرضه عمده" width="1200" height="1200" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
             <div className="absolute bottom-0 right-0 bg-[#173b2d] px-6 py-5 text-white"><span className="block text-[9px] tracking-[.25em] text-[#d7c18d]">OUR APPROACH</span><span className="mt-2 block text-sm font-bold">شناخت محصول از مبدأ</span></div>
           </div>
           <div className="flex flex-col justify-center">
@@ -317,8 +321,8 @@ export default function Home() {
                 const image = product.cover_image || product.gallery_urls?.[0] || categoryFallbackImage(product.category);
                 return (
                   <Link key={product.id || product.slug} to={`/shop/${product.slug}`} className="group block">
-                    <div className="relative aspect-[1.25/1] overflow-hidden bg-[#e8ede5]">
-                      <img src={optimizedImageUrl(image)} alt={product.name} width="640" height="512" loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.04]" />
+                    <div className="relative aspect-square overflow-hidden bg-[#e8ede5]">
+                      <img src={optimizedImageUrl(image)} srcSet={optimizedImageSrcSet(image)} sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" alt={product.name} width="640" height="640" loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.04]" />
                       <span className="absolute right-4 top-4 bg-[#fbfcf9]/95 px-3 py-2 text-[9px] font-black tracking-[.2em] text-[#1d6245]">{String(index + 1).padStart(2, "0")} / {String(catalogProducts.length).padStart(2, "0")}</span>
                     </div>
                     <div className="flex items-start justify-between gap-4 border-b border-[#dfe5dc] py-5">
