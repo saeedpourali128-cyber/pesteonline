@@ -76,6 +76,22 @@ const localized = {
     homeIntro:"从伊朗卡什马尔供应批发开心果及果仁，提供规格咨询、样品协调、分选、包装和出口询价服务。",
   },
 };
+const optimizedImageAssets = [
+  ["fandoghi pistachio.jpg", "/images/optimized/fandoghi.webp"],
+  ["akbari-pistachio.webp", "/images/optimized/akbari-pistachio.webp"],
+  ["in-shell-pistachio-01.webp", "/images/optimized/in-shell-pistachio-01.webp"],
+  ["in-shell-pistachio-02.webp", "/images/optimized/in-shell-pistachio-02.webp"],
+  ["kernel-bowl-01.webp", "/images/optimized/kernel-bowl-01.webp"],
+  ["kernel-bowl-02.webp", "/images/optimized/kernel-bowl-02.webp"],
+  ["laboratory.webp", "/images/optimized/laboratory.webp"],
+  ["saeed-pourali.webp", "/images/optimized/saeed-pourali.webp"],
+];
+function optimizedImage(url) {
+  if (!url) return "";
+  let decoded = url;
+  try { decoded = decodeURIComponent(url); } catch {}
+  return optimizedImageAssets.find(([filename]) => decoded.toLowerCase().includes(filename.toLowerCase()))?.[1] || url;
+}
 function escapeHtml(value){return String(value??"").replace(/[&<>"']/gu,(c)=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function jsonForHtml(value){return JSON.stringify(value).replace(/</gu,"\\u003c").replace(/>/gu,"\\u003e").replace(/&/gu,"\\u0026");}
 function catalogPath(language,slug=""){return (language==="fa"?"":"/"+language)+"/shop"+(slug?"/"+encodeURIComponent(slug):"");}
@@ -127,13 +143,13 @@ function localizedName(product,language){
 function productCard(product,language,index){
  const name=localizedName(product,language),route=catalogPath(language,product.slug),desc=localized[language].descriptions[product.category]||localized[language].intro;
  const imagePriority=index<2?'loading="eager" fetchpriority="high"':'loading="lazy"';
- const image=product.cover_image?`<img src="${escapeHtml(product.cover_image)}" alt="${escapeHtml(name)}" width="640" height="480" decoding="async" ${imagePriority}>`:"";
+ const image=product.cover_image?`<img src="${escapeHtml(optimizedImage(product.cover_image))}" alt="${escapeHtml(name)}" width="640" height="480" decoding="async" ${imagePriority}>`:"";
  return `<article><a href="${escapeHtml(route)}">${image}<h2>${escapeHtml(name)}</h2></a><p>${escapeHtml(desc)}</p></article>`;
 }
 await fs.access(path.join(OUTPUT,"index.html"));
 const baseHtml=await fs.readFile(path.join(OUTPUT,"index.html"),"utf8");
 const products=await getProducts();
-const firstCatalogImage=products.find((product)=>Boolean(product.cover_image))?.cover_image;
+const firstCatalogImage=optimizedImage(products.find((product)=>Boolean(product.cover_image))?.cover_image);
 const generated=[];
 const manifestPath=path.join(OUTPUT,".vite","manifest.json");
 let viteManifest={};
@@ -178,8 +194,8 @@ for(const product of products){
   const fullDescription=language==="fa"?(product.description||description):description;
   const images=[product.cover_image,...(product.gallery_urls||[])].filter(Boolean);
   const specs=(product.specifications||[]).length?`<section><h2>${language==="fa"?"سایزبندی و مشخصات قابل عرضه":"Available sizes & specifications"}</h2><ul>${product.specifications.map((spec)=>`<li>${escapeHtml(spec)}</li>`).join("")}</ul></section>`:"";
-  const image=images[0]?`<img src="${escapeHtml(images[0])}" alt="${escapeHtml(name)}" width="1200" height="900" fetchpriority="high" decoding="async">`:"";
-  const gallery=images.slice(1).map((src,i)=>`<img src="${escapeHtml(src)}" alt="${escapeHtml(name+" "+(i+2))}" width="640" height="480" loading="lazy">`).join("");
+  const image=images[0]?`<img src="${escapeHtml(optimizedImage(images[0]))}" alt="${escapeHtml(name)}" width="1200" height="900" fetchpriority="high" decoding="async">`:"";
+  const gallery=images.slice(1).map((src,i)=>`<img src="${escapeHtml(optimizedImage(src))}" alt="${escapeHtml(name+" "+(i+2))}" width="640" height="480" loading="lazy">`).join("");
   const inquiry="https://wa.me/989300299373?text="+encodeURIComponent("Hello, I am interested in "+name+". Please share wholesale specifications and availability.");
   const body=`<main lang="${language}" dir="${copy.dir}"><nav><a href="${language==="fa"?"/":"/"+language}">${escapeHtml(copy.home)}</a> · <a href="${escapeHtml(catalogPath(language))}">${escapeHtml(copy.catalog)}</a> · <span>${escapeHtml(name)}</span></nav><header><p>PESTE ONLINE · WHOLESALE PRODUCT</p><h1>${escapeHtml(name)}</h1><p>${escapeHtml(description)}</p></header><section>${image}<div>${gallery}</div></section><section><h2>${language==="fa"?"مشخصات و معرفی محصول":"Product profile and specifications"}</h2><p>${escapeHtml(fullDescription)}</p>${specs}</section><section><h2>${escapeHtml(copy.contact)}</h2><a href="${escapeHtml(inquiry)}">${escapeHtml(copy.contact)}</a></section></main>`;
   const schema={"@context":"https://schema.org","@graph":[
