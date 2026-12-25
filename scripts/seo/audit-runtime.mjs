@@ -169,11 +169,24 @@ try {
     const url = `${baseUrl}${route.path}`;
     let navigationError = null;
 
+    await page.route("**/*", (route) => {
+      const hostname = new URL(route.request().url()).hostname;
+      if (
+        hostname === "www.googletagmanager.com" ||
+        hostname.endsWith(".clarity.ms") ||
+        hostname === "fonts.googleapis.com" ||
+        hostname === "fonts.gstatic.com"
+      ) return route.abort();
+      return route.continue();
+    });
+
     try {
       await page.goto(url, {
-        waitUntil: "networkidle",
+        waitUntil: "domcontentloaded",
         timeout: config.runtime.navigationTimeoutMs,
       });
+      await page.waitForLoadState("networkidle", { timeout: 8000 }).catch(() => {});
+      await page.waitForTimeout(200);
     } catch (error) {
       navigationError =
         error instanceof Error ? error.message : String(error);
