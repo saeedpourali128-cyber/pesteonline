@@ -84,11 +84,12 @@ try {
   await check("Catalog category filter and product search work", async () => {
     await open(page, "/shop");
     await page.getByRole("button", { name: /پسته فندقی/ }).click();
-    assert(await page.locator('a[href="/shop/fandoghi"]').count() === 1, "Fandoghi filter did not isolate its product.");
+    const visibleProductPaths = await page.locator('main a[href^="/shop/"]:visible').evaluateAll((links) => links.map((link) => new URL(link.href).pathname));
+    assert(visibleProductPaths.length === 1 && visibleProductPaths[0] === "/shop/fandoghi", `Fandoghi filter did not isolate its product: ${visibleProductPaths.join(", ")}`);
     await page.getByRole("button", { name: "همه محصولات" }).click();
     const search = page.getByPlaceholder("جستجوی محصول...");
     await search.fill("پسته اکبری");
-    assert(await page.locator('a[href="/shop/akbari"]').isVisible(), "Product search did not return Akbari.");
+    assert(await page.locator('a[href="/shop/akbari"]:visible').count() === 1, "Product search did not return Akbari.");
     await search.fill("");
   });
 
@@ -107,6 +108,7 @@ try {
     assert(await page.locator('a[href^="https://wa.me/"]').count() > 0, "WhatsApp inquiry link is missing.");
     await page.locator('a[href="/en/shop/akbari"]').click();
     assert(page.url().endsWith("/en/shop/akbari"), "English product route did not open.");
+    await page.waitForFunction(() => document.documentElement.lang === "en", null, { timeout: 10000 });
     assert(await page.locator("html").getAttribute("lang") === "en", "Document language did not change to English.");
   });
 
