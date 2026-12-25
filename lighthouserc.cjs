@@ -1,23 +1,25 @@
 module.exports = {
   ci: {
     collect: {
-      staticDistDir: "./out",
+      startServerCommand: "npm run preview -- --host 127.0.0.1 --port 4173 --strictPort",
+      startServerReadyPattern: "127.0.0.1:4173",
+      startServerReadyTimeout: 30000,
       numberOfRuns: 2,
       url: [
-        "http://localhost/",
-        "http://localhost/shop/",
-        "http://localhost/shop/akbari/",
-        "http://localhost/en",
-        "http://localhost/ar",
-        "http://localhost/ru",
-        "http://localhost/zh",
-        "http://localhost/about",
-        "http://localhost/en/about",
-        "http://localhost/contact",
-        "http://localhost/en/contact",
-        "http://localhost/news",
-        "http://localhost/en/shop",
-        "http://localhost/en/shop/akbari"
+        "http://127.0.0.1:4173/",
+        "http://127.0.0.1:4173/shop/",
+        "http://127.0.0.1:4173/shop/akbari/",
+        "http://127.0.0.1:4173/en",
+        "http://127.0.0.1:4173/ar",
+        "http://127.0.0.1:4173/ru",
+        "http://127.0.0.1:4173/zh",
+        "http://127.0.0.1:4173/about",
+        "http://127.0.0.1:4173/en/about",
+        "http://127.0.0.1:4173/contact",
+        "http://127.0.0.1:4173/en/contact",
+        "http://127.0.0.1:4173/news",
+        "http://127.0.0.1:4173/en/shop",
+        "http://127.0.0.1:4173/en/shop/akbari"
       ],
       settings: {
         formFactor: "mobile",
