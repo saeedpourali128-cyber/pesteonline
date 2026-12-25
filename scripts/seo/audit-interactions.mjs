@@ -83,12 +83,31 @@ try {
 
   await check("Catalog category filter and product search work", async () => {
     await open(page, "/shop");
+    // Wait for the Supabase-backed catalog before interacting; the SPA shell can render first.
+    await page.waitForFunction(() => {
+      const cards = Array.from(document.querySelectorAll('main a[href^="/shop/"]'));
+      return cards.some((link) => link.getClientRects().length > 0);
+    }, null, { timeout: 20000 });
     await page.getByRole("button", { name: /پسته فندقی/ }).click();
+    await page.waitForFunction(() => {
+      const paths = Array.from(document.querySelectorAll('main a[href^="/shop/"]'))
+        .filter((link) => link.getClientRects().length > 0)
+        .map((link) => new URL(link.href).pathname);
+      return paths.length === 1 && paths[0] === "/shop/fandoghi";
+    }, null, { timeout: 10000 });
     const visibleProductPaths = await page.locator('main a[href^="/shop/"]:visible').evaluateAll((links) => links.map((link) => new URL(link.href).pathname));
     assert(visibleProductPaths.length === 1 && visibleProductPaths[0] === "/shop/fandoghi", `Fandoghi filter did not isolate its product: ${visibleProductPaths.join(", ")}`);
     await page.getByRole("button", { name: "همه محصولات" }).click();
+    await page.waitForFunction(() => {
+      const cards = Array.from(document.querySelectorAll('main a[href^="/shop/"]'));
+      return cards.filter((link) => link.getClientRects().length > 0).length >= 6;
+    }, null, { timeout: 10000 });
     const search = page.getByPlaceholder("جستجوی محصول...");
     await search.fill("پسته اکبری");
+    await page.waitForFunction(() => {
+      const link = document.querySelector('a[href="/shop/akbari"]');
+      return Boolean(link && link.getClientRects().length > 0);
+    }, null, { timeout: 10000 });
     assert(await page.locator('a[href="/shop/akbari"]:visible').count() === 1, "Product search did not return Akbari.");
     await search.fill("");
   });
