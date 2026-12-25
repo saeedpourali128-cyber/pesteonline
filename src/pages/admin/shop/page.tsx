@@ -183,17 +183,21 @@ export default function AdminShop() {
     };
     setSaving(true); setNotice("");
     const query = editing === "new"
-      ? supabase.from("shop_products").insert(payload)
-      : supabase.from("shop_products").update(payload).eq("id", editing);
-    const { error } = await query;
-    if (error) { setNotice(`ذخیره محصول ناموفق بود: ${error.message}`); setSaving(false); return; }
+      ? supabase.from("shop_products").insert(payload).select("id").single()
+      : supabase.from("shop_products").update(payload).eq("id", editing).select("id").single();
+    const { data, error } = await query;
+    if (error || !data) {
+      setNotice(`ذخیره محصول ناموفق بود: ${error?.message || "هیچ محصولی برای ذخیره پیدا نشد."}`);
+      setSaving(false);
+      return;
+    }
     setEditing(null); setSaving(false); setNotice("اطلاعات کاتالوگ با موفقیت ذخیره شد."); await load();
   };
 
   const remove = async (product: Product) => {
     if (!window.confirm(`محصول «${product.name}» حذف شود؟`)) return;
-    const { error } = await supabase.from("shop_products").delete().eq("id", product.id);
-    if (error) setNotice(`حذف انجام نشد: ${error.message}`);
+    const { data, error } = await supabase.from("shop_products").delete().eq("id", product.id).select("id").single();
+    if (error || !data) setNotice(`حذف انجام نشد: ${error?.message || "محصولی برای حذف پیدا نشد."}`);
     else { setNotice("محصول حذف شد."); await load(); }
   };
 
