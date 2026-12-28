@@ -69,10 +69,10 @@ const categoryFallbackImage = (category: string) => {
 };
 
 const services = [
-  { icon: Leaf, number: "01", title: "تأمین از مبدأ", text: "بررسی نیاز خریدار و هماهنگی تأمین بر اساس رقم، سایز، کیفیت و حجم سفارش." },
-  { icon: Microscope, number: "02", title: "کنترل و بررسی کیفیت", text: "ارزیابی نمونه و مشخصات فنی؛ آزمایش‌های موردنیاز با توافق طرفین و برای همان محموله." },
-  { icon: PackageCheck, number: "03", title: "آماده‌سازی و بسته‌بندی", text: "هماهنگی سورتینگ، درجه‌بندی، نوع بسته‌بندی و وزن خالص مطابق سفارش." },
-  { icon: Truck, number: "04", title: "هماهنگی صادرات", text: "بررسی مقصد، شرایط تحویل، اسناد و جزئیات لجستیکی پیش از نهایی‌کردن معامله." },
+  { icon: Leaf, number: "01", title: "تأمین از مبدأ", text: "تأمین مستقیم از کشاورزان خراسان؛ چهار رقم اصلی با ظرفیت تا ۱۰۰ تن در ماه برای هر رقم و امکان برنامه تأمین مستمر." },
+  { icon: Microscope, number: "02", title: "کنترل و بررسی کیفیت", text: "تفکیک پسته خام و شور بر اساس درصد خندانی و دهان‌بستگی؛ آزمایش آفلاتوکسین در آزمایشگاه مرجعان خاتم تهران و ارائه گواهی به خریدار." },
+  { icon: PackageCheck, number: "03", title: "آماده‌سازی و بسته‌بندی", text: "پسته خام و شور، پنج نوع مغز پسته، بسته‌بندی فله و کارتنی و بسته‌بندی اختصاصی با برند خریدار (Private Label)." },
+  { icon: Truck, number: "04", title: "هماهنگی صادرات", text: "هماهنگی حمل صادراتی و امور گمرکی از طریق شرکت حمل‌ونقل همکار، متناسب با مقصد و توافق سفارش." },
 ];
 
 export default function Home() {
@@ -239,8 +239,8 @@ export default function Home() {
         <div className="mx-auto flex min-h-[620px] max-w-[1440px] items-center px-5 py-24 md:min-h-[690px] md:px-10">
           <div className="max-w-[780px] text-white">
             <div className="mb-8 flex items-center gap-3 text-[10px] font-bold tracking-[.32em] text-[#d7c18d]"><span className="h-px w-10 bg-[#d7c18d]" /> FROM IRAN TO GLOBAL MARKETS</div>
-            <h1 className="max-w-[760px] text-4xl font-black leading-[1.55] tracking-tight md:text-6xl lg:text-7xl">پسته ایرانی، از مزرعه تا بازار جهانی</h1>
-            <p className="mt-7 max-w-[620px] text-sm leading-9 text-white/75 md:text-base md:leading-10">معرفی، تأمین و هماهنگی عرضه عمده پسته و مغز پسته ایرانی برای خریداران و بازارهای بین‌المللی؛ با تمرکز بر شناخت محصول، شفافیت مشخصات و ارتباط تجاری مستقیم.</p>
+            <h1 className="max-w-[760px] text-4xl font-black leading-[1.55] tracking-tight md:text-6xl lg:text-7xl">از باغات خراسان تا بازارهای جهانی</h1>
+            <p className="mt-7 max-w-[620px] text-sm leading-9 text-white/75 md:text-base md:leading-10">Peste Online یک کسب‌وکار مستقل برای تأمین عمده پسته و مغز پسته ایرانی است. با تأمین مستقیم از کشاورزان منطقه خراسان، سفارش‌ها را بر اساس رقم، سایز، درصد خندانی و دهان‌بستگی، نوع فرآوری و بسته‌بندی آماده می‌کنیم.</p>
             <div className="mt-10 flex flex-wrap gap-3">
               <a href="#who-we-are" className="inline-flex items-center gap-3 bg-[#d5bf8b] px-7 py-4 text-xs font-black text-[#18392c] transition hover:bg-white">آشنایی با مجموعه <ArrowLeft size={17} /></a>
               <a href="#products" className="inline-flex items-center gap-3 border border-white/45 px-7 py-4 text-xs font-bold text-white transition hover:bg-white/10">مشاهده محصولات <ArrowLeft size={17} /></a>
@@ -270,8 +270,8 @@ export default function Home() {
           <div className="flex flex-col justify-center">
             <p className="text-[10px] font-black tracking-[.3em] text-[#75591f]">WHO WE ARE</p>
             <h2 className="mt-5 max-w-[700px] text-3xl font-black leading-[1.7] text-[#173b2d] md:text-5xl">تخصص در محصول؛ ارتباط روشن در تجارت</h2>
-            <p className="mt-7 max-w-[700px] text-sm leading-9 text-[#4e6256] md:text-base md:leading-10">Peste Online بستری برای معرفی تخصصی پسته و مغز پسته ایرانی و ارتباط با خریداران عمده است. تلاش ما این است که خریدار پیش از تصمیم‌گیری، محصول، مشخصات، نمونه و شرایط سفارش را به‌روشنی بررسی کند.</p>
-            <p className="mt-4 max-w-[700px] text-sm leading-9 text-[#5d6f63]">از شناخت ارقام و انتخاب محصول تا هماهنگی آماده‌سازی، بسته‌بندی و ارسال، جزئیات هر سفارش بر اساس نیاز خریدار و توافق طرفین بررسی می‌شود.</p>
+            <p className="mt-7 max-w-[700px] text-sm leading-9 text-[#4e6256] md:text-base md:leading-10">Peste Online یک کسب‌وکار مستقل در زمینه تأمین و تجارت عمده پسته ایرانی است. ما پسته را مستقیماً از کشاورزان منطقه خراسان تأمین می‌کنیم و مشخصات هر سفارش را با نیاز خریدار تطبیق می‌دهیم.</p>
+            <p className="mt-4 max-w-[700px] text-sm leading-9 text-[#5d6f63]">چهار رقم اصلی فندقی، اکبری، احمدآقایی و کله‌قوچی با ظرفیت تأمین تا ۱۰۰ تن در ماه برای هر رقم قابل بررسی است. سفارش‌های مستمر ماهانه، پسته خام و شور، انواع مغز پسته و بسته‌بندی اختصاصی نیز بر اساس توافق قابل تأمین هستند.</p>
             <Link to="/about" className="mt-8 inline-flex w-fit items-center gap-3 border-b border-[#75591f] pb-3 text-xs font-black text-[#1d6245] transition hover:gap-5">بیشتر درباره ما <ArrowUpLeft size={16} /></Link>
           </div>
         </div>
@@ -284,7 +284,7 @@ export default function Home() {
               <p className="text-[10px] font-black tracking-[.3em] text-[#75591f]">OUR CAPABILITIES</p>
               <h2 className="mt-5 max-w-3xl text-3xl font-black leading-[1.55] text-[#173b2d] md:text-5xl">خدمات ما برای تأمین مطمئن پسته</h2>
             </div>
-            <p className="text-sm leading-8 text-[#5d6f63]">از انتخاب رقم و بررسی نمونه تا آماده‌سازی سفارش و هماهنگی حمل؛ هر مرحله با توجه به مشخصات موردنیاز خریدار برنامه‌ریزی می‌شود.</p>
+            <p className="text-sm leading-8 text-[#5d6f63]">تأمین مستقیم از کشاورزان خراسان، آماده‌سازی محصول، سورتینگ، بسته‌بندی و هماهنگی حمل؛ امور گمرکی سفارش‌های صادراتی از طریق شرکت حمل‌ونقل همکار انجام می‌شود.</p>
           </div>
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             {services.map(({ icon: Icon, number, title, text }) => (
@@ -348,7 +348,7 @@ export default function Home() {
         <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-8 px-5 py-10 md:px-10">
           <div><span className="text-xl font-black tracking-[-.06em] text-white">PESTE<span className="text-[#8eae88]">ONLINE</span></span><p className="mt-2 text-[10px] tracking-wide text-white/60">Iranian Pistachio Supply • Wholesale & Export</p></div>
           <div className="flex flex-wrap gap-x-6 gap-y-3 text-xs"><Link to="/about" className="hover:text-[#d7c18d]">درباره ما</Link><Link to="/quality" className="hover:text-[#d7c18d]">کیفیت</Link><Link to="/export-services" className="hover:text-[#d7c18d]">صادرات</Link><Link to="/contact" className="hover:text-[#d7c18d]">تماس</Link><a href={instagram} target="_blank" rel="noopener noreferrer" className="hover:text-[#d7c18d]">اینستاگرام</a><a href={whatsapp} target="_blank" rel="noopener noreferrer" className="hover:text-[#d7c18d]">واتساپ</a></div>
-          <p className="text-[10px] text-white/60">© ۱۴۰۵ Peste Online</p>
+          <div className="max-w-sm text-[10px] leading-7 text-white/65"><p>کاشمر، کیلومتر ۳ جاده کاشمر به خلیل‌آباد، ایران</p><p><a href="mailto:saeedpourali128@gmail.com" className="hover:text-white">saeedpourali128@gmail.com</a></p><p>© ۱۴۰۵ Peste Online</p></div>
         </div>
       </footer>
     </main>
