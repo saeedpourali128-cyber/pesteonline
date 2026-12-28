@@ -116,22 +116,48 @@ export default function AdminShop() {
       }
 
       if (uploadedUrls.length) {
-        setDraft((current) => kind === "cover"
-          ? {
+        // Every uploaded image is kept in the gallery. The first gallery image
+        // also becomes the cover when the product does not have one yet.
+        const nextGallery = kind === "cover"
+          ? Array.from(new Set([uploadedUrls[0], ...draft.gallery_urls]))
+          : Array.from(new Set([...draft.gallery_urls, ...uploadedUrls]));
+        const nextCover = kind === "cover"
+          ? uploadedUrls[0]
+          : (draft.cover_image || uploadedUrls[0]);
+
+        // Existing products are updated immediately, so the public catalog
+        // receives the new image as soon as the upload finishes. New products
+        // are saved with their image URLs by the single "Save product" action.
+        if (editing && editing !== "new") {
+          const { data, error } = await supabase
+            .from("shop_products")
+            .update({ cover_image: nextCover || null, gallery_urls: nextGallery })
+            .eq("id", editing)
+            .select("id,cover_image,gallery_urls")
+            .single();
+
+          if (error || !data) {
+            setDraft((current) => ({ ...current, cover_image: nextCover, gallery_urls: nextGallery }));
+            setNotice(`تصویر در فضای ذخیره‌سازی بارگذاری شد، اما اتصال آن به محصول ذخیره نشد: ${error?.message || "محصول پیدا نشد"}؛ دوباره ذخیره محصول را بزنید.`);
+          } else {
+            setDraft((current) => ({
               ...current,
-              cover_image: uploadedUrls[0],
-              gallery_urls: Array.from(new Set([uploadedUrls[0], ...current.gallery_urls])),
-            }
-          : {
-              ...current,
-              gallery_urls: Array.from(new Set([...current.gallery_urls, ...uploadedUrls])),
-            });
-        const successMessage = kind === "cover"
-          ? "تصویر اصلی بارگذاری شد و به گالری هم اضافه شد."
-          : `${uploadedUrls.length} تصویر به گالری اضافه شد.`;
-        setNotice(uploadFailure
-          ? `${successMessage}؛ اما بارگذاری بقیه تصاویر ناموفق بود: ${uploadFailure}`
-          : successMessage);
+              cover_image: data.cover_image || "",
+              gallery_urls: data.gallery_urls || [],
+            }));
+            setProducts((current) => current.map((product) => product.id === data.id
+              ? { ...product, cover_image: data.cover_image, gallery_urls: data.gallery_urls || [] }
+              : product));
+            setNotice("تصویر بارگذاری و به محصول متصل شد؛ تصویر اصلی و گالری در سایت به‌روزرسانی شدند.");
+          }
+        } else {
+          setDraft((current) => ({ ...current, cover_image: nextCover, gallery_urls: nextGallery }));
+          setNotice("تصویر بارگذاری شد و در تصویر اصلی و گالری قرار گرفت. برای ثبت محصول جدید، یک‌بار «ذخیره محصول» را بزنید.");
+        }
+
+        if (uploadFailure) {
+          setNotice((current) => `${current} بارگذاری بعضی از فایل‌ها ناموفق بود: ${uploadFailure}`);
+        }
       } else if (uploadFailure) {
         setNotice(`بارگذاری تصویر ناموفق بود: ${uploadFailure}`);
       }
@@ -233,7 +259,7 @@ export default function AdminShop() {
             <ImagePlus size={18}/> انتخاب چند تصویر هم‌زمان
             <input type="file" multiple accept="image/jpeg,image/png,image/webp" onChange={(event) => void uploadImages(event, "gallery")} className="hidden" disabled={uploading}/>
           </label>
-          <p className="text-xs leading-6 text-slate-500">حداکثر ۱۲ تصویر در هر نوبت؛ JPG، PNG یا WebP تا ۱۵ مگابایت؛ تصاویر هنگام بارگذاری فشرده و به WebP تبدیل می‌شوند.</p>
+          <p className="text-xs leading-6 text-slate-500">حداکثر ۱۲ تصویر در هر نوبت؛ JPG، PNG یا WebP تا ۱۵ مگابایت. تصویر اول در صورت خالی بودن، تصویر اصلی هم می‌شود. در محصول موجود، اتصال تصویر خودکار ذخیره می‌شود؛ برای محصول جدید، یک‌بار «ذخیره محصول» را بزنید.</p>
           <textarea rows={3} value={draft.gallery_urls.join("\n")} onChange={(event) => setDraft({...draft, gallery_urls:event.target.value.split(/\r?\n/).map((value) => value.trim()).filter(Boolean)})} dir="ltr" placeholder="نشانی تصاویر دیگر؛ هر آدرس در یک خط" className="w-full rounded-xl border p-3 text-sm font-normal"/>
         </div>
       </div>
