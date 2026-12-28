@@ -11,6 +11,7 @@ const corporatePath = { about: "about", quality: "quality", sourcing: "sourcing"
 const ShopPage = lazy(() => import("../pages/shop/ShopPage"));
 const ShopProductPage = lazy(() => import("../pages/shop/ProductPage"));
 const AdminShop = lazy(() => import("../pages/admin/shop/page"));
+const AdminBanners = lazy(() => import("../pages/admin/banners/page"));
 const AdminSiteContent = lazy(() => import("../pages/admin/content/page"));
 const NotFound = lazy(() => import("../pages/NotFound"));
 const NewsPage = lazy(() => import("../pages/news/page"));
@@ -57,6 +58,7 @@ const routes: RouteObject[] = [
     children: [
       { index: true, element: <Suspense fallback={<div className="flex min-h-[45vh] items-center justify-center" role="status">در حال بارگذاری...</div>}><AdminDashboard /></Suspense> },
       { path: "shop", element: <Suspense fallback={<div className="flex min-h-[45vh] items-center justify-center" role="status">در حال بارگذاری...</div>}><AdminShop /></Suspense> },
+      { path: "banners", element: <Suspense fallback={<div className="flex min-h-[45vh] items-center justify-center" role="status">در حال بارگذاری...</div>}><AdminBanners /></Suspense> },
       { path: "content", element: <Suspense fallback={<div className="flex min-h-[45vh] items-center justify-center" role="status">در حال بارگذاری...</div>}><AdminSiteContent /></Suspense> },
       { path: "articles", element: <Suspense fallback={<div className="flex min-h-[45vh] items-center justify-center" role="status">در حال بارگذاری...</div>}><AdminArticles /></Suspense> },
       { path: "analytics", element: <Suspense fallback={<div className="flex min-h-[45vh] items-center justify-center" role="status">در حال بارگذاری...</div>}><AdminAnalytics /></Suspense> },
