@@ -1,6 +1,8 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, useParams } from "react-router-dom";
-import { catalogPath } from "@/lib/catalogLocale";
+import { catalogPath, productImage } from "@/lib/catalogLocale";
+import { supabase } from "@/lib/supabase";
+import { optimizedImageUrl, optimizedImageSrcSet } from "@/lib/optimizedImage";
 
 type Language = "en" | "ar" | "ru" | "zh";
 const SITE_URL = "https://www.pesteonline.com";
@@ -12,7 +14,7 @@ const languages: { code: Language; label: string }[] = [
 ];
 
 const copy: Record<Language, {
-  navProducts: string; navAbout: string; navQuality: string; navContact: string;
+  navProducts: string; navCatalog: string; navAbout: string; navQuality: string; navContact: string;
   eyebrow: string; title: string; subtitle: string; explore: string; inquire: string;
   productsTitle: string; productsIntro: string; details: string; aboutTitle: string;
   aboutText: string; qualityTitle: string; qualityText: string; processTitle: string;
@@ -21,7 +23,7 @@ const copy: Record<Language, {
   submit: string; whatsapp: string; footer: string; back: string; notFound: string;
 }> = {
   en: {
-    navProducts: "Products", navAbout: "About us", navQuality: "Quality & process", navContact: "Contact",
+    navProducts: "Products", navCatalog: "Full catalog", navAbout: "About us", navQuality: "Quality & process", navContact: "Contact",
     eyebrow: "IRANIAN PISTACHIO SUPPLIER", title: "Iranian Pistachios for Global Markets",
     subtitle: "Explore Iranian pistachio varieties and contact our team for product specifications, availability and export quotations.",
     explore: "Explore products", inquire: "Request a quotation", productsTitle: "Our pistachio products",
@@ -37,7 +39,7 @@ const copy: Record<Language, {
     back: "All products", notFound: "Product not found",
   },
   ar: {
-    navProducts: "المنتجات", navAbout: "من نحن", navQuality: "الجودة والتجهيز", navContact: "اتصل بنا",
+    navProducts: "المنتجات", navCatalog: "الكتالوج الكامل", navAbout: "من نحن", navQuality: "الجودة والتجهيز", navContact: "اتصل بنا",
     eyebrow: "مورد فستق إيراني", title: "الفستق الإيراني للأسواق العالمية",
     subtitle: "اكتشف أصناف الفستق الإيراني وتواصل معنا للحصول على المواصفات والتوفر وعروض التصدير.",
     explore: "استكشف المنتجات", inquire: "طلب عرض سعر", productsTitle: "منتجات الفستق لدينا",
@@ -53,7 +55,7 @@ const copy: Record<Language, {
     back: "جميع المنتجات", notFound: "المنتج غير موجود",
   },
   ru: {
-    navProducts: "Продукция", navAbout: "О компании", navQuality: "Качество и подготовка", navContact: "Контакты",
+    navProducts: "Продукция", navCatalog: "Полный каталог", navAbout: "О компании", navQuality: "Качество и подготовка", navContact: "Контакты",
     eyebrow: "ПОСТАВЩИК ИРАНСКИХ ФИСТАШЕК", title: "Иранские фисташки для мировых рынков",
     subtitle: "Ознакомьтесь с сортами иранских фисташек и свяжитесь с нами для получения характеристик, информации о наличии и экспортного предложения.",
     explore: "Наша продукция", inquire: "Запросить цену", productsTitle: "Ассортимент фисташек",
@@ -69,7 +71,7 @@ const copy: Record<Language, {
     back: "Вся продукция", notFound: "Продукт не найден",
   },
   zh: {
-    navProducts: "产品", navAbout: "关于我们", navQuality: "质量与加工", navContact: "联系我们",
+    navProducts: "产品", navCatalog: "完整目录", navAbout: "关于我们", navQuality: "质量与加工", navContact: "联系我们",
     eyebrow: "伊朗开心果供应商", title: "面向全球市场的伊朗开心果",
     subtitle: "了解伊朗开心果品种，并联系我们获取产品规格、库存信息和出口报价。",
     explore: "浏览产品", inquire: "询价", productsTitle: "开心果产品",
@@ -106,6 +108,21 @@ export default function ExportLandingPage({ language }: { language: Language }) 
   const [company, setCompany] = useState("");
   const [quantity, setQuantity] = useState("");
   const [message, setMessage] = useState("");
+  const [catalogImages, setCatalogImages] = useState<Record<string, string>>({});
+  const [catalogHeroImage, setCatalogHeroImage] = useState(productImage("akbari"));
+
+  useEffect(() => {
+    let active = true;
+    void supabase.from("shop_products").select("slug,category,cover_image,gallery_urls").eq("is_active", true).order("sort_order", { ascending: true })
+      .then(({ data, error }) => {
+        if (!active || error || !data?.length) return;
+        const images: Record<string, string> = {};
+        data.forEach((item) => { images[item.slug] = item.cover_image || item.gallery_urls?.[0] || productImage(item.category); });
+        setCatalogImages(images);
+        setCatalogHeroImage(images.akbari || images.fandoghi || productImage("akbari"));
+      });
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => {
     const title = product ? product.names[language] + " | Peste Online" : t.title + " | Peste Online";
@@ -174,6 +191,7 @@ export default function ExportLandingPage({ language }: { language: Language }) 
           <Link to={`/${language}`} className="text-xl font-black tracking-tight text-foreground-950">Peste<span className="text-primary-700">Online</span></Link>
           <nav className="flex flex-wrap items-center gap-4 text-sm font-semibold text-foreground-600">
             <a href={product ? `/${language}#products` : "#products"}>{t.navProducts}</a>
+            <Link to={catalogPath(language)}>{t.navCatalog}</Link>
             <a href={product ? `/${language}#about` : "#about"}>{t.navAbout}</a>
             <a href={product ? `/${language}#quality` : "#quality"}>{t.navQuality}</a>
             <a href={product ? `/${language}#contact` : "#contact"}>{t.navContact}</a>
@@ -186,14 +204,15 @@ export default function ExportLandingPage({ language }: { language: Language }) 
 
       {!product ? (
         <>
-          <section className="relative overflow-hidden bg-foreground-950 px-4 py-20 text-white md:py-28">
-            <div className="absolute inset-0 bg-gradient-to-br from-primary-900/80 via-foreground-950 to-foreground-900" />
+          <section className="relative isolate min-h-[440px] overflow-hidden bg-foreground-950 px-4 py-20 text-white md:min-h-[560px] md:py-28">
+            <div className="absolute inset-0"><img src={optimizedImageUrl(catalogHeroImage)} srcSet={optimizedImageSrcSet(catalogHeroImage)} sizes="100vw" width="1600" height="900" alt="Iranian pistachios" fetchPriority="high" decoding="async" className="h-full w-full object-cover" /><div className="absolute inset-0 bg-gradient-to-r from-foreground-950/95 via-foreground-950/75 to-foreground-950/25" /></div>
             <div className="relative mx-auto max-w-7xl">
               <p className="mb-4 text-xs font-bold tracking-[0.2em] text-accent-400">{t.eyebrow}</p>
               <h1 className="max-w-4xl text-4xl font-black leading-tight md:text-6xl">{t.title}</h1>
               <p className="mt-6 max-w-2xl text-base leading-8 text-white/75 md:text-lg">{t.subtitle}</p>
               <div className="mt-8 flex flex-wrap gap-3">
                 <a href="#products" className="rounded-full bg-accent-500 px-6 py-3 font-bold text-foreground-950">{t.explore}</a>
+                <Link to={catalogPath(language)} className="rounded-full border border-white/60 bg-white/10 px-6 py-3 font-bold text-white backdrop-blur">{t.navCatalog}</Link>
                 <a href="#contact" className="rounded-full border border-white/30 px-6 py-3 font-bold text-white">{t.inquire}</a>
               </div>
             </div>
@@ -202,11 +221,11 @@ export default function ExportLandingPage({ language }: { language: Language }) 
             <h2 className="text-3xl font-black text-foreground-950">{t.productsTitle}</h2>
             <p className="mt-3 text-sm leading-7 text-foreground-500">{t.productsIntro}</p>
             <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {products.map((item) => <article key={item.slug} className={sectionClass}>
-                <span className="mb-5 flex h-11 w-11 items-center justify-center rounded-xl bg-primary-50 text-primary-700"><i className="ri-seedling-line text-2xl" aria-hidden="true" /></span>
-                <h3 className="text-lg font-bold">{item.names[language]}</h3>
-                <p className="mt-2 text-sm leading-7 text-foreground-500">{item.short[language]}</p>
-                <Link to={catalogPath(language, item.slug)} className="mt-5 inline-flex items-center gap-2 font-bold text-primary-700">{t.details} <span aria-hidden="true">→</span></Link>
+              {products.map((item) => <article key={item.slug} className="overflow-hidden rounded-2xl border border-background-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
+                <Link to={catalogPath(language, item.slug)} className="group block">
+                  <div className="aspect-[4/3] overflow-hidden bg-background-100"><img src={optimizedImageUrl(catalogImages[item.slug] || productImage(item.slug))} srcSet={optimizedImageSrcSet(catalogImages[item.slug] || productImage(item.slug))} sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" width="640" height="480" alt={item.names[language]} loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-700 group-hover:scale-105" /></div>
+                  <div className="p-6"><h3 className="text-lg font-bold">{item.names[language]}</h3><p className="mt-2 text-sm leading-7 text-foreground-500">{item.short[language]}</p><span className="mt-5 inline-flex items-center gap-2 font-bold text-primary-700">{t.details} <span aria-hidden="true">→</span></span></div>
+                </Link>
               </article>)}
             </div>
           </section>
