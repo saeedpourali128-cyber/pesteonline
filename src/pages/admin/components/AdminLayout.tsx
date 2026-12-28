@@ -4,7 +4,8 @@ import { ChevronLeft, FileText, LayoutDashboard, LogOut, Menu, Settings, X, Shop
 import { supabase } from "@/lib/supabase";
 const items = [
  {to:"/admin",label:"داشبورد",icon:LayoutDashboard,end:true},
- {to:"/admin/shop",label:"کاتالوگ محصولات",icon:ShoppingBag},\n {to:"/admin/banners",label:"گالری تصاویر بنر",icon:Images},
+ {to:"/admin/shop",label:"کاتالوگ محصولات",icon:ShoppingBag},
+ {to:"/admin/banners",label:"گالری تصاویر بنر",icon:Images},
  {to:"/admin/content",label:"محتوای صفحات سایت",icon:Languages},
  {to:"/admin/articles",label:"مقالات و اخبار",icon:FileText},
  {to:"/admin/analytics",label:"آمار سایت",icon:BarChart3},
