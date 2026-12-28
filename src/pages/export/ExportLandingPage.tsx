@@ -110,6 +110,7 @@ export default function ExportLandingPage({ language }: { language: Language }) 
   const [message, setMessage] = useState("");
   const [catalogImages, setCatalogImages] = useState<Record<string, string>>({});
   const [catalogHeroImage, setCatalogHeroImage] = useState(productImage("akbari"));
+  // Use active catalog product images with optimized local fallbacks.
 
   useEffect(() => {
     let active = true;
