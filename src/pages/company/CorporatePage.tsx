@@ -23,6 +23,44 @@ const media = {
   "kernel2": "https://dgaknvzguxrdfgtrrtis.supabase.co/storage/v1/object/public/site-assets/peste%20online/New%20folder/03-products/pistachio-kernels/kernel-bowl-02.webp",
   "akbari": "https://dgaknvzguxrdfgtrrtis.supabase.co/storage/v1/object/public/site-assets/peste%20online/New%20folder/03-products/akbari/akbari-pistachio.webp"
 };
+const operationalDetails: Record<Language, Record<Section, { heading: string; items: string[] }>> = {
+fa: {
+about:{heading:"مدل فعالیت و توان تأمین",items:["کسب‌وکار مستقل با تأمین مستقیم از کشاورزان منطقه خراسان","ظرفیت تأمین تا ۱۰۰ تن در ماه برای هر یک از چهار رقم فندقی، اکبری، احمدآقایی و کله‌قوچی","امکان برنامه‌ریزی برای سفارش‌های مستمر ماهانه"]},
+quality:{heading:"آزمایش و مشخصات قابل ارائه",items:["آزمایش آفلاتوکسین در آزمایشگاه مرجعان خاتم تهران","ارائه گواهی آزمایش به خریدار","تفکیک پسته خام و شور بر اساس درصد خندانی و دهان‌بستگی، مطابق مشخصات توافق‌شده"]},
+sourcing:{heading:"محصولات و آماده‌سازی سفارش",items:["پسته ایرانی به‌صورت خام و شور در سایزهای قابل سفارش","مغز دست‌شکن، دستگاه‌شکن، گندمی، لپه و کالک (مغز سبز) در گریدهای رنگی مختلف","بسته‌بندی فله، کیسه، کارتن و بسته‌بندی اختصاصی با برند مشتری (Private Label)"]},
+export:{heading:"هماهنگی حمل و امور گمرکی",items:["آماده‌سازی سفارش بر اساس محصول، حجم و مقصد","هماهنگی حمل صادراتی و امور گمرکی از طریق شرکت حمل‌ونقل همکار","روش حمل، مدارک و شرایط تحویل بر اساس مقصد و توافق تجاری تعیین می‌شود"]},
+contact:{heading:"اطلاعات تماس",items:["واتساپ: +98 930 029 9373","ایمیل: saeedpourali128@gmail.com","نشانی: کاشمر، کیلومتر ۳ جاده کاشمر به خلیل‌آباد، ایران"]}
+},
+en:{
+about:{heading:"Sourcing model & supply capacity",items:["Independent business sourcing directly from farmers in Khorasan","Supply capacity of up to 100 metric tons per month for each of four main varieties: Fandoghi, Akbari, Ahmad Aghaei and Kaleh Ghouchi","Monthly and recurring supply programs can be discussed"]},
+quality:{heading:"Testing & verifiable specifications",items:["Aflatoxin testing through Marja'an Khatam Laboratory in Tehran","Laboratory certificate can be provided to the buyer","Raw and roasted/salted pistachios can be graded by open-shell and closed-shell ratios against agreed specifications"]},
+sourcing:{heading:"Products & order preparation",items:["Raw and roasted/salted in-shell pistachios in buyer-requested sizes","Hand-cracked, machine-cracked, Gandomi, split and Kalak (green) kernels in different color grades","Bulk sacks, bags, cartons and customer-branded Private Label packaging"]},
+export:{heading:"Transport & customs coordination",items:["Orders prepared according to product, volume and destination","Export transport and customs formalities coordinated through a partner transport company","Transport method, documents and delivery terms depend on destination and commercial agreement"]},
+contact:{heading:"Contact details",items:["WhatsApp: +98 930 029 9373","Email: saeedpourali128@gmail.com","Address: Kashmar, 3rd km of Kashmar–Khalilabad Road, Iran"]}
+},
+ar:{
+about:{heading:"آلية التوريد والقدرة التوريدية",items:["نشاط تجاري مستقل مع التوريد المباشر من مزارعي منطقة خراسان","قدرة توريد تصل إلى 100 طن شهرياً لكل نوع من أربعة أصناف رئيسية: فندقي وأكبري وأحمد آقايي وکله قوچي","إمكانية تنسيق برامج توريد شهرية ومتكررة"]},
+quality:{heading:"الفحوصات والمواصفات",items:["فحص الأفلاتوكسين لدى مختبر مرجعان خاتم في طهران","إمكانية تقديم شهادة الفحص للمشتري","إمكانية فرز الفستق النيء والمحمص/المملح حسب نسبة الحبات المفتوحة والمغلقة وفق المواصفات المتفق عليها"]},
+sourcing:{heading:"المنتجات وتجهيز الطلب",items:["فستق بقشره نيء أو محمص/مملح وبالأحجام المطلوبة","لب مقشّر يدوياً أو آلياً، وغندمي، ومقسم، وكالاك (اللب الأخضر) بدرجات لونية مختلفة","أكياس سائبة وأكياس عادية وكراتين وتعبئة بعلامة العميل التجارية"]},
+export:{heading:"تنسيق النقل والإجراءات الجمركية",items:["تجهيز الطلب وفق المنتج والكمية وبلد الوجهة","تنسيق النقل التصديري والإجراءات الجمركية عبر شركة نقل شريكة","تتحدد وسيلة النقل والمستندات وشروط التسليم وفق الوجهة والاتفاق التجاري"]},
+contact:{heading:"بيانات الاتصال",items:["واتساب: +98 930 029 9373","البريد الإلكتروني: saeedpourali128@gmail.com","العنوان: كاشمر، الكيلومتر الثالث من طريق كاشمر إلى خليل آباد، إيران"]}
+},
+ru:{
+about:{heading:"Модель закупки и объем поставок",items:["Независимый бизнес с прямыми закупками у фермеров региона Хорасан","До 100 тонн в месяц по каждому из четырех основных сортов: Фандоги, Акбари, Ахмад-Акаи и Калле-Гучи","Возможна организация регулярных ежемесячных поставок"]},
+quality:{heading:"Испытания и подтверждаемые параметры",items:["Анализ на афлатоксин в лаборатории Marja'an Khatam в Тегеране","Лабораторный сертификат предоставляется покупателю","Сырье и жареные/соленые фисташки можно сортировать по доле раскрытых и закрытых орехов согласно согласованной спецификации"]},
+sourcing:{heading:"Продукция и подготовка заказа",items:["Фисташки в скорлупе — сырые или жареные/соленые, в заказанных калибрах","Ядра ручного и машинного раскалывания, Gandomi, половинки и Kalak (зеленое ядро) в разных цветовых категориях","Мешки для оптовых партий, пакеты, картонные коробки и упаковка Private Label"]},
+export:{heading:"Координация перевозки и таможни",items:["Подготовка заказа с учетом продукта, объема и страны назначения","Экспортная перевозка и таможенные формальности координируются через партнерскую транспортную компанию","Способ перевозки, документы и условия поставки зависят от страны назначения и коммерческого соглашения"]},
+contact:{heading:"Контактная информация",items:["WhatsApp: +98 930 029 9373","Электронная почта: saeedpourali128@gmail.com","Адрес: Кашмар, 3-й км дороги Кашмар–Халил-Абад, Иран"]}
+},
+zh:{
+about:{heading:"采购模式与供应能力",items:["独立经营，从呼罗珊地区农户直接采购","四个主要品种——Fandoghi、Akbari、Ahmad Aghaei 和 Kaleh Ghouchi——每个品种月供应能力最高可达100公吨","可协商每月及持续供货计划"]},
+quality:{heading:"检测与可核验规格",items:["在德黑兰 Marja'an Khatam 实验室进行黄曲霉毒素检测","可向买方提供实验室检测证书","可按约定规格，根据开口率和闭口率对生果及烘烤/盐焗开心果进行分级"]},
+sourcing:{heading:"产品与订单准备",items:["带壳开心果可提供生果或烘烤/盐焗产品，并按买方要求的粒度供应","手工开壳仁、机器开壳仁、Gandomi、半仁及 Kalak（绿色果仁），提供不同颜色等级","可提供散装袋、普通袋、纸箱及客户自有品牌（Private Label）包装"]},
+export:{heading:"运输与海关协调",items:["根据产品、数量和目的地准备订单","通过合作运输公司协调出口运输及海关手续","运输方式、文件和交货条件根据目的地及商业协议确定"]},
+contact:{heading:"联系方式",items:["WhatsApp：+98 930 029 9373","电子邮箱：saeedpourali128@gmail.com","地址：伊朗卡什马尔至哈利勒阿巴德公路第3公里，卡什马尔"]}
+}
+};
+
 const languages: { code: Language; label: string }[] = [
   { code: "fa", label: "فارسی" }, { code: "en", label: "English" },
   { code: "ar", label: "العربية" }, { code: "ru", label: "Русский" }, { code: "zh", label: "中文" },
@@ -270,14 +308,15 @@ export default function CorporatePage({ language, section }: { language: Languag
       </div>
     </section>
     <section className="mx-auto max-w-7xl px-4 py-16 md:py-24"><div className="grid gap-5 md:grid-cols-2">{t.blocks.map((block, index) => { const Icon = icons[index % icons.length]; return <article key={block.title} className="rounded-3xl border border-[#e0eae3] bg-white p-7 shadow-[0_8px_28px_rgba(16,54,36,.045)] md:p-9"><span className="grid h-12 w-12 place-items-center rounded-2xl bg-[#edf5ef] text-[#176341]"><Icon size={23}/></span><h2 className="mt-6 text-xl font-black">{block.title}</h2><p className="mt-4 text-sm leading-8 text-[#52675b]">{block.text}</p></article>; })}</div></section>
+    <section className="mx-auto max-w-7xl px-4 pb-16"><div className="rounded-3xl border border-[#dce8de] bg-white p-7 md:p-10"><p className="text-xs font-black tracking-[.18em] text-[#176341]">PESTE ONLINE · BUSINESS DETAILS</p><h2 className="mt-3 text-2xl font-black">{operationalDetails[language][section].heading}</h2><ul className="mt-6 grid gap-3 md:grid-cols-2">{operationalDetails[language][section].items.map((item) => <li key={item} className="flex gap-3 text-sm leading-8 text-[#52675b]"><span className="mt-3 h-2 w-2 shrink-0 rounded-full bg-[#a8c8a9]"/><span>{item}</span></li>)}</ul></div></section>
     {section === "about" && gallery[0] && <section className="mx-auto max-w-7xl px-4 pb-16">
       <div className="grid items-center gap-8 overflow-hidden rounded-[2rem] border border-[#e0eae3] bg-white p-6 shadow-[0_8px_28px_rgba(16,54,36,.045)] md:grid-cols-[280px_1fr] md:p-9">
         <img src={gallery[0]} alt="Saeed Pourali, Founder and Managing Director of Peste Online" width={600} height={750} loading="lazy" className="aspect-[4/5] w-full rounded-2xl object-cover object-top"/>
         <div>
           <p className="text-xs font-black tracking-[.2em] text-[#176341]">FOUNDER & MANAGING DIRECTOR</p>
           <h2 className="mt-3 text-3xl font-black">Saeed Pourali</h2>
-          <p className="mt-4 text-sm leading-8 text-[#52675b]">{language === "fa" ? "سعید پورعلی، مدیر Peste Online، در زمینه تأمین، فرآوری، سورت و بسته‌بندی پسته ایرانی فعالیت می‌کند. فعالیت مجموعه در کاشمر متمرکز است و ظرفیت تأمین آن تا ۵۰ تن در ماه است." : language === "ar" ? "سعيد بورعلي، مدير Peste Online، يعمل في مجال توريد الفستق الإيراني ومعالجته وفرزه وتعبئته. يتركز نشاط المجموعة في كاشمر، وتصل طاقتها التوريدية إلى 50 طنًا شهريًا." : language === "ru" ? "Саид Пурали, руководитель Peste Online, занимается поставками, переработкой, сортировкой и упаковкой иранских фисташек. Основная деятельность сосредоточена в Кашмаре; мощность поставок — до 50 тонн в месяц." : language === "zh" ? "Saeed Pourali 是 Peste Online 负责人，专注于伊朗开心果采购、加工、分选和包装。业务位于卡什马尔，供应能力最高为每月 50 吨。" : "Saeed Pourali leads Peste Online, focusing on sourcing, processing, sorting and packaging Iranian pistachios. The business is based in Kashmar, with supply capacity of up to 50 metric tons per month."}</p>
-          <div className="mt-5 flex flex-wrap gap-3 text-xs font-bold text-[#176341]"><span className="rounded-full bg-[#edf5ef] px-4 py-2">Kashmar, Iran</span><span className="rounded-full bg-[#edf5ef] px-4 py-2">Up to 50 MT / month</span></div>
+          <p className="mt-4 text-sm leading-8 text-[#52675b]">{language === "fa" ? "سعید پورعلی، مدیر Peste Online، در زمینه تأمین و تجارت پسته ایرانی فعالیت می‌کند. تأمین مجموعه مستقیماً از کشاورزان منطقه خراسان انجام می‌شود و ظرفیت تأمین هر یک از چهار رقم اصلی تا ۱۰۰ تن در ماه است." : language === "ar" ? "سعيد بورعلي، مدير Peste Online، يعمل في مجال توريد وتجارة الفستق الإيراني. يتم التوريد مباشرة من مزارعي منطقة خراسان، وتصل القدرة التوريدية إلى 100 طن شهريًا لكل صنف من الأصناف الأربعة الرئيسية." : language === "ru" ? "Саид Пурали, руководитель Peste Online, занимается поставками и торговлей иранскими фисташками. Продукция закупается напрямую у фермеров региона Хорасан; мощность поставок каждого из четырех основных сортов — до 100 тонн в месяц." : language === "zh" ? "Saeed Pourali 是 Peste Online 负责人。该独立企业直接从呼罗珊地区农户采购伊朗开心果，四个主要品种的每个品种月供应能力最高可达100公吨。" : "Saeed Pourali leads Peste Online, an independent Iranian pistachio sourcing and trading business. Products are sourced directly from farmers in Khorasan, with supply capacity of up to 100 metric tons per month for each of the four main varieties."}</p>
+          <div className="mt-5 flex flex-wrap gap-3 text-xs font-bold text-[#176341]"><span className="rounded-full bg-[#edf5ef] px-4 py-2">Kashmar, Iran</span><span className="rounded-full bg-[#edf5ef] px-4 py-2">Up to 100 MT / variety / month</span></div>
         </div>
       </div>
     </section>}
