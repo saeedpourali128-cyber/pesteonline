@@ -104,7 +104,7 @@ function optimizedImageSet(url) {
 function escapeHtml(value){return String(value??"").replace(/[&<>"']/gu,(c)=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function jsonForHtml(value){return JSON.stringify(value).replace(/</gu,"\\u003c").replace(/>/gu,"\\u003e").replace(/&/gu,"\\u0026");}
 function catalogPath(language,slug=""){const route=(language==="fa"?"":"/"+language)+"/shop"+(slug?"/"+encodeURIComponent(slug):"");return route+"/";}
-function absolute(route){const normalized=route.startsWith("/")?route:"/"+route;return SITE_URL+(normalized==="/"?"/":normalized.replace(/\/+$/u,"")+"/");}
+function absolute(route){const normalized=route.startsWith("/")?route:"/"+route;const clean=normalized==="/" ? "/" : (normalized.endsWith("/") ? normalized.slice(0,-1) : normalized);return SITE_URL+(clean==="/"?"/":clean+"/");}
 function metaTag(attribute,key,value){return `<meta ${attribute}="${key}" content="${escapeHtml(value)}">`;}
 function replaceMeta(html,attribute,key,tag){const safe=key.replace(/[.*+?^$()|[\]\\]/gu,"\\$&");const pattern=new RegExp('<meta\\s+'+attribute+'="'+safe+'"[^>]*>\\s*\\n?',"giu");const without=html.replace(pattern,"");return without.replace("</head>",tag+"\n</head>");}
 function alternateLinks(routeForLanguage){return [...languages.map((lang)=>`<link rel="alternate" hreflang="${lang}" href="${escapeHtml(absolute(routeForLanguage(lang)))}">`),`<link rel="alternate" hreflang="x-default" href="${escapeHtml(absolute(routeForLanguage("en")))}">`].join("\n");}
@@ -330,9 +330,14 @@ for (const article of articles) {
  const content = String(article.content || article.excerpt || "");
  const paragraphs = content.split(/\n\s*\n/u).filter(Boolean);
  const image = article.cover_image || firstCatalogImage;
- const canonical = article.canonical_url
-  ? (/^https?:\/\/(?:www\.)?pesteonline\.com(?:\/|$)/iu.test(article.canonical_url) ? absolute(new URL(article.canonical_url).pathname) : article.canonical_url)
-  : absolute(route);
+ const canonical = (() => {
+  if (!article.canonical_url) return absolute(route);
+  try {
+   const candidate = new URL(article.canonical_url);
+   if (candidate.hostname === "pesteonline.com" || candidate.hostname === "www.pesteonline.com") return absolute(candidate.pathname);
+   return article.canonical_url;
+  } catch { return article.canonical_url; }
+ })();
  const body = `<main lang="fa" dir="rtl"><nav><a href="/">صفحه اصلی</a> · <a href="/news/">اخبار و مقالات</a> · <span>${escapeHtml(article.title)}</span></nav><header><p>PESTE ONLINE · KNOWLEDGE & MARKET UPDATES</p><h1>${escapeHtml(article.title)}</h1><p>${escapeHtml(article.excerpt || description)}</p></header>${image ? `<img src="${escapeHtml(optimizedImage(image))}" alt="${escapeHtml(article.title)}" width="1200" height="800" fetchpriority="high" decoding="async">` : ""}<article><h2>${escapeHtml(article.title)}</h2>${paragraphs.map((paragraph) => `<p>${escapeHtml(paragraph)}</p>`).join("")}</article><footer><a href="https://wa.me/989300299373">برای استعلام عمده با ما تماس بگیرید</a></footer></main>`;
  const schema = {"@context":"https://schema.org","@graph":[{"@type":article.content_type === "news" ? "NewsArticle" : "Article","headline":article.title,"description":description,"image":image ? [image] : undefined,"datePublished":article.published_at || undefined,"author":{"@type":"Organization","name":article.author || "Peste Online Editorial"},"publisher":{"@type":"Organization","name":"Peste Online","url":SITE_URL},"mainEntityOfPage":canonical,"url":canonical},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"صفحه اصلی","item":absolute("/")},{"@type":"ListItem","position":2,"name":"اخبار و مقالات","item":absolute("/news/")},{"@type":"ListItem","position":3,"name":article.title,"item":canonical}]}]};
  generated.push(await writeRoute(baseHtml,route,{title,description,language:"fa",canonical,body,image,structuredData:schema,alternates:"",data:{type:"article",slug},preserveSnapshot:true}));
