@@ -148,11 +148,11 @@ export default function ExportLandingPage({ language }: { language: Language }) 
     canonical.href = `${SITE_URL}${canonicalPath}`;
     const alternates = document.querySelectorAll('link[data-export-hreflang="true"]');
     alternates.forEach((item) => item.remove());
-    languages.forEach(({ code }) => {
+    [{ code: "fa" as const }, ...languages].forEach(({ code }) => {
       const link = document.createElement("link");
       link.rel = "alternate";
       link.hreflang = code;
-      link.href = `${SITE_URL}${product ? catalogPath(code, product.slug) : `/${code}/`}`;
+      link.href = `${SITE_URL}${product ? catalogPath(code, product.slug) : code === "fa" ? "/" : `/${code}/`}`;
       link.dataset.exportHreflang = "true";
       document.head.appendChild(link);
     });
