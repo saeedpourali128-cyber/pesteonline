@@ -254,7 +254,15 @@ for(const language of languages){
 for(const product of products){
  for(const language of languages){
   const copy=localized[language],slug=product.slug,route=catalogPath(language,slug),name=localizedName(product,language);
-  const description=language==="fa"?(product.short_description||localized.fa.descriptions[product.category]):localized[language].descriptions[product.category];
+  const baseDescription=language==="fa"?(product.short_description||localized.fa.descriptions[product.category]):localized[language].descriptions[product.category];
+  const descriptionSuffix={
+   fa:"برای سفارش عمده، گرید، یکنواختی محموله، نوع بسته‌بندی و مشخصات موردنیاز خریدار پیش از تأیید نمونه هماهنگ می‌شود.",
+   en:"For wholesale orders, grade, lot consistency, packaging and buyer specifications can be agreed before sample approval.",
+   ar:"للطلبات بالجملة، يمكن الاتفاق على الدرجة وتجانس الدفعة والتعبئة ومواصفات المشتري قبل اعتماد العينة.",
+   ru:"Для оптовых заказов калибр, однородность партии, упаковка и спецификации согласуются до утверждения образца.",
+   zh:"批量采购可在样品确认前协商产品等级、批次均匀度、包装方式及买方规格。"
+  }[language];
+  const description=(baseDescription.length<70?(baseDescription+" "+descriptionSuffix):baseDescription).slice(0,160);
   const fullDescription=language==="fa"?(product.description||description):description;
   const images=[product.cover_image,...(product.gallery_urls||[])].filter(Boolean);
   const specs=(product.specifications||[]).length?`<section><h2>${language==="fa"?"سایزبندی و مشخصات قابل عرضه":"Available sizes & specifications"}</h2><ul>${product.specifications.map((spec)=>`<li>${escapeHtml(spec)}</li>`).join("")}</ul></section>`:"";
