@@ -104,7 +104,7 @@ function optimizedImageSet(url) {
 function escapeHtml(value){return String(value??"").replace(/[&<>"']/gu,(c)=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function jsonForHtml(value){return JSON.stringify(value).replace(/</gu,"\\u003c").replace(/>/gu,"\\u003e").replace(/&/gu,"\\u0026");}
 function catalogPath(language,slug=""){const route=(language==="fa"?"":"/"+language)+"/shop"+(slug?"/"+encodeURIComponent(slug):"");return route+"/";}
-function absolute(route){const normalized=route.startsWith("/")?route:"/"+route;return SITE_URL+(normalized==="/"?"/":normalized.replace(/\\/+$/u,"")+"/");}
+function absolute(route){const normalized=route.startsWith("/")?route:"/"+route;return SITE_URL+(normalized==="/"?"/":normalized.replace(/\/+$/u,"")+"/");}
 function metaTag(attribute,key,value){return `<meta ${attribute}="${key}" content="${escapeHtml(value)}">`;}
 function replaceMeta(html,attribute,key,tag){const safe=key.replace(/[.*+?^$()|[\]\\]/gu,"\\$&");const pattern=new RegExp('<meta\\s+'+attribute+'="'+safe+'"[^>]*>\\s*\\n?',"giu");const without=html.replace(pattern,"");return without.replace("</head>",tag+"\n</head>");}
 function alternateLinks(routeForLanguage){return [...languages.map((lang)=>`<link rel="alternate" hreflang="${lang}" href="${escapeHtml(absolute(routeForLanguage(lang)))}">`),`<link rel="alternate" hreflang="x-default" href="${escapeHtml(absolute(routeForLanguage("en")))}">`].join("\n");}
