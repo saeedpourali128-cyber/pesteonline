@@ -333,6 +333,15 @@ export default function ArticlePage() {
                 </div>
               </ScrollReveal>
 
+              <ScrollReveal delay={140}>
+                <section className="my-8 rounded-2xl border border-[#d8e8dc] bg-[#edf6ef] p-6 md:p-8">
+                  <p className="text-xs font-black tracking-[.18em] text-[#176341]">WHOLESALE PISTACHIO SUPPLY</p>
+                  <h2 className="mt-3 text-xl font-black text-[#173c2d]">برای استعلام قیمت عمده یا درخواست نمونه گفتگو کنیم</h2>
+                  <p className="mt-3 text-sm leading-8 text-[#52675b]">رقم محصول، مقدار موردنیاز، مشخصات کیفی، نوع بسته‌بندی و کشور مقصد را ارسال کنید. امکان هماهنگی نمونه و بررسی آزمایش آفلاتوکسین برای محموله مورد توافق وجود دارد.</p>
+                  <a data-cta-type="article-whatsapp" href={"https://wa.me/989300299373?text="+encodeURIComponent("سلام، مقاله «"+article.title+"» را در سایت Peste Online مطالعه کردم. برای دریافت اطلاعات تأمین عمده، قیمت و امکان درخواست نمونه پیام می‌دهم.\nمحصول موردنظر:\nمقدار:\nکشور مقصد:")} target="_blank" rel="noopener noreferrer" className="mt-5 inline-flex min-h-12 items-center justify-center rounded-xl bg-[#176341] px-6 py-3 text-sm font-black text-white transition hover:bg-[#124b32]">استعلام قیمت و درخواست نمونه در واتساپ</a>
+                </section>
+              </ScrollReveal>
+
               <ScrollReveal delay={180}>
                 <RelatedContentLinks
                   variant="light"

@@ -33,7 +33,7 @@ const copy: Record<Language, {
     qualityTitle: "Quality and specifications", qualityText: "Product specifications can be discussed according to variety, size, open-shell ratio, defects, kernel characteristics and the buyer's destination-market requirements. Inspection and laboratory testing can be coordinated when agreed for an order.",
     processTitle: "Sourcing and preparation", processText: "We work with pistachio supply from Iran and coordinate product selection, sorting and preparation according to the agreed specification and order volume.",
     packagingTitle: "Packaging and shipment", packagingText: "Packaging format, net weight, labeling and shipment terms are confirmed with the buyer before the order is finalized.",
-    contactTitle: "Discuss your requirements", contactText: "Share the product, target quantity and destination. Our team will follow up through WhatsApp.",
+    contactTitle: "Discuss your requirements", contactText: "Our sourcing and warehouse base is in Kashmar, Iran. Share the product, target quantity and destination, and our team will follow up through WhatsApp.",
     name: "Your name", company: "Company (optional)", quantity: "Target quantity", message: "Product details or destination",
     submit: "Send inquiry on WhatsApp", whatsapp: "Chat on WhatsApp", footer: "Iranian pistachio products • Direct business inquiries",
     back: "All products", notFound: "Product not found",
@@ -49,7 +49,7 @@ const copy: Record<Language, {
     qualityTitle: "الجودة والمواصفات", qualityText: "يمكن تحديد المواصفات حسب الصنف والحجم ونسبة التفتح والعيوب وخصائص اللب ومتطلبات سوق الوجهة. ويمكن تنسيق الفحص والاختبارات المخبرية عند الاتفاق على الطلب.",
     processTitle: "التوريد والتجهيز", processText: "نعمل مع مصادر توريد الفستق في إيران وننسق اختيار المنتج وفرزه وتجهيزه وفق المواصفات المتفق عليها وحجم الطلب.",
     packagingTitle: "التعبئة والشحن", packagingText: "يتم تأكيد نوع التعبئة والوزن الصافي والملصقات وشروط الشحن مع المشتري قبل إتمام الطلب.",
-    contactTitle: "ناقش متطلباتك معنا", contactText: "أرسل نوع المنتج والكمية المطلوبة وبلد الوجهة، وسيتواصل معك فريقنا عبر واتساب.",
+    contactTitle: "ناقش متطلباتك معنا", contactText: "يقع مقر التوريد والمستودع في كاشمر، إيران. أرسل نوع المنتج والكمية المطلوبة وبلد الوجهة، وسيتواصل معك فريقنا عبر واتساب.",
     name: "الاسم", company: "الشركة (اختياري)", quantity: "الكمية المطلوبة", message: "تفاصيل المنتج أو الوجهة",
     submit: "إرسال الطلب عبر واتساب", whatsapp: "تواصل عبر واتساب", footer: "منتجات الفستق الإيراني • استفسارات تجارية مباشرة",
     back: "جميع المنتجات", notFound: "المنتج غير موجود",
@@ -65,7 +65,7 @@ const copy: Record<Language, {
     qualityTitle: "Качество и спецификации", qualityText: "Параметры согласуются с учетом сорта, калибра, доли раскрытых орехов, дефектов, характеристик ядра и требований рынка назначения. Инспекцию и лабораторные испытания можно согласовать отдельно для заказа.",
     processTitle: "Закупка и подготовка", processText: "Мы работаем с поставками фисташек из Ирана и координируем подбор, сортировку и подготовку продукции согласно согласованной спецификации и объему заказа.",
     packagingTitle: "Упаковка и доставка", packagingText: "Тип упаковки, вес нетто, маркировка и условия отгрузки согласовываются с покупателем до подтверждения заказа.",
-    contactTitle: "Обсудим ваши требования", contactText: "Укажите продукт, необходимое количество и страну назначения. Наша команда свяжется с вами через WhatsApp.",
+    contactTitle: "Обсудим ваши требования", contactText: "База закупки и склад находятся в Кашмаре, Иран. Укажите продукт, необходимое количество и страну назначения. Наша команда свяжется с вами через WhatsApp.",
     name: "Ваше имя", company: "Компания (необязательно)", quantity: "Необходимое количество", message: "Детали продукта или страна назначения",
     submit: "Отправить запрос в WhatsApp", whatsapp: "Написать в WhatsApp", footer: "Иранские фисташки • Прямые деловые запросы",
     back: "Вся продукция", notFound: "Продукт не найден",
@@ -81,7 +81,7 @@ const copy: Record<Language, {
     qualityTitle: "质量与规格", qualityText: "产品规格可根据品种、粒度、开口率、缺陷、果仁特性及目的市场要求协商。订单确认后，可按约定协调检验和实验室检测。",
     processTitle: "采购与加工准备", processText: "我们对接伊朗开心果供应资源，并根据双方确认的规格和订单数量协调选货、分级与加工准备。",
     packagingTitle: "包装与运输", packagingText: "订单确认前，与买方确认包装方式、净重、标签和运输条款。",
-    contactTitle: "沟通您的采购需求", contactText: "请提供产品、目标数量和目的地，我们的团队将通过 WhatsApp 与您联系。",
+    contactTitle: "沟通您的采购需求", contactText: "我们的采购与仓储基地位于伊朗卡什马尔。请提供产品、目标数量和目的地，我们的团队将通过 WhatsApp 与您联系。",
     name: "姓名", company: "公司（选填）", quantity: "采购数量", message: "产品要求或目的地",
     submit: "通过 WhatsApp 发送询价", whatsapp: "WhatsApp 联系", footer: "伊朗开心果产品 • 商务直接咨询",
     back: "全部产品", notFound: "未找到该产品",
@@ -148,11 +148,11 @@ export default function ExportLandingPage({ language }: { language: Language }) 
     canonical.href = `${SITE_URL}${canonicalPath}`;
     const alternates = document.querySelectorAll('link[data-export-hreflang="true"]');
     alternates.forEach((item) => item.remove());
-    languages.forEach(({ code }) => {
+    [{ code: "fa" as const }, ...languages].forEach(({ code }) => {
       const link = document.createElement("link");
       link.rel = "alternate";
       link.hreflang = code;
-      link.href = `${SITE_URL}${product ? catalogPath(code, product.slug) : `/${code}/`}`;
+      link.href = `${SITE_URL}${product ? catalogPath(code, product.slug) : code === "fa" ? "/" : `/${code}/`}`;
       link.dataset.exportHreflang = "true";
       document.head.appendChild(link);
     });
@@ -177,6 +177,13 @@ export default function ExportLandingPage({ language }: { language: Language }) 
       `Quantity: ${quantity || "-"}`,
       `Details: ${message || "-"}`,
     ];
+    const analyticsWindow = window as Window & { gtag?: (...args: unknown[]) => void; dataLayer?: unknown[] };
+    const eventParams = { cta_type: "export-inquiry-form", page_path: window.location.pathname, page_title: document.title, language, product: product?.slug || "general" };
+    if (typeof analyticsWindow.gtag === "function") analyticsWindow.gtag("event", "whatsapp_click", eventParams);
+    else {
+      analyticsWindow.dataLayer = analyticsWindow.dataLayer || [];
+      analyticsWindow.dataLayer.push(["event", "whatsapp_click", eventParams]);
+    }
     window.location.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join("\n"))}`;
   }
 
@@ -252,7 +259,7 @@ export default function ExportLandingPage({ language }: { language: Language }) 
 
       <section id="contact" className="mx-auto max-w-7xl scroll-mt-20 px-4 py-12 md:px-6 md:py-16">
         <div className="grid overflow-hidden rounded-3xl bg-foreground-950 text-white md:grid-cols-2">
-          <div className="p-7 md:p-12"><p className="text-xs font-bold tracking-widest text-accent-400">PESTE ONLINE</p><h2 className="mt-4 text-3xl font-black">{t.contactTitle}</h2><p className="mt-4 text-sm leading-8 text-white/70">{t.contactText}</p><a href={`https://wa.me/${WHATSAPP_NUMBER}`} target="_blank" rel="noopener noreferrer" className="mt-8 inline-flex rounded-full bg-primary-500 px-6 py-3 font-bold text-white">{t.whatsapp}</a></div>
+          <div className="p-7 md:p-12"><p className="text-xs font-bold tracking-widest text-accent-400">PESTE ONLINE</p><h2 className="mt-4 text-3xl font-black">{t.contactTitle}</h2><p className="mt-4 text-sm leading-8 text-white/70">{t.contactText}</p><a data-cta-type="export-contact" href={`https://wa.me/${WHATSAPP_NUMBER}`} target="_blank" rel="noopener noreferrer" className="mt-8 inline-flex rounded-full bg-primary-500 px-6 py-3 font-bold text-white">{t.whatsapp}</a></div>
           <form onSubmit={submitInquiry} className="space-y-3 bg-white p-7 text-foreground-900 md:p-10">
             <input required value={name} onChange={(e) => setName(e.target.value)} placeholder={t.name} aria-label={t.name} className="w-full rounded-xl border border-background-300 px-4 py-3 text-sm outline-none focus:border-primary-500" />
             <input value={company} onChange={(e) => setCompany(e.target.value)} placeholder={t.company} aria-label={t.company} className="w-full rounded-xl border border-background-300 px-4 py-3 text-sm outline-none focus:border-primary-500" />

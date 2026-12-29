@@ -12,6 +12,7 @@ import {
   Instagram,
   Leaf,
   MessageCircle,
+  MapPin,
   Menu,
   X,
   Microscope,
@@ -326,6 +327,15 @@ export default function Home() {
             <Link to="/quality" className="inline-flex items-center gap-2 hover:text-[#75591f]">کنترل کیفیت <ArrowUpLeft size={14} /></Link>
             <Link to="/export-services" className="inline-flex items-center gap-2 hover:text-[#75591f]">خدمات صادرات <ArrowUpLeft size={14} /></Link>
           </div>
+        </div>
+      </section>
+
+      <section aria-label="اعتماد و زیرساخت تأمین" className="bg-white border-y border-[#e4ebe2]">
+        <div className="mx-auto grid max-w-[1440px] gap-4 px-5 py-10 sm:grid-cols-2 lg:grid-cols-4 md:px-10">
+          <div className="flex items-start gap-3 rounded-xl bg-[#f5f8f3] p-5"><Leaf className="mt-1 shrink-0 text-[#1d6245]" size={22}/><div><h3 className="font-black text-[#173b2d]">تأمین از کشاورزان خراسان</h3><p className="mt-2 text-xs leading-7 text-[#5d6f63]">تطبیق رقم، سایز و مشخصات سفارش با نیاز خریدار؛ ظرفیت و موجودی هر محموله پیش از تأیید بررسی می‌شود.</p></div></div>
+          <div className="flex items-start gap-3 rounded-xl bg-[#f5f8f3] p-5"><Microscope className="mt-1 shrink-0 text-[#1d6245]" size={22}/><div><h3 className="font-black text-[#173b2d]">آزمایش و کنترل کیفیت</h3><p className="mt-2 text-xs leading-7 text-[#5d6f63]">امکان آزمایش آفلاتوکسین در آزمایشگاه مرجعان خاتم تهران و ارائه گواهی مربوط به نمونه یا محموله آزمون‌شده.</p></div></div>
+          <div className="flex items-start gap-3 rounded-xl bg-[#f5f8f3] p-5"><PackageCheck className="mt-1 shrink-0 text-[#1d6245]" size={22}/><div><h3 className="font-black text-[#173b2d]">سورتینگ و بسته‌بندی</h3><p className="mt-2 text-xs leading-7 text-[#5d6f63]">بسته‌بندی فله، کیسه، کارتن و بسته‌بندی اختصاصی با برند خریدار، طبق توافق سفارش.</p></div></div>
+          <div className="flex items-start gap-3 rounded-xl bg-[#f5f8f3] p-5"><MapPin className="mt-1 shrink-0 text-[#1d6245]" size={22}/><div><h3 className="font-black text-[#173b2d]">انبار و پایگاه آماده‌سازی</h3><p className="mt-2 text-xs leading-7 text-[#5d6f63]">کاشمر، کیلومتر ۳ جاده کاشمر به خلیل‌آباد، ایران؛ امکان هماهنگی بررسی نمونه و مشخصات پیش از سفارش.</p></div></div>
         </div>
       </section>
 
