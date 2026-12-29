@@ -1,5 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
+import ts from "typescript";
 
 const SITE_URL = (process.env.VITE_SITE_URL || "https://www.pesteonline.com").replace(/\/+$/u, "");
 const OUTPUT = path.resolve("out");
@@ -139,6 +140,50 @@ async function getProducts(){
   return await response.json();
  }catch(error){console.warn(`SEO prerender: product query failed: ${error instanceof Error?error.message:String(error)}`);return [];}
 }
+async function loadMockArticleModule(filePath) {
+ const source = await fs.readFile(filePath, "utf8");
+ const javascript = ts.transpile(source, { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 });
+ const encoded = Buffer.from(javascript, "utf8").toString("base64");
+ return import(`data:text/javascript;base64,${encoded}`);
+}
+async function getArticles() {
+ const [newsModule, analysisModule] = await Promise.all([
+  loadMockArticleModule("src/mocks/newsArticles.ts"),
+  loadMockArticleModule("src/mocks/analysisArticles.ts"),
+ ]);
+ const records = [
+  ...(newsModule.allNewsArticles || []).map((article) => ({
+   slug: article.slug, title: article.title, excerpt: article.summary, content: article.content,
+   content_type: "news", published_at: null, author: article.source, meta_title: null,
+   meta_description: article.summary, canonical_url: null, is_indexable: true, cover_image: null,
+  })),
+  ...(analysisModule.allAnalysisArticles || []).map((article) => ({
+   slug: article.slug, title: `${article.analyst}: ${article.title}`, excerpt: article.content, content: article.content,
+   content_type: "analysis", published_at: null, author: article.analyst, meta_title: null,
+   meta_description: article.content.slice(0, 165), canonical_url: null, is_indexable: true, cover_image: null,
+  })),
+ ];
+ await loadEnv();
+ const url = process.env.VITE_PUBLIC_SUPABASE_URL, key = process.env.VITE_PUBLIC_SUPABASE_ANON_KEY;
+ if (url && key) {
+  try {
+   const endpoint = new URL("/rest/v1/admin_articles", url);
+   endpoint.searchParams.set("select", "slug,title,excerpt,content,cover_image,content_type,meta_title,meta_description,canonical_url,is_indexable,published_at,created_at,updated_at");
+   endpoint.searchParams.set("status", "eq.published");
+   endpoint.searchParams.set("order", "published_at.desc");
+   endpoint.searchParams.set("limit", "1000");
+   const response = await fetch(endpoint, { headers: { apikey: key, Authorization: `Bearer ${key}`, Accept: "application/json" }, signal: AbortSignal.timeout(15000) });
+   if (!response.ok) throw new Error(`Supabase returned ${response.status} ${response.statusText}`);
+   const databaseRecords = await response.json();
+   const bySlug = new Map(records.map((article) => [article.slug, article]));
+   for (const article of databaseRecords) bySlug.set(article.slug, article);
+   return [...bySlug.values()];
+  } catch (error) {
+   console.warn(`SEO prerender: database articles could not be loaded: ${error instanceof Error ? error.message : String(error)}`);
+  }
+ }
+ return records;
+}
 async function writeRoute(baseHtml,route,config){
  const file=route==="/"?path.join(OUTPUT,"index.html"):path.join(OUTPUT,route.replace(/^\/+|\/+$/gu,""),"index.html");
  await fs.mkdir(path.dirname(file),{recursive:true});await fs.writeFile(file,buildHtml(baseHtml,config),"utf8");return file;
@@ -275,5 +320,22 @@ for (const language of languages) {
  }
 }
 
+const articles = await getArticles();
+for (const article of articles) {
+ const slug = String(article.slug || "").trim();
+ if (!slug) continue;
+ const route = `/articles/${encodeURIComponent(slug)}/`;
+ const title = article.meta_title || `${article.title} | Peste Online`;
+ const description = String(article.meta_description || article.excerpt || article.title || "").slice(0, 300);
+ const content = String(article.content || article.excerpt || "");
+ const paragraphs = content.split(/\\n\\s*\\n/u).filter(Boolean);
+ const image = article.cover_image || firstCatalogImage;
+ const canonical = article.canonical_url && /^https?:\\/\\/(?:www\\.)?pesteonline\\.com(?:\\/|$)/iu.test(article.canonical_url)
+  ? absolute(new URL(article.canonical_url).pathname)
+  : absolute(route);
+ const body = `<main lang="fa" dir="rtl"><nav><a href="/">صفحه اصلی</a> · <a href="/news/">اخبار و مقالات</a> · <span>${escapeHtml(article.title)}</span></nav><header><p>PESTE ONLINE · KNOWLEDGE & MARKET UPDATES</p><h1>${escapeHtml(article.title)}</h1><p>${escapeHtml(article.excerpt || description)}</p></header>${image ? `<img src="${escapeHtml(optimizedImage(image))}" alt="${escapeHtml(article.title)}" width="1200" height="800" fetchpriority="high" decoding="async">` : ""}<article><h2>${escapeHtml(article.title)}</h2>${paragraphs.map((paragraph) => `<p>${escapeHtml(paragraph)}</p>`).join("")}</article><footer><a href="https://wa.me/989300299373">برای استعلام عمده با ما تماس بگیرید</a></footer></main>`;
+ const schema = {"@context":"https://schema.org","@graph":[{"@type":article.content_type === "news" ? "NewsArticle" : "Article","headline":article.title,"description":description,"image":image ? [image] : undefined,"datePublished":article.published_at || undefined,"author":{"@type":"Organization","name":article.author || "Peste Online Editorial"},"publisher":{"@type":"Organization","name":"Peste Online","url":SITE_URL},"mainEntityOfPage":canonical,"url":canonical},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"صفحه اصلی","item":absolute("/")},{"@type":"ListItem","position":2,"name":"اخبار و مقالات","item":absolute("/news/")},{"@type":"ListItem","position":3,"name":article.title,"item":canonical}]}]};
+ generated.push(await writeRoute(baseHtml,route,{title,description,language:"fa",canonical,body,image,structuredData:schema,alternates:"",data:{type:"article",slug},preserveSnapshot:true}));
+}
 await fs.rm(path.join(OUTPUT,".vite"),{recursive:true,force:true});
 console.log(`SEO prerender: ${generated.length} route snapshots generated for ${products.length} active products across ${languages.length} languages.`);
