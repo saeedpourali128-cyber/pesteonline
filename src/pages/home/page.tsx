@@ -12,6 +12,7 @@ import {
   Instagram,
   Leaf,
   MessageCircle,
+  MapPin,
   Menu,
   X,
   Microscope,
