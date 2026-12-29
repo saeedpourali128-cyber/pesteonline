@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
+import FloatingWhatsApp from "@/components/FloatingWhatsApp";
 import { supabase } from "@/lib/supabase";
 import {
   DEFAULT_SITE_DESIGN,
@@ -40,6 +41,29 @@ export default function SiteDesignRuntime({ children }: { children: ReactNode })
   }, [reload]);
 
   useEffect(() => {
+    const trackWhatsAppClick = (event: MouseEvent) => {
+      const target = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('a[href*="wa.me/"]') : null;
+      if (!target) return;
+      const params = {
+        link_url: target.href,
+        link_text: (target.innerText || target.getAttribute("aria-label") || "WhatsApp").trim().slice(0, 100),
+        cta_type: target.dataset.ctaType || "whatsapp_link",
+        page_path: window.location.pathname,
+        page_title: document.title,
+        language: document.documentElement.lang || "unknown",
+      };
+      const analyticsWindow = window as Window & { gtag?: (...args: unknown[]) => void; dataLayer?: unknown[] };
+      if (typeof analyticsWindow.gtag === "function") analyticsWindow.gtag("event", "whatsapp_click", params);
+      else {
+        analyticsWindow.dataLayer = analyticsWindow.dataLayer || [];
+        analyticsWindow.dataLayer.push(["event", "whatsapp_click", params]);
+      }
+    };
+    document.addEventListener("click", trackWhatsAppClick, true);
+    return () => document.removeEventListener("click", trackWhatsAppClick, true);
+  }, []);
+
+  useEffect(() => {
     const handleUpdate = (event: Event) => {
       const next = normalizeSiteDesign(
         (event as CustomEvent<SiteDesignSettings>).detail,
@@ -55,6 +79,7 @@ export default function SiteDesignRuntime({ children }: { children: ReactNode })
   return (
     <SiteDesignContext.Provider value={{ design, loading, reload }}>
       {children}
+      <FloatingWhatsApp />
     </SiteDesignContext.Provider>
   );
 }
