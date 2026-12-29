@@ -84,7 +84,9 @@ function databaseToDisplay(article: ArticleRecord): DisplayArticle {
     content: article.content ?? "",
     coverImage: article.cover_image,
     contentType: article.content_type,
-    publishedLabel: formatPersianDate(article.published_at ?? article.created_at),
+    publishedLabel: article.slug.startsWith("en-")
+      ? new Intl.DateTimeFormat("en-GB", { year: "numeric", month: "long", day: "numeric" }).format(new Date(article.published_at ?? article.created_at))
+      : formatPersianDate(article.published_at ?? article.created_at),
     publishedIso: article.published_at ?? article.created_at,
     author: "تحریریه PesteOnline",
     metaTitle: article.meta_title || `${article.title} | PesteOnline`,
@@ -148,6 +150,7 @@ function getBuiltInArticle(slug: string): DisplayArticle | null {
       metaDescription: analysis.content.slice(0, 165),
       canonicalUrl: `${SITE_URL}/articles/${encodeURIComponent(analysis.slug)}`,
       isIndexable: true,
+      language: "fa",
     };
   }
 
