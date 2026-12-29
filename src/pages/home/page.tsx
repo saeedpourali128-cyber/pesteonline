@@ -107,10 +107,10 @@ export default function Home() {
     document.querySelectorAll('link[data-home-hreflang="true"]').forEach((item) => item.remove());
     ([["fa", "/"], ["en", "/en"], ["ar", "/ar"], ["ru", "/ru"], ["zh", "/zh"]] as const).forEach(([code, route]) => {
       const link = document.createElement("link"); link.rel = "alternate"; link.hreflang = code;
-      link.href = "https://www.pesteonline.com" + route; link.dataset.homeHreflang = "true"; document.head.appendChild(link);
+      link.href = "https://www.pesteonline.com" + (route === "/" ? "/" : route + "/"); link.dataset.homeHreflang = "true"; document.head.appendChild(link);
     });
     const fallback = document.createElement("link"); fallback.rel = "alternate"; fallback.hreflang = "x-default";
-    fallback.href = "https://www.pesteonline.com/en"; fallback.dataset.homeHreflang = "true"; document.head.appendChild(fallback);
+    fallback.href = "https://www.pesteonline.com/en/"; fallback.dataset.homeHreflang = "true"; document.head.appendChild(fallback);
     return () => document.querySelectorAll('link[data-home-hreflang="true"]').forEach((item) => item.remove());
   }, []);
 
