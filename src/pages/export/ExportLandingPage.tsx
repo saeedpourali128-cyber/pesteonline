@@ -177,6 +177,13 @@ export default function ExportLandingPage({ language }: { language: Language }) 
       `Quantity: ${quantity || "-"}`,
       `Details: ${message || "-"}`,
     ];
+    const analyticsWindow = window as Window & { gtag?: (...args: unknown[]) => void; dataLayer?: unknown[] };
+    const eventParams = { cta_type: "export-inquiry-form", page_path: window.location.pathname, page_title: document.title, language, product: product?.slug || "general" };
+    if (typeof analyticsWindow.gtag === "function") analyticsWindow.gtag("event", "whatsapp_click", eventParams);
+    else {
+      analyticsWindow.dataLayer = analyticsWindow.dataLayer || [];
+      analyticsWindow.dataLayer.push(["event", "whatsapp_click", eventParams]);
+    }
     window.location.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join("\n"))}`;
   }
 
@@ -252,7 +259,7 @@ export default function ExportLandingPage({ language }: { language: Language }) 
 
       <section id="contact" className="mx-auto max-w-7xl scroll-mt-20 px-4 py-12 md:px-6 md:py-16">
         <div className="grid overflow-hidden rounded-3xl bg-foreground-950 text-white md:grid-cols-2">
-          <div className="p-7 md:p-12"><p className="text-xs font-bold tracking-widest text-accent-400">PESTE ONLINE</p><h2 className="mt-4 text-3xl font-black">{t.contactTitle}</h2><p className="mt-4 text-sm leading-8 text-white/70">{t.contactText}</p><a href={`https://wa.me/${WHATSAPP_NUMBER}`} target="_blank" rel="noopener noreferrer" className="mt-8 inline-flex rounded-full bg-primary-500 px-6 py-3 font-bold text-white">{t.whatsapp}</a></div>
+          <div className="p-7 md:p-12"><p className="text-xs font-bold tracking-widest text-accent-400">PESTE ONLINE</p><h2 className="mt-4 text-3xl font-black">{t.contactTitle}</h2><p className="mt-4 text-sm leading-8 text-white/70">{t.contactText}</p><a data-cta-type="export-contact" href={`https://wa.me/${WHATSAPP_NUMBER}`} target="_blank" rel="noopener noreferrer" className="mt-8 inline-flex rounded-full bg-primary-500 px-6 py-3 font-bold text-white">{t.whatsapp}</a></div>
           <form onSubmit={submitInquiry} className="space-y-3 bg-white p-7 text-foreground-900 md:p-10">
             <input required value={name} onChange={(e) => setName(e.target.value)} placeholder={t.name} aria-label={t.name} className="w-full rounded-xl border border-background-300 px-4 py-3 text-sm outline-none focus:border-primary-500" />
             <input value={company} onChange={(e) => setCompany(e.target.value)} placeholder={t.company} aria-label={t.company} className="w-full rounded-xl border border-background-300 px-4 py-3 text-sm outline-none focus:border-primary-500" />
