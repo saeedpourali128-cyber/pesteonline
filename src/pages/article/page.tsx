@@ -60,7 +60,7 @@ function normalizeCanonical(
   slug: string,
 ): string {
   const fallback =
-    `${SITE_URL}/articles/${encodeURIComponent(slug)}`;
+    `${SITE_URL}/articles/${encodeURIComponent(slug)}/`;
 
   if (!customUrl) return fallback;
 
