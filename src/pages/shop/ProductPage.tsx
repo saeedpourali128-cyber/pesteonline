@@ -98,6 +98,7 @@ export default function ProductPage({languageOverride}:{languageOverride?:Catalo
  if(error||!product)return <main dir={dir} className="grid min-h-screen place-items-center bg-[#f7faf7] p-6 text-[#173c2d]"><div className="text-center"><h1 className="text-2xl font-black">{t.notFound}</h1><p className="mt-2 text-sm text-[#789084]">{error}</p><Link to={catalogPath(language)} className="mt-5 inline-block font-bold text-[#168052]">{t.back}</Link></div></main>;
  const images=Array.from(new Set([product.cover_image,...(product.gallery_urls||[])].filter((value):value is string=>Boolean(value))));
  const narrative=productNarrative(language,product.category);
+ const title=localizedProductName(language,product.category,product.name);
  const quoteMessages: Record<CatalogLanguage,string> = {
   fa: "سلام، برای استعلام قیمت عمده "+title+" پیام می‌دهم. لطفاً سایزها، مشخصات، درصد خندانی/دهان‌بستگی، نوع بسته‌بندی و قیمت را اعلام کنید.\nمقدار موردنیاز:\nکشور مقصد:",
   en: "Hello, I am interested in wholesale "+title+". Please share available sizes, specifications, open/closed-shell ratio, packaging options and quotation.\nRequired quantity:\nDestination country:",
@@ -131,7 +132,6 @@ export default function ProductPage({languageOverride}:{languageOverride?:Catalo
   zh:{title:"询价时请提供哪些信息？",items:["所需品种及产品形态","目标粒度和质量指标","订购数量及包装要求","目的国家和期望交货时间"]}
  };
  const checklist=buyerChecklist[language];
- const title=localizedProductName(language,product.category,product.name);
  return <main dir={dir} lang={language} className="min-h-screen bg-[#f7faf7] text-[#122b24]">
   <header className="sticky top-0 z-30 border-b border-[#e1ebe4] bg-white/95 backdrop-blur"><div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-4">
    <Link to={catalogHomePath(language)} className="text-xl font-black text-[#123b2d]">PESTE<span className="text-[#20865c]">ONLINE</span></Link>
