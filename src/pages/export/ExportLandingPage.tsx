@@ -138,7 +138,7 @@ export default function ExportLandingPage({ language }: { language: Language }) 
       document.head.appendChild(meta);
     }
     meta.setAttribute("content", description);
-    const canonicalPath = product ? catalogPath(language, product.slug) : `/${language}`;
+    const canonicalPath = product ? catalogPath(language, product.slug) : `/${language}/`;
     let canonical = document.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
     if (!canonical) {
       canonical = document.createElement("link");
@@ -152,7 +152,7 @@ export default function ExportLandingPage({ language }: { language: Language }) 
       const link = document.createElement("link");
       link.rel = "alternate";
       link.hreflang = code;
-      link.href = `${SITE_URL}${product ? catalogPath(code, product.slug) : `/${code}`}`;
+      link.href = `${SITE_URL}${product ? catalogPath(code, product.slug) : `/${code}/`}`;
       link.dataset.exportHreflang = "true";
       document.head.appendChild(link);
     });
