@@ -213,5 +213,56 @@ for(const product of products){
   generated.push(await writeRoute(baseHtml,route,{title:name+" | Peste Online",description,language,canonical:absolute(route),body,image:optimizedImage(images[0]),imageSizes:"(min-width: 1024px) 50vw, 100vw",structuredData:schema,alternates:alternateLinks((lang)=>catalogPath(lang,slug)),data:{type:"product",product},modulePreloads:productModulePreloads,preserveSnapshot:true}));
  }
 }
+
+const corporateSeo = {
+ fa: {
+  about:["درباره Peste Online | تأمین‌کننده عمده پسته ایرانی","تأمین‌کننده مستقل پسته ایرانی در کاشمر با خرید مستقیم از کشاورزان خراسان.","Peste Online یک کسب‌وکار مستقل در زمینه تأمین و تجارت عمده پسته ایرانی است. انبار و فعالیت مجموعه در کاشمر قرار دارد. تأمین مستقیماً از کشاورزان منطقه خراسان انجام می‌شود. ظرفیت تأمین هر یک از چهار رقم فندقی، اکبری، احمدآقایی و کله‌قوچی تا ۱۰۰ تن در ماه است."],
+  quality:["کنترل کیفیت و آزمایش آفلاتوکسین پسته ایرانی | Peste Online","بررسی نمونه و هماهنگی آزمایش آفلاتوکسین پسته ایرانی پیش از ارسال.","پسته با پوست به‌صورت خام یا شور و بر اساس سایز، درصد خندانی و دهان‌بستگی قابل سفارش است. آزمایش آفلاتوکسین در آزمایشگاه مرجعان خاتم تهران انجام می‌شود و گواهی آزمایش محموله ارائه می‌شود."],
+  sourcing:["تأمین مستقیم پسته از خراسان | Peste Online","تأمین عمده پسته فندقی، اکبری، احمدآقایی و کله‌قوچی از کشاورزان خراسان.","تأمین مستقیماً از کشاورزان خراسان انجام می‌شود. ظرفیت هر یک از چهار رقم اصلی تا ۱۰۰ تن در ماه است. انواع مغز شامل دست‌شکن، دستگاه‌شکن، گندمی، لپه و کالک (مغز سبز) در گریدهای رنگی مختلف قابل سفارش است."],
+  "export-services":["بسته‌بندی و هماهنگی صادرات پسته ایرانی | Peste Online","بسته‌بندی عمده و اختصاصی پسته ایرانی و هماهنگی امور صادرات.","بسته‌بندی در کیسه فله، کیسه، کارتن و بسته‌بندی اختصاصی با برند خریدار (Private Label) قابل هماهنگی است. امور گمرکی از طریق شرکت حمل‌ونقل همکار انجام می‌شود."],
+  contact:["تماس با تأمین‌کننده عمده پسته ایرانی | Peste Online","تماس برای استعلام عمده پسته و مغز پسته ایرانی از کاشمر، ایران.","واتساپ: +98 930 029 9373. ایمیل: saeedpourali128@gmail.com. نشانی: کاشمر، کیلومتر ۳ جاده کاشمر به خلیل‌آباد، ایران. برای استعلام، نوع محصول، سایز، حجم و کشور مقصد را ارسال کنید."]
+ },
+ en: {
+  about:["About Peste Online | Iranian Pistachio Wholesale Supplier","Independent Iranian pistachio sourcing and trading business based in Kashmar, sourcing directly from Khorasan farmers.","Peste Online is an independent wholesale Iranian pistachio sourcing and trading business based in Kashmar, Iran. We source directly from farmers in Khorasan. Monthly supply capacity is up to 100 metric tons for each of the four main varieties: Fandoghi, Akbari, Ahmad Aghaei and Kaleh Ghouchi."],
+  quality:["Pistachio Quality Control & Aflatoxin Testing | Peste Online","Sample review, lot specifications and coordinated aflatoxin laboratory testing before shipment.","In-shell pistachios can be supplied raw or salted, with size grades and open-shell/closed-shell ratios agreed against the buyer specification. Aflatoxin testing is conducted by Marja'an Khatam reference laboratory in Tehran, and a laboratory certificate is provided for the tested lot."],
+  sourcing:["Iranian Pistachio Sourcing from Khorasan | Peste Online","Direct sourcing of Fandoghi, Akbari, Ahmad Aghaei and Kaleh Ghouchi pistachios from Khorasan farmers.","We source directly from farmers in Khorasan. Monthly supply capacity is up to 100 metric tons for each of the four main varieties. Kernel options include hand-cracked, machine-cracked, broken wheat-grade, split kernels and green kernels (Kaalak), with different color grades."],
+  "export-services":["Iranian Pistachio Export Packaging & Coordination | Peste Online","Bulk and private-label packaging, order preparation and export coordination.","Packaging can be arranged in bulk bags, bags, cartons and buyer-branded private-label formats. Customs procedures are coordinated through a partner logistics company."],
+  contact:["Contact Peste Online | Iranian Pistachio Wholesale","Contact our Kashmar, Iran team for wholesale Iranian pistachios and kernels.","WhatsApp: +98 930 029 9373. Email: saeedpourali128@gmail.com. Address: 3 km on Kashmar–Khalilabad Road, Kashmar, Iran. Please share the variety, size, required quantity and destination country."]
+ },
+ ar: {
+  about:["من نحن | Peste Online لتوريد الفستق الإيراني بالجملة","شركة مستقلة لتوريد الفستق الإيراني في كاشمر مع الشراء المباشر من مزارعي خراسان.","Peste Online شركة مستقلة لتوريد وتجارة الفستق الإيراني بالجملة ومقرها كاشمر. يتم التوريد مباشرة من مزارعي خراسان، وتصل القدرة إلى 100 طن شهريًا لكل صنف من الأصناف الأربعة الرئيسية: فندقي وأكبري وأحمد آقايي وكله قوچي."],
+  quality:["مراقبة جودة الفستق وفحص الأفلاتوكسين | Peste Online","مراجعة العينات وتنسيق الفحص المخبري للأفلاتوكسين قبل الإرسال.","يتوفر الفستق بقشره نيئًا أو مملحًا، مع الاتفاق على الحجم ونسبة الحبات المفتوحة والمغلقة. يُجرى فحص الأفلاتوكسين في مختبر مرجعان خاتم المرجعي في طهران، وتُقدم شهادة المختبر للشحنة التي تم فحصها."],
+  sourcing:["توريد الفستق الإيراني مباشرة من خراسان | Peste Online","توريد أصناف فندقي وأكبري وأحمد آقايي وكله قوچي مباشرة من مزارعي خراسان.","يتم التوريد مباشرة من مزارعي خراسان، بقدرة تصل إلى 100 طن شهريًا لكل صنف من الأصناف الأربعة الرئيسية. تشمل أنواع اللب: المقشور يدويًا وآليًا، والمكسر، والمجروش، واللب الأخضر كالاك بدرجات لونية مختلفة."],
+  "export-services":["تعبئة وتنسيق تصدير الفستق الإيراني | Peste Online","تعبئة بالجملة وتعبئة بعلامة المشتري وتجهيز الطلبات وتنسيق التصدير.","يمكن ترتيب التعبئة في أكياس سائبة وأكياس وكراتين وتعبئة خاصة بعلامة المشتري. تُنسق الإجراءات الجمركية عبر شركة نقل شريكة."],
+  contact:["اتصل بـ Peste Online | توريد الفستق الإيراني بالجملة","تواصل معنا في كاشمر، إيران للاستفسار عن الفستق ولب الفستق بالجملة.","واتساب: +98 930 029 9373. البريد: saeedpourali128@gmail.com. العنوان: كاشمر، الكيلومتر 3 على طريق كاشمر إلى خليل آباد، إيران."]
+ },
+ ru: {
+  about:["О Peste Online | Иранские фисташки оптом","Независимый поставщик иранских фисташек из Кашмара с прямыми закупками у фермеров Хорасана.","Peste Online — независимая компания по оптовым поставкам иранских фисташек из Кашмара. Мы закупаем продукцию напрямую у фермеров Хорасана. Мощность поставок — до 100 тонн в месяц для каждого из четырех основных сортов: Фандоги, Акбари, Ахмад-Акаи и Калле-Гучи."],
+  quality:["Контроль качества и анализ афлатоксина | Peste Online","Проверка образцов и организация лабораторного анализа афлатоксина до отгрузки.","Фисташки в скорлупе доступны сырыми или солеными; калибр и доля раскрытых и закрытых орехов согласуются с покупателем. Анализ афлатоксина проводит референсная лаборатория Marja'an Khatam в Тегеране; для проверенной партии предоставляется сертификат."],
+  sourcing:["Поставки иранских фисташек из Хорасана | Peste Online","Прямые закупки Фандоги, Акбари, Ахмад-Акаи и Калле-Гучи у фермеров Хорасана.","Мы закупаем фисташки напрямую у фермеров Хорасана. Мощность — до 100 тонн в месяц для каждого из четырех основных сортов. Варианты ядра: ручной и машинный раскол, дробленое ядро, половинки и зеленое ядро Калак разных цветовых категорий."],
+  "export-services":["Упаковка и экспортная координация иранских фисташек | Peste Online","Оптовая и фирменная упаковка, подготовка заказов и координация экспорта.","Доступна упаковка в мешки навалом, мешки, коробки и индивидуальная упаковка под брендом покупателя. Таможенные процедуры координируются через партнерскую транспортную компанию."],
+  contact:["Контакты Peste Online | Иранские фисташки оптом","Свяжитесь с нашей командой в Кашмаре по вопросам оптовых поставок.","WhatsApp: +98 930 029 9373. Email: saeedpourali128@gmail.com. Адрес: Кашмар, 3-й км дороги Кашмар–Халил-Абад, Иран."]
+ },
+ zh: {
+  about:["关于 Peste Online | 伊朗开心果批发供应","位于伊朗卡什马尔的独立开心果供应企业，直接从呼罗珊农户采购。","Peste Online 是一家位于伊朗卡什马尔的独立开心果批发供应与贸易企业，直接从呼罗珊地区农户采购。四个主要品种——圆粒、阿克巴里、艾哈迈德阿盖伊和卡莱古奇——每个品种月供应能力最高可达100公吨。"],
+  quality:["开心果质量控制与黄曲霉毒素检测 | Peste Online","提供样品核验、批次规格确认，并协调发货前的黄曲霉毒素实验室检测。","带壳开心果可供应生果或盐焗产品，粒度、开口率和闭口率按买方规格协商。黄曲霉毒素检测由德黑兰 Marja'an Khatam 参考实验室进行，并向买方提供该批次的实验室检测证明。"],
+  sourcing:["呼罗珊伊朗开心果直接采购 | Peste Online","直接从伊朗呼罗珊农户采购四种主要伊朗开心果。","我们直接从呼罗珊农户采购。四个主要品种每个品种月供应能力最高可达100公吨。果仁类型包括手工开壳、机器开壳、碎仁、半仁及绿色果仁 Kaalak，并可按不同颜色等级供应。"],
+  "export-services":["伊朗开心果出口包装与协调 | Peste Online","提供散装袋、纸箱及买方品牌包装，并协调出口流程。","可按订单安排散装袋、袋装、纸箱及买方自有品牌包装。海关手续通过合作物流公司协调。"],
+  contact:["联系 Peste Online | 伊朗开心果批发","联系位于伊朗卡什马尔的团队，咨询开心果及果仁批发供应。","WhatsApp：+98 930 029 9373。邮箱：saeedpourali128@gmail.com。地址：伊朗卡什马尔，卡什马尔至哈利勒阿巴德公路3公里处。"]
+ }
+};
+const corporateSlugs = {about:"about",quality:"quality",sourcing:"sourcing", "export-services":"export-services", contact:"contact"};
+const languageHome = {fa:"صفحه اصلی",en:"Home",ar:"الرئيسية",ru:"Главная",zh:"首页"};
+for (const language of languages) {
+ const copy=localized[language];
+ for (const section of ["about","quality","sourcing","export-services","contact"]) {
+  const values=corporateSeo[language][section];
+  const route=(language==="fa"?"":"/"+language)+"/"+corporateSlugs[section];
+  const body='<main lang="'+language+'" dir="'+copy.dir+'"><nav><a href="'+(language==="fa"?"/":"/"+language)+'">'+languageHome[language]+'</a> · <a href="'+route+'">'+escapeHtml(values[0])+'</a> · <a href="'+catalogPath(language)+'">'+escapeHtml(copy.catalog)+'</a></nav><header><p>PESTE ONLINE · IRANIAN PISTACHIO WHOLESALE</p><h1>'+escapeHtml(values[0])+'</h1><p>'+escapeHtml(values[1])+'</p></header><section><h2>'+escapeHtml(values[0])+'</h2><p>'+escapeHtml(values[2])+'</p></section><section><h2>'+escapeHtml(copy.catalog)+'</h2><ul>'+products.map(p=>'<li><a href="'+escapeHtml(catalogPath(language,p.slug))+'">'+escapeHtml(localizedName(p,language))+'</a></li>').join("")+'</ul></section><footer><a href="https://wa.me/989300299373">WhatsApp: +98 930 029 9373</a> · <a href="mailto:saeedpourali128@gmail.com">saeedpourali128@gmail.com</a></footer></main>';
+  const schema={"@context":"https://schema.org","@type":"WebPage","name":values[0],"description":values[1],"url":absolute(route),"inLanguage":language,"isPartOf":{"@type":"WebSite","name":"Peste Online","url":SITE_URL}};
+  generated.push(await writeRoute(baseHtml,route,{title:values[0],description:values[1],language,canonical:absolute(route),body,image:firstCatalogImage,structuredData:schema,alternates:alternateLinks(lang=>(lang==="fa"?"":"/"+lang)+"/"+corporateSlugs[section]),imageSizes:"(min-width: 1024px) 50vw, 100vw",preserveSnapshot:true}));
+ }
+}
+
 await fs.rm(path.join(OUTPUT,".vite"),{recursive:true,force:true});
 console.log(`SEO prerender: ${generated.length} route snapshots generated for ${products.length} active products across ${languages.length} languages.`);
