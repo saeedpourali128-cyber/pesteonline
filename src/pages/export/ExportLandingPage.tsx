@@ -158,7 +158,7 @@ export default function ExportLandingPage({ language }: { language: Language }) 
     });
     const xDefault = document.createElement("link");
     xDefault.rel = "alternate"; xDefault.hreflang = "x-default";
-    xDefault.href = `${SITE_URL}${product ? catalogPath("en", product.slug) : "/en"}`;
+    xDefault.href = `${SITE_URL}${product ? catalogPath("en", product.slug) : "/en/"}`;
     xDefault.dataset.exportHreflang = "true"; document.head.appendChild(xDefault);
     return () => {
       document.documentElement.lang = "fa";
