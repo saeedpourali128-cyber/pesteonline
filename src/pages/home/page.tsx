@@ -376,6 +376,21 @@ export default function Home() {
         </div>
       </section>
 
+      <section className="border-t border-[#e5e9e1] bg-white px-5 py-14 md:px-10">
+        <div className="mx-auto max-w-[1440px]">
+          <p className="text-[10px] font-black tracking-[.25em] text-[#28704e]">EXPORT MARKETS</p>
+          <h2 className="mt-3 text-2xl font-black text-[#17372b] md:text-3xl">صفحات اختصاصی بازارهای هدف صادرات</h2>
+          <p className="mt-3 max-w-3xl text-sm leading-8 text-[#64736a]">اطلاعات تأمین، مشخصات محصول و الزامات بررسی سفارش برای خریداران کشورهای مختلف.</p>
+          <div className="mt-6 flex flex-wrap gap-3 text-sm font-bold">
+            <Link to="/ru/markets/russia/" className="rounded-full border border-[#d4ddd2] px-5 py-3 hover:border-[#28704e]">روسیه</Link>
+            <Link to="/markets/turkey/" className="rounded-full border border-[#d4ddd2] px-5 py-3 hover:border-[#28704e]">ترکیه</Link>
+            <Link to="/zh/markets/china/" className="rounded-full border border-[#d4ddd2] px-5 py-3 hover:border-[#28704e]">چین</Link>
+            <Link to="/en/markets/india/" className="rounded-full border border-[#d4ddd2] px-5 py-3 hover:border-[#28704e]">هند</Link>
+            <Link to="/en/markets/europe/" className="rounded-full border border-[#d4ddd2] px-5 py-3 hover:border-[#28704e]">اروپا</Link>
+          </div>
+        </div>
+      </section>
+
       <footer className="bg-[#102d23] text-white/70">
         <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-8 px-5 py-10 md:px-10">
           <div><span className="text-xl font-black tracking-[-.06em] text-white">PESTE<span className="text-[#8eae88]">ONLINE</span></span><p className="mt-2 text-[10px] tracking-wide text-white/60">Iranian Pistachio Supply • Wholesale & Export</p></div>

@@ -12,6 +12,7 @@ const staticPaths = [
   "/", "/shop", "/news",
   "/about", "/quality", "/sourcing", "/export-services", "/contact",
   "/en", "/ar", "/ru", "/zh",
+  "/ru/markets/russia", "/markets/turkey", "/zh/markets/china", "/en/markets/india", "/en/markets/europe",
   "/en/shop", "/ar/shop", "/ru/shop", "/zh/shop",
   "/en/about", "/ar/about", "/ru/about", "/zh/about",
   "/en/quality", "/ar/quality", "/ru/quality", "/zh/quality",
