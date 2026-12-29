@@ -14,7 +14,8 @@ function currentLanguage() {
 }
 
 export default function FloatingWhatsApp() {
-  const language = currentLanguage();
+  if (typeof window !== "undefined" && window.location.pathname.startsWith("/admin")) return null;
+  const language = typeof window === "undefined" ? "fa" : currentLanguage();
   const copy = COPY[language];
   const href = "https://wa.me/989300299373?text=" + encodeURIComponent(copy.message);
 
