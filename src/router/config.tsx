@@ -5,6 +5,7 @@ import Home from "../pages/home/page";
 import { catalogPath, type CatalogLanguage } from "@/lib/catalogLocale";
 
 const ExportLandingPage = lazy(() => import("../pages/export/ExportLandingPage"));
+const MarketLandingPage = lazy(() => import("../pages/markets/MarketLandingPage"));
 const CorporatePage = lazy(() => import("../pages/company/CorporatePage"));
 const corporateSections = ["about", "quality", "sourcing", "export", "contact"] as const;
 const corporatePath = { about: "about", quality: "quality", sourcing: "sourcing", export: "export-services", contact: "contact" } as const;
@@ -41,6 +42,11 @@ const routes: RouteObject[] = [
     path: `/${language}/${corporatePath[section]}`,
     element: <Suspense fallback={<div className="flex min-h-[45vh] items-center justify-center" role="status">Loading...</div>}><CorporatePage language={language} section={section} /></Suspense>,
   }))),
+  { path: "/ru/markets/russia", element: <Suspense fallback={<div className="flex min-h-[45vh] items-center justify-center" role="status">Загрузка...</div>}><MarketLandingPage market="russia" /></Suspense> },
+  { path: "/markets/turkey", element: <Suspense fallback={<div className="flex min-h-[45vh] items-center justify-center" role="status">Yükleniyor...</div>}><MarketLandingPage market="turkey" /></Suspense> },
+  { path: "/zh/markets/china", element: <Suspense fallback={<div className="flex min-h-[45vh] items-center justify-center" role="status">加载中...</div>}><MarketLandingPage market="china" /></Suspense> },
+  { path: "/en/markets/india", element: <Suspense fallback={<div className="flex min-h-[45vh] items-center justify-center" role="status">Loading...</div>}><MarketLandingPage market="india" /></Suspense> },
+  { path: "/en/markets/europe", element: <Suspense fallback={<div className="flex min-h-[45vh] items-center justify-center" role="status">Loading...</div>}><MarketLandingPage market="europe" /></Suspense> },
   { path: "/akbari", element: <Navigate to="/shop/akbari" replace /> },
   { path: "/ahmad-aghaei", element: <Navigate to="/shop/ahmad-aghaei" replace /> },
   { path: "/fandoghi", element: <Navigate to="/shop/fandoghi" replace /> },
