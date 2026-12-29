@@ -187,6 +187,17 @@ const homeBody=`<main lang="fa" dir="rtl"><nav><a href="/">Peste Online</a> · <
 const homeSchema={"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":homeTitle,"description":localized.fa.homeIntro,"url":absolute("/"),"inLanguage":"fa"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"صفحه اصلی","item":absolute("/") }]}]};
 generated.push(await writeRoute(baseHtml,"/",{title:homeTitle,description:localized.fa.homeIntro,language:"fa",canonical:absolute("/"),body:homeBody,image:firstCatalogImage,structuredData:homeSchema,imageSizes:"100vw",alternates:alternateLinks((lang)=>lang==="fa"?"/":"/"+lang)}));
 
+// Generate a distinct crawlable homepage for every non-default language.
+for (const language of languages.filter((item) => item !== "fa")) {
+ const copy = localized[language];
+ const route = "/" + language;
+ const title = copy.homeTitle;
+ const cards = products.map((product, index) => productCard(product, language, index)).join("");
+ const body = `<main lang="${language}" dir="${copy.dir}"><nav><a href="/${language}/">Peste Online</a> · <a href="${catalogPath(language)}">${escapeHtml(copy.catalog)}</a> · <a href="/${language}/about/">${escapeHtml(language === "en" ? "About us" : language === "ar" ? "من نحن" : language === "ru" ? "О компании" : "关于我们")}</a> · <a href="/${language}/contact/">${escapeHtml(language === "en" ? "Contact" : language === "ar" ? "اتصل بنا" : language === "ru" ? "Контакты" : "联系")}</a></nav><header><p>PESTE ONLINE · IRANIAN PISTACHIO WHOLESALE</p><h1>${escapeHtml(title)}</h1><p>${escapeHtml(copy.homeIntro)}</p></header><section><h2>${escapeHtml(copy.catalog)}</h2><p>${escapeHtml(copy.intro)}</p><div>${cards}</div></section><section><h2>${escapeHtml(language === "en" ? "Sourcing, quality and export preparation" : language === "ar" ? "التوريد والجودة وتجهيز التصدير" : language === "ru" ? "Поставки, качество и подготовка к экспорту" : "采购、质量与出口准备")}</h2><p>${escapeHtml(copy.homeIntro)}</p><p><a href="/${language}/sourcing/">${escapeHtml(language === "en" ? "Direct sourcing" : language === "ar" ? "التوريد المباشر" : language === "ru" ? "Прямые поставки" : "直接采购")}</a> · <a href="/${language}/quality/">${escapeHtml(language === "en" ? "Quality control" : language === "ar" ? "مراقبة الجودة" : language === "ru" ? "Контроль качества" : "质量控制")}</a> · <a href="/${language}/export-services/">${escapeHtml(language === "en" ? "Export services" : language === "ar" ? "خدمات التصدير" : language === "ru" ? "Экспортные услуги" : "出口服务")}</a></p></section><footer><a href="https://wa.me/989300299373">${escapeHtml(copy.contact)}</a> · <a href="mailto:saeedpourali128@gmail.com">saeedpourali128@gmail.com</a></footer></main>`;
+ const schema = {"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":title,"description":copy.homeIntro,"url":absolute(route),"inLanguage":language},{"@type":"Organization","name":"Peste Online","url":SITE_URL,"address":{"@type":"PostalAddress","addressLocality":"Kashmar","addressCountry":"IR"}}]};
+ generated.push(await writeRoute(baseHtml, route, {title,description:copy.homeIntro,language,canonical:absolute(route),body,image:firstCatalogImage,structuredData:schema,alternates:alternateLinks((lang)=>lang==="fa"?"/":"/"+lang),data:{type:"home",products},preserveSnapshot:true}));
+}
+
 for(const language of languages){
  const copy=localized[language],route=catalogPath(language),title=copy.catalog+" | Peste Online";
  const cards=products.map((p,index)=>productCard(p,language,index)).join("");
