@@ -79,6 +79,7 @@ export default function Home() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [heroSlide, setHeroSlide] = useState(0);
   const [catalogProducts, setCatalogProducts] = useState<HomeCatalogProduct[]>(fallbackProducts);
+  const [uploadedBanners, setUploadedBanners] = useState<Array<{ id: string; url: string; name: string }>>([]);
 
   useEffect(() => {
     const title = "تأمین عمده پسته ایرانی و صادرات | Peste Online";
@@ -116,6 +117,25 @@ export default function Home() {
   useEffect(() => {
     let active = true;
     void supabase
+      .from("site_settings")
+      .select("setting_value")
+      .eq("setting_key", "banner_gallery")
+      .maybeSingle()
+      .then(({ data, error }) => {
+        if (!active) return;
+        if (error) {
+          console.error("Homepage banner gallery could not be loaded:", error);
+          return;
+        }
+        const items = Array.isArray(data?.setting_value) ? data.setting_value : [];
+        setUploadedBanners(items.filter((item: any) => typeof item?.url === "string" && item.url.startsWith("https://")).map((item: any) => ({ id: String(item.id ?? item.url), url: item.url, name: String(item.name ?? "Peste Online banner") })));
+      });
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    void supabase
       .from("shop_products")
       .select("id,name,slug,category,short_description,cover_image,gallery_urls")
       .eq("is_active", true)
@@ -132,10 +152,12 @@ export default function Home() {
     return () => { active = false; };
   }, []);
 
-  const heroSlides = catalogProducts.map((product) => ({
-    image: optimizedImageUrl(product.cover_image || product.gallery_urls?.[0] || categoryFallbackImage(product.category)),
-    label: product.name,
-  }));
+  const heroSlides = uploadedBanners.length > 0
+    ? uploadedBanners.map((banner) => ({ image: banner.url, label: banner.name }))
+    : catalogProducts.map((product) => ({
+        image: optimizedImageUrl(product.cover_image || product.gallery_urls?.[0] || categoryFallbackImage(product.category)),
+        label: product.name,
+      }));
   const activeHeroSlide = heroSlides[heroSlide] || heroSlides[0];
 
   useEffect(() => {
