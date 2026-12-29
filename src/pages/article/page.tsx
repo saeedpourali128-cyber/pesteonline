@@ -61,14 +61,17 @@ function normalizeCanonical(
 ): string {
   const fallback = `${SITE_URL}/articles/${encodeURIComponent(slug)}/`;
   if (!customUrl) return fallback;
-  const normalized = customUrl.replace(
-    /^https?:\\/\\/(?:www\\.)?pesteonline\\.com(?=\\/|$)/i,
-    SITE_URL,
-  );
-  if (!normalized.startsWith(SITE_URL)) return normalized;
-  const url = new URL(normalized);
-  if (!url.pathname.endsWith("/")) url.pathname += "/";
-  return url.toString();
+  try {
+    const url = new URL(customUrl);
+    if (url.hostname === "pesteonline.com" || url.hostname === "www.pesteonline.com") {
+      url.protocol = "https:";
+      url.hostname = "www.pesteonline.com";
+      if (!url.pathname.endsWith("/")) url.pathname += "/";
+    }
+    return url.toString();
+  } catch {
+    return customUrl;
+  }
 }
 function databaseToDisplay(article: ArticleRecord): DisplayArticle {
   const canonical = normalizeCanonical(article.canonical_url, article.slug);
