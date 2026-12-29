@@ -1,5 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
+import ts from "typescript";
 
 const SITE_URL = (process.env.VITE_SITE_URL || "https://www.pesteonline.com").replace(/\/+$/u, "");
 const OUTPUT = path.resolve("out");
@@ -102,8 +103,8 @@ function optimizedImageSet(url) {
 }
 function escapeHtml(value){return String(value??"").replace(/[&<>"']/gu,(c)=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function jsonForHtml(value){return JSON.stringify(value).replace(/</gu,"\\u003c").replace(/>/gu,"\\u003e").replace(/&/gu,"\\u0026");}
-function catalogPath(language,slug=""){return (language==="fa"?"":"/"+language)+"/shop"+(slug?"/"+encodeURIComponent(slug):"");}
-function absolute(route){return SITE_URL+(route.startsWith("/")?route:"/"+route);}
+function catalogPath(language,slug=""){const route=(language==="fa"?"":"/"+language)+"/shop"+(slug?"/"+encodeURIComponent(slug):"");return route+"/";}
+function absolute(route){const normalized=route.startsWith("/")?route:"/"+route;const clean=normalized==="/" ? "/" : (normalized.endsWith("/") ? normalized.slice(0,-1) : normalized);return SITE_URL+(clean==="/"?"/":clean+"/");}
 function metaTag(attribute,key,value){return `<meta ${attribute}="${key}" content="${escapeHtml(value)}">`;}
 function replaceMeta(html,attribute,key,tag){const safe=key.replace(/[.*+?^$()|[\]\\]/gu,"\\$&");const pattern=new RegExp('<meta\\s+'+attribute+'="'+safe+'"[^>]*>\\s*\\n?',"giu");const without=html.replace(pattern,"");return without.replace("</head>",tag+"\n</head>");}
 function alternateLinks(routeForLanguage){return [...languages.map((lang)=>`<link rel="alternate" hreflang="${lang}" href="${escapeHtml(absolute(routeForLanguage(lang)))}">`),`<link rel="alternate" hreflang="x-default" href="${escapeHtml(absolute(routeForLanguage("en")))}">`].join("\n");}
@@ -138,6 +139,50 @@ async function getProducts(){
   if(!response.ok)throw new Error(`Supabase returned ${response.status} ${response.statusText}`);
   return await response.json();
  }catch(error){console.warn(`SEO prerender: product query failed: ${error instanceof Error?error.message:String(error)}`);return [];}
+}
+async function loadMockArticleModule(filePath) {
+ const source = await fs.readFile(filePath, "utf8");
+ const javascript = ts.transpile(source, { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 });
+ const encoded = Buffer.from(javascript, "utf8").toString("base64");
+ return import(`data:text/javascript;base64,${encoded}`);
+}
+async function getArticles() {
+ const [newsModule, analysisModule] = await Promise.all([
+  loadMockArticleModule("src/mocks/newsArticles.ts"),
+  loadMockArticleModule("src/mocks/analysisArticles.ts"),
+ ]);
+ const records = [
+  ...(newsModule.allNewsArticles || []).map((article) => ({
+   slug: article.slug, title: article.title, excerpt: article.summary, content: article.content,
+   content_type: "news", published_at: null, author: article.source, meta_title: null,
+   meta_description: article.summary, canonical_url: null, is_indexable: true, cover_image: null,
+  })),
+  ...(analysisModule.allAnalysisArticles || []).map((article) => ({
+   slug: article.slug, title: `${article.analyst}: ${article.title}`, excerpt: article.content, content: article.content,
+   content_type: "analysis", published_at: null, author: article.analyst, meta_title: null,
+   meta_description: article.content.slice(0, 165), canonical_url: null, is_indexable: true, cover_image: null,
+  })),
+ ];
+ await loadEnv();
+ const url = process.env.VITE_PUBLIC_SUPABASE_URL, key = process.env.VITE_PUBLIC_SUPABASE_ANON_KEY;
+ if (url && key) {
+  try {
+   const endpoint = new URL("/rest/v1/admin_articles", url);
+   endpoint.searchParams.set("select", "slug,title,excerpt,content,cover_image,content_type,meta_title,meta_description,canonical_url,is_indexable,published_at,created_at,updated_at");
+   endpoint.searchParams.set("status", "eq.published");
+   endpoint.searchParams.set("order", "published_at.desc");
+   endpoint.searchParams.set("limit", "1000");
+   const response = await fetch(endpoint, { headers: { apikey: key, Authorization: `Bearer ${key}`, Accept: "application/json" }, signal: AbortSignal.timeout(15000) });
+   if (!response.ok) throw new Error(`Supabase returned ${response.status} ${response.statusText}`);
+   const databaseRecords = await response.json();
+   const bySlug = new Map(records.map((article) => [article.slug, article]));
+   for (const article of databaseRecords) bySlug.set(article.slug, article);
+   return [...bySlug.values()];
+  } catch (error) {
+   console.warn(`SEO prerender: database articles could not be loaded: ${error instanceof Error ? error.message : String(error)}`);
+  }
+ }
+ return records;
 }
 async function writeRoute(baseHtml,route,config){
  const file=route==="/"?path.join(OUTPUT,"index.html"):path.join(OUTPUT,route.replace(/^\/+|\/+$/gu,""),"index.html");
@@ -187,6 +232,17 @@ const homeBody=`<main lang="fa" dir="rtl"><nav><a href="/">Peste Online</a> · <
 const homeSchema={"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":homeTitle,"description":localized.fa.homeIntro,"url":absolute("/"),"inLanguage":"fa"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"صفحه اصلی","item":absolute("/") }]}]};
 generated.push(await writeRoute(baseHtml,"/",{title:homeTitle,description:localized.fa.homeIntro,language:"fa",canonical:absolute("/"),body:homeBody,image:firstCatalogImage,structuredData:homeSchema,imageSizes:"100vw",alternates:alternateLinks((lang)=>lang==="fa"?"/":"/"+lang)}));
 
+// Generate a distinct crawlable homepage for every non-default language.
+for (const language of languages.filter((item) => item !== "fa")) {
+ const copy = localized[language];
+ const route = "/" + language;
+ const title = copy.homeTitle;
+ const cards = products.map((product, index) => productCard(product, language, index)).join("");
+ const body = `<main lang="${language}" dir="${copy.dir}"><nav><a href="/${language}/">Peste Online</a> · <a href="${catalogPath(language)}">${escapeHtml(copy.catalog)}</a> · <a href="/${language}/about/">${escapeHtml(language === "en" ? "About us" : language === "ar" ? "من نحن" : language === "ru" ? "О компании" : "关于我们")}</a> · <a href="/${language}/contact/">${escapeHtml(language === "en" ? "Contact" : language === "ar" ? "اتصل بنا" : language === "ru" ? "Контакты" : "联系")}</a></nav><header><p>PESTE ONLINE · IRANIAN PISTACHIO WHOLESALE</p><h1>${escapeHtml(title)}</h1><p>${escapeHtml(copy.homeIntro)}</p></header><section><h2>${escapeHtml(copy.catalog)}</h2><p>${escapeHtml(copy.intro)}</p><div>${cards}</div></section><section><h2>${escapeHtml(language === "en" ? "Sourcing, quality and export preparation" : language === "ar" ? "التوريد والجودة وتجهيز التصدير" : language === "ru" ? "Поставки, качество и подготовка к экспорту" : "采购、质量与出口准备")}</h2><p>${escapeHtml(copy.homeIntro)}</p><p><a href="/${language}/sourcing/">${escapeHtml(language === "en" ? "Direct sourcing" : language === "ar" ? "التوريد المباشر" : language === "ru" ? "Прямые поставки" : "直接采购")}</a> · <a href="/${language}/quality/">${escapeHtml(language === "en" ? "Quality control" : language === "ar" ? "مراقبة الجودة" : language === "ru" ? "Контроль качества" : "质量控制")}</a> · <a href="/${language}/export-services/">${escapeHtml(language === "en" ? "Export services" : language === "ar" ? "خدمات التصدير" : language === "ru" ? "Экспортные услуги" : "出口服务")}</a></p></section><footer><a href="https://wa.me/989300299373">${escapeHtml(copy.contact)}</a> · <a href="mailto:saeedpourali128@gmail.com">saeedpourali128@gmail.com</a></footer></main>`;
+ const schema = {"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":title,"description":copy.homeIntro,"url":absolute(route),"inLanguage":language},{"@type":"Organization","name":"Peste Online","url":SITE_URL,"address":{"@type":"PostalAddress","addressLocality":"Kashmar","addressCountry":"IR"}}]};
+ generated.push(await writeRoute(baseHtml, route, {title,description:copy.homeIntro,language,canonical:absolute(route),body,image:firstCatalogImage,structuredData:schema,alternates:alternateLinks((lang)=>lang==="fa"?"/":"/"+lang),data:{type:"home",products},preserveSnapshot:false}));
+}
+
 for(const language of languages){
  const copy=localized[language],route=catalogPath(language),title=copy.catalog+" | Peste Online";
  const cards=products.map((p,index)=>productCard(p,language,index)).join("");
@@ -198,7 +254,15 @@ for(const language of languages){
 for(const product of products){
  for(const language of languages){
   const copy=localized[language],slug=product.slug,route=catalogPath(language,slug),name=localizedName(product,language);
-  const description=language==="fa"?(product.short_description||localized.fa.descriptions[product.category]):localized[language].descriptions[product.category];
+  const baseDescription=language==="fa"?(product.short_description||localized.fa.descriptions[product.category]):localized[language].descriptions[product.category];
+  const descriptionSuffix={
+   fa:"برای سفارش عمده، گرید، یکنواختی محموله، نوع بسته‌بندی و مشخصات موردنیاز خریدار پیش از تأیید نمونه هماهنگ می‌شود.",
+   en:"For wholesale orders, grade, lot consistency, packaging and buyer specifications can be agreed before sample approval.",
+   ar:"للطلبات بالجملة، يمكن الاتفاق على الدرجة وتجانس الدفعة والتعبئة ومواصفات المشتري قبل اعتماد العينة.",
+   ru:"Для оптовых заказов калибр, однородность партии, упаковка и спецификации согласуются до утверждения образца.",
+   zh:"批量采购可在样品确认前协商产品等级、批次均匀度、包装方式及买方规格。"
+  }[language];
+  const description=(baseDescription.length<70?(baseDescription+" "+descriptionSuffix):baseDescription).slice(0,160);
   const fullDescription=language==="fa"?(product.description||description):description;
   const images=[product.cover_image,...(product.gallery_urls||[])].filter(Boolean);
   const specs=(product.specifications||[]).length?`<section><h2>${language==="fa"?"سایزبندی و مشخصات قابل عرضه":"Available sizes & specifications"}</h2><ul>${product.specifications.map((spec)=>`<li>${escapeHtml(spec)}</li>`).join("")}</ul></section>`:"";
@@ -257,12 +321,34 @@ for (const language of languages) {
  const copy=localized[language];
  for (const section of ["about","quality","sourcing","export-services","contact"]) {
   const values=corporateSeo[language][section];
-  const route=(language==="fa"?"":"/"+language)+"/"+corporateSlugs[section];
+  const route=(language==="fa"?"":"/"+language)+"/"+corporateSlugs[section]+"/";
   const body='<main lang="'+language+'" dir="'+copy.dir+'"><nav><a href="'+(language==="fa"?"/":"/"+language)+'">'+languageHome[language]+'</a> · <a href="'+route+'">'+escapeHtml(values[0])+'</a> · <a href="'+catalogPath(language)+'">'+escapeHtml(copy.catalog)+'</a></nav><header><p>PESTE ONLINE · IRANIAN PISTACHIO WHOLESALE</p><h1>'+escapeHtml(values[0])+'</h1><p>'+escapeHtml(values[1])+'</p></header><section><h2>'+escapeHtml(values[0])+'</h2><p>'+escapeHtml(values[2])+'</p></section><section><h2>'+escapeHtml(copy.catalog)+'</h2><ul>'+products.map(p=>'<li><a href="'+escapeHtml(catalogPath(language,p.slug))+'">'+escapeHtml(localizedName(p,language))+'</a></li>').join("")+'</ul></section><footer><a href="https://wa.me/989300299373">WhatsApp: +98 930 029 9373</a> · <a href="mailto:saeedpourali128@gmail.com">saeedpourali128@gmail.com</a></footer></main>';
   const schema={"@context":"https://schema.org","@type":"WebPage","name":values[0],"description":values[1],"url":absolute(route),"inLanguage":language,"isPartOf":{"@type":"WebSite","name":"Peste Online","url":SITE_URL}};
-  generated.push(await writeRoute(baseHtml,route,{title:values[0],description:values[1],language,canonical:absolute(route),body,image:firstCatalogImage,structuredData:schema,alternates:alternateLinks(lang=>(lang==="fa"?"":"/"+lang)+"/"+corporateSlugs[section]),imageSizes:"(min-width: 1024px) 50vw, 100vw",preserveSnapshot:true}));
+  generated.push(await writeRoute(baseHtml,route,{title:values[0],description:values[1],language,canonical:absolute(route),body,image:firstCatalogImage,structuredData:schema,alternates:alternateLinks(lang=>(lang==="fa"?"":"/"+lang)+"/"+corporateSlugs[section]),imageSizes:"(min-width: 1024px) 50vw, 100vw",preserveSnapshot:false}));
  }
 }
 
+const articles = await getArticles();
+for (const article of articles) {
+ const slug = String(article.slug || "").trim();
+ if (!slug || article.is_indexable === false) continue;
+ const route = `/articles/${encodeURIComponent(slug)}/`;
+ const title = article.meta_title || `${article.title} | Peste Online`;
+ const description = String(article.meta_description || article.excerpt || article.title || "").slice(0, 300);
+ const content = String(article.content || article.excerpt || "");
+ const paragraphs = content.split(/\n\s*\n/u).filter(Boolean);
+ const image = article.cover_image || firstCatalogImage;
+ const canonical = (() => {
+  if (!article.canonical_url) return absolute(route);
+  try {
+   const candidate = new URL(article.canonical_url);
+   if (candidate.hostname === "pesteonline.com" || candidate.hostname === "www.pesteonline.com") return absolute(candidate.pathname);
+   return article.canonical_url;
+  } catch { return article.canonical_url; }
+ })();
+ const body = `<main lang="fa" dir="rtl"><nav><a href="/">صفحه اصلی</a> · <a href="/news/">اخبار و مقالات</a> · <span>${escapeHtml(article.title)}</span></nav><header><p>PESTE ONLINE · KNOWLEDGE & MARKET UPDATES</p><h1>${escapeHtml(article.title)}</h1><p>${escapeHtml(article.excerpt || description)}</p></header>${image ? `<img src="${escapeHtml(optimizedImage(image))}" alt="${escapeHtml(article.title)}" width="1200" height="800" fetchpriority="high" decoding="async">` : ""}<article><h2>${escapeHtml(article.title)}</h2>${paragraphs.map((paragraph) => `<p>${escapeHtml(paragraph)}</p>`).join("")}</article><footer><a href="https://wa.me/989300299373">برای استعلام عمده با ما تماس بگیرید</a></footer></main>`;
+ const schema = {"@context":"https://schema.org","@graph":[{"@type":article.content_type === "news" ? "NewsArticle" : "Article","headline":article.title,"description":description,"image":image ? [image] : undefined,"datePublished":article.published_at || undefined,"author":{"@type":"Organization","name":article.author || "Peste Online Editorial"},"publisher":{"@type":"Organization","name":"Peste Online","url":SITE_URL},"mainEntityOfPage":canonical,"url":canonical},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"صفحه اصلی","item":absolute("/")},{"@type":"ListItem","position":2,"name":"اخبار و مقالات","item":absolute("/news/")},{"@type":"ListItem","position":3,"name":article.title,"item":canonical}]}]};
+ generated.push(await writeRoute(baseHtml,route,{title,description,language:"fa",canonical,body,image,structuredData:schema,alternates:"",data:{type:"article",slug},preserveSnapshot:true}));
+}
 await fs.rm(path.join(OUTPUT,".vite"),{recursive:true,force:true});
 console.log(`SEO prerender: ${generated.length} route snapshots generated for ${products.length} active products across ${languages.length} languages.`);

@@ -27,7 +27,7 @@ const builtInArticleFiles = [
 function normalizePath(value) {
   if (!value || value === "/") return "/";
 
-  return `/${value.replace(/^\/+|\/+$/gu, "")}`;
+  return `/${value.replace(/^\/+|\/+$/gu, "")}/`;
 }
 
 function escapeXml(value) {

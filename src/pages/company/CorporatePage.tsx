@@ -266,7 +266,7 @@ export default function CorporatePage({ language, section }: { language: Languag
     if (!meta.parentElement) document.head.appendChild(meta);
     let canonical = document.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
     if (!canonical) { canonical = document.createElement("link"); canonical.rel = "canonical"; document.head.appendChild(canonical); }
-    const canonicalPath = `${prefix}/${paths[section]}`;
+    const canonicalPath = `${prefix}/${paths[section]}/`;
     canonical.href = `${SITE_URL}${canonicalPath}`;
     const setMeta = (attribute: "name" | "property", key: string, value: string) => {
       let tag = document.head.querySelector<HTMLMetaElement>(`meta[${attribute}="${key}"]`);
@@ -283,11 +283,11 @@ export default function CorporatePage({ language, section }: { language: Languag
     document.querySelectorAll('link[data-corporate-hreflang="true"]').forEach((item) => item.remove());
     (["fa", "en", "ar", "ru", "zh"] as const).forEach((code) => {
       const link = document.createElement("link"); link.rel = "alternate"; link.hreflang = code;
-      link.href = `${SITE_URL}${code === "fa" ? "" : `/${code}`}/${paths[section]}`;
+      link.href = `${SITE_URL}${code === "fa" ? "" : `/${code}`}/${paths[section]}/`;
       link.dataset.corporateHreflang = "true"; document.head.appendChild(link);
     });
     const fallback = document.createElement("link"); fallback.rel = "alternate"; fallback.hreflang = "x-default";
-    fallback.href = `${SITE_URL}/${paths[section]}`; fallback.dataset.corporateHreflang = "true"; document.head.appendChild(fallback);
+    fallback.href = `${SITE_URL}/${paths[section]}/`; fallback.dataset.corporateHreflang = "true"; document.head.appendChild(fallback);
     return () => { document.querySelectorAll('link[data-corporate-hreflang="true"]').forEach((item) => item.remove()); document.documentElement.lang = "fa"; document.documentElement.dir = "rtl"; };
   }, [language, prefix, rtl, section, t]);
   const message = encodeURIComponent(`Peste Online inquiry\nTopic: ${t.label}\nPlease share more information.`);

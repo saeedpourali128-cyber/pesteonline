@@ -1,10 +1,10 @@
 # Permanent redirects from legacy catalog and price-history URLs
-/akbari /shop/akbari 301
-/ahmad-aghaei /shop/ahmad-aghaei 301
-/fandoghi /shop/fandoghi 301
-/kaleh-ghouchi /shop/kaleh-ghouchi 301
-/badami /shop/badami 301
-/kernel /shop/pistachio-kernels 301
-/price-history/fandoghi /shop/fandoghi 301
-/price-history/* /shop 301
-/analysis /news 301
+/akbari /shop/akbari/ 301
+/ahmad-aghaei /shop/ahmad-aghaei/ 301
+/fandoghi /shop/fandoghi/ 301
+/kaleh-ghouchi /shop/kaleh-ghouchi/ 301
+/badami /shop/badami/ 301
+/kernel /shop/pistachio-kernels/ 301
+/price-history/fandoghi /shop/fandoghi/ 301
+/price-history/* /shop/ 301
+/analysis /news/ 301

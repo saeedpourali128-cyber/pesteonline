@@ -57,7 +57,7 @@ export default function ShopPage({languageOverride}:{languageOverride?:CatalogLa
    const link=document.createElement("link");link.rel="alternate";link.hreflang=code;link.href=SITE_URL+catalogPath(code);
    link.dataset.shopHreflang="true";document.head.appendChild(link);
   });
-  const fallback=document.createElement("link");fallback.rel="alternate";fallback.hreflang="x-default";fallback.href=SITE_URL+"/en/shop";fallback.dataset.shopHreflang="true";document.head.appendChild(fallback);
+  const fallback=document.createElement("link");fallback.rel="alternate";fallback.hreflang="x-default";fallback.href=SITE_URL+"/en/shop/";fallback.dataset.shopHreflang="true";document.head.appendChild(fallback);
   const requested=new URLSearchParams(window.location.search).get("category");
   if(requested&&categories.includes(requested))setCategory(requested);
   let active=true;
