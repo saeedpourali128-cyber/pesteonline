@@ -250,6 +250,20 @@ export default function ArticlePage() {
 
   const archiveHref = article.contentType === "analysis" ? "/analysis" : "/news";
   const archiveLabel = article.contentType === "analysis" ? "تحلیل‌های بازار" : "اخبار و مقالات";
+  const productLinks = [
+    { text: "پسته فندقی", href: "/shop/fandoghi/", title: "مشخصات و خرید عمده پسته فندقی" },
+    { text: "پسته اکبری", href: "/shop/akbari/", title: "مشخصات و خرید عمده پسته اکبری" },
+    { text: "پسته احمدآقایی", href: "/shop/ahmad-aghaei/", title: "مشخصات و خرید عمده پسته احمدآقایی" },
+    { text: "پسته کله‌قوچی", href: "/shop/kaleh-ghouchi/", title: "مشخصات و خرید عمده پسته کله‌قوچی" },
+    { text: "مغز پسته", href: "/shop/pistachio-kernels/", title: "گریدها و خرید عمده مغز پسته ایرانی" },
+  ];
+  const relatedProductLinks = article.slug.includes("kernels")
+    ? [productLinks[4], productLinks[0]]
+    : article.slug.includes("aflatoxin")
+      ? [productLinks[0], productLinks[1], productLinks[4], { text: "کنترل کیفیت", href: "/quality/", title: "کنترل کیفیت و آزمایش پسته" }]
+      : article.slug.includes("varieties")
+        ? productLinks.slice(0, 4)
+        : productLinks.slice(0, 3);
 
   return (
     <>
@@ -323,7 +337,10 @@ export default function ArticlePage() {
                 <RelatedContentLinks
                   variant="light"
                   links={[
-                    { text: "آرشیو اخبار", href: "/news", title: "آخرین اخبار بازار پسته" },
+                    { text: "کاتالوگ عمده‌فروشی", href: "/shop/", title: "مشاهده کاتالوگ عمده‌فروشی پسته ایرانی" },
+                    ...relatedProductLinks,
+                    { text: "تماس و درخواست قیمت", href: "/contact/", title: "تماس برای استعلام قیمت و نمونه" },
+                    { text: "آرشیو اخبار", href: "/news/", title: "آخرین اخبار و مقالات بازار پسته" },
                   ]}
                 />
               </ScrollReveal>
