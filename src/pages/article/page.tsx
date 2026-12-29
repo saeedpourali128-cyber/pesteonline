@@ -33,6 +33,7 @@ type DisplayArticle = {
   metaDescription: string;
   canonicalUrl: string;
   isIndexable: boolean;
+  language: "fa" | "en";
 };
 
 function setMeta(name: string, content: string) {
@@ -90,6 +91,7 @@ function databaseToDisplay(article: ArticleRecord): DisplayArticle {
     metaDescription: article.meta_description || article.excerpt || article.title,
     canonicalUrl: canonical,
     isIndexable: article.is_indexable,
+    language: article.slug.startsWith("en-") ? "en" : "fa",
   };
 }
 
@@ -125,6 +127,7 @@ function getBuiltInArticle(slug: string): DisplayArticle | null {
       metaDescription: news.summary,
       canonicalUrl: `${SITE_URL}/articles/${encodeURIComponent(news.slug)}`,
       isIndexable: true,
+      language: "fa",
     };
   }
 
@@ -191,6 +194,8 @@ export default function ArticlePage() {
     setMeta("description", article.metaDescription);
     setMeta("robots", article.isIndexable ? "index,follow" : "noindex,nofollow");
     setCanonical(article.canonicalUrl);
+    document.documentElement.lang = article.language;
+    document.documentElement.dir = article.language === "en" ? "ltr" : "rtl";
   }, [article]);
 
   const paragraphs = useMemo(
@@ -226,11 +231,12 @@ export default function ArticlePage() {
     );
   }
 
+  const isEnglish = article.language === "en";
   const breadcrumbLd = generateBreadcrumbJsonLd([
-    { name: "صفحه اصلی", item: "/" },
+    { name: isEnglish ? "Home" : "صفحه اصلی", item: isEnglish ? "/en/" : "/" },
     {
-      name: article.contentType === "analysis" ? "تحلیل بازار" : "اخبار و مقالات",
-      item: article.contentType === "analysis" ? "/analysis" : "/news",
+      name: isEnglish ? "Pistachio articles" : article.contentType === "analysis" ? "تحلیل بازار" : "اخبار و مقالات",
+      item: isEnglish ? "/en/" : article.contentType === "analysis" ? "/analysis" : "/news",
     },
     { name: article.title },
   ]);
@@ -244,13 +250,19 @@ export default function ArticlePage() {
         publisherName: "PesteOnline",
         url: article.canonicalUrl,
         imageUrl: article.coverImage ?? undefined,
-        keywords: ["پسته", "بازار پسته", articleTypeLabel(article.contentType)],
+        keywords: isEnglish ? ["Iranian pistachios", "wholesale pistachio supplier", "pistachio kernels"] : ["پسته", "بازار پسته", articleTypeLabel(article.contentType)],
       })
     : null;
 
-  const archiveHref = article.contentType === "analysis" ? "/analysis" : "/news";
-  const archiveLabel = article.contentType === "analysis" ? "تحلیل‌های بازار" : "اخبار و مقالات";
-  const productLinks = [
+  const archiveHref = isEnglish ? "/en/" : article.contentType === "analysis" ? "/analysis" : "/news";
+  const archiveLabel = isEnglish ? "Pistachio articles" : article.contentType === "analysis" ? "تحلیل‌های بازار" : "اخبار و مقالات";
+  const productLinks = isEnglish ? [
+    { text: "Fandoghi pistachios", href: "/en/shop/fandoghi/", title: "Wholesale Fandoghi pistachio specifications" },
+    { text: "Akbari pistachios", href: "/en/shop/akbari/", title: "Wholesale Akbari pistachio specifications" },
+    { text: "Ahmad Aghaei pistachios", href: "/en/shop/ahmad-aghaei/", title: "Wholesale Ahmad Aghaei pistachio specifications" },
+    { text: "Kaleh Ghouchi pistachios", href: "/en/shop/kaleh-ghouchi/", title: "Wholesale Kaleh Ghouchi pistachio specifications" },
+    { text: "Pistachio kernels", href: "/en/shop/pistachio-kernels/", title: "Wholesale Iranian pistachio kernel grades" },
+  ] : [
     { text: "پسته فندقی", href: "/shop/fandoghi/", title: "مشخصات و خرید عمده پسته فندقی" },
     { text: "پسته اکبری", href: "/shop/akbari/", title: "مشخصات و خرید عمده پسته اکبری" },
     { text: "پسته احمدآقایی", href: "/shop/ahmad-aghaei/", title: "مشخصات و خرید عمده پسته احمدآقایی" },
@@ -278,10 +290,10 @@ export default function ArticlePage() {
         />
       )}
 
-      <main dir="rtl" className="min-h-screen bg-background-50">
+      <main lang={article.language} dir={isEnglish ? "ltr" : "rtl"} className="min-h-screen bg-background-50">
         <BreadcrumbNav
           items={[
-            { label: "صفحه اصلی", href: "/" },
+            { label: isEnglish ? "Home" : "صفحه اصلی", href: isEnglish ? "/en/" : "/" },
             { label: archiveLabel, href: archiveHref },
             { label: article.title },
           ]}
@@ -293,7 +305,7 @@ export default function ArticlePage() {
               <ScrollReveal>
                 <div className="flex flex-wrap items-center gap-2 text-xs">
                   <span className="rounded-full bg-primary-100 px-3 py-1 font-bold text-primary-700">
-                    {articleTypeLabel(article.contentType)}
+                    {isEnglish ? "Article" : articleTypeLabel(article.contentType)}
                   </span>
                   <span className="text-foreground-400">{article.publishedLabel}</span>
                   <span className="text-foreground-300">•</span>
@@ -336,9 +348,9 @@ export default function ArticlePage() {
               <ScrollReveal delay={140}>
                 <section className="my-8 rounded-2xl border border-[#d8e8dc] bg-[#edf6ef] p-6 md:p-8">
                   <p className="text-xs font-black tracking-[.18em] text-[#176341]">WHOLESALE PISTACHIO SUPPLY</p>
-                  <h2 className="mt-3 text-xl font-black text-[#173c2d]">برای استعلام قیمت عمده یا درخواست نمونه گفتگو کنیم</h2>
-                  <p className="mt-3 text-sm leading-8 text-[#52675b]">رقم محصول، مقدار موردنیاز، مشخصات کیفی، نوع بسته‌بندی و کشور مقصد را ارسال کنید. امکان هماهنگی نمونه و بررسی آزمایش آفلاتوکسین برای محموله مورد توافق وجود دارد.</p>
-                  <a data-cta-type="article-whatsapp" href={"https://wa.me/989300299373?text="+encodeURIComponent("سلام، مقاله «"+article.title+"» را در سایت Peste Online مطالعه کردم. برای دریافت اطلاعات تأمین عمده، قیمت و امکان درخواست نمونه پیام می‌دهم.\nمحصول موردنظر:\nمقدار:\nکشور مقصد:")} target="_blank" rel="noopener noreferrer" className="mt-5 inline-flex min-h-12 items-center justify-center rounded-xl bg-[#176341] px-6 py-3 text-sm font-black text-white transition hover:bg-[#124b32]">استعلام قیمت و درخواست نمونه در واتساپ</a>
+                  <h2 className="mt-3 text-xl font-black text-[#173c2d]">{isEnglish ? "Discuss a wholesale quotation or sample request" : "برای استعلام قیمت عمده یا درخواست نمونه گفتگو کنیم"}</h2>
+                  <p className="mt-3 text-sm leading-8 text-[#52675b]">{isEnglish ? "Share the variety, target quantity, quality specification, packaging and destination country. Sample coordination and laboratory testing can be discussed for the agreed lot." : "رقم محصول، مقدار موردنیاز، مشخصات کیفی، نوع بسته‌بندی و کشور مقصد را ارسال کنید. امکان هماهنگی نمونه و بررسی آزمایش آفلاتوکسین برای محموله مورد توافق وجود دارد."}</p>
+                  <a data-cta-type="article-whatsapp" href={"https://wa.me/989300299373?text="+encodeURIComponent(isEnglish ? "Hello, I read the article \""+article.title+"\" on Peste Online. Please share wholesale supply details and sample options.\nProduct:\nQuantity:\nDestination country:" : "سلام، مقاله «"+article.title+"» را در سایت Peste Online مطالعه کردم. برای دریافت اطلاعات تأمین عمده، قیمت و امکان درخواست نمونه پیام می‌دهم.\nمحصول موردنظر:\nمقدار:\nکشور مقصد:")} target="_blank" rel="noopener noreferrer" className="mt-5 inline-flex min-h-12 items-center justify-center rounded-xl bg-[#176341] px-6 py-3 text-sm font-black text-white transition hover:bg-[#124b32]">{isEnglish ? "Request a quotation or sample on WhatsApp" : "استعلام قیمت و درخواست نمونه در واتساپ"}</a>
                 </section>
               </ScrollReveal>
 
@@ -346,10 +358,10 @@ export default function ArticlePage() {
                 <RelatedContentLinks
                   variant="light"
                   links={[
-                    { text: "کاتالوگ عمده‌فروشی", href: "/shop/", title: "مشاهده کاتالوگ عمده‌فروشی پسته ایرانی" },
+                    { text: isEnglish ? "Wholesale catalogue" : "کاتالوگ عمده‌فروشی", href: isEnglish ? "/en/shop/" : "/shop/", title: isEnglish ? "Iranian pistachio wholesale catalogue" : "مشاهده کاتالوگ عمده‌فروشی پسته ایرانی" },
                     ...relatedProductLinks,
-                    { text: "تماس و درخواست قیمت", href: "/contact/", title: "تماس برای استعلام قیمت و نمونه" },
-                    { text: "آرشیو اخبار", href: "/news/", title: "آخرین اخبار و مقالات بازار پسته" },
+                    { text: isEnglish ? "Contact and request a quote" : "تماس و درخواست قیمت", href: isEnglish ? "/en/contact/" : "/contact/", title: isEnglish ? "Contact Peste Online for a quotation and sample" : "تماس برای استعلام قیمت و نمونه" },
+                    { text: isEnglish ? "More pistachio articles" : "آرشیو اخبار", href: isEnglish ? "/en/" : "/news/", title: isEnglish ? "More information about Iranian pistachios" : "آخرین اخبار و مقالات بازار پسته" },
                   ]}
                 />
               </ScrollReveal>
