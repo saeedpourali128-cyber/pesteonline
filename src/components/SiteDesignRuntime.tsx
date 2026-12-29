@@ -53,10 +53,11 @@ export default function SiteDesignRuntime({ children }: { children: ReactNode })
         language: document.documentElement.lang || "unknown",
       };
       const analyticsWindow = window as Window & { gtag?: (...args: unknown[]) => void; dataLayer?: unknown[] };
-      if (typeof analyticsWindow.gtag === "function") analyticsWindow.gtag("event", "whatsapp_click", params);
-      else {
+      if (typeof analyticsWindow.gtag === "function") {
+        analyticsWindow.gtag("event", "whatsapp_click", params);
+      } else {
         analyticsWindow.dataLayer = analyticsWindow.dataLayer || [];
-        analyticsWindow.dataLayer.push(["event", "whatsapp_click", params]);
+        analyticsWindow.dataLayer.push({ event: "whatsapp_click", ...params });
       }
     };
     document.addEventListener("click", trackWhatsAppClick, true);
