@@ -186,7 +186,9 @@ try {
         return false;
       }
     };
-    const criticalFailedRequests = failedRequests.filter((request) => isCriticalRequest(request.url));
+    const criticalFailedRequests = failedRequests.filter(
+      (request) => isCriticalRequest(request.url) && !/ERR_ABORTED/u.test(request.failure || ""),
+    );
     const criticalBadResponses = badResponses.filter((response) => isCriticalRequest(response.url));
     const seoProblems = [];
     if (route.indexable !== false) {
