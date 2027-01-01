@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
-import { spawn } from "node:child_process";
 import { chromium } from "playwright";
+import { startStaticPreviewServer, stopStaticPreviewServer } from "./preview-server.mjs";
 
 const baseUrl = process.env.BASE_URL?.replace(/\/+$/u, "") || "http://127.0.0.1:4174";
 const useLocalPreview = !process.env.BASE_URL;
@@ -36,19 +36,14 @@ async function waitForServer(url) {
   throw new Error("Preview server did not start.");
 }
 async function open(page, route) {
-  const normalizedRoute = route === "/" ? "/" : `${route.replace(/\/+$/u, "")}/`;
-  const response = await page.goto(baseUrl + normalizedRoute, { waitUntil: "domcontentloaded", timeout: 45000 });
+  const response = await page.goto(baseUrl + route, { waitUntil: "domcontentloaded", timeout: 45000 });
   assert(response && response.status() < 400, `Navigation failed for ${route}: ${response?.status()}`);
   await page.waitForFunction(() => (document.querySelector("#root")?.textContent?.trim().length ?? 0) > 25, null, { timeout: 10000 }).catch(() => {});
   await page.waitForTimeout(350);
 }
 
 if (useLocalPreview) {
-  server = spawn("npm", ["run", "preview", "--", "--host", "127.0.0.1", "--port", "4174"], {
-    stdio: "ignore",
-    env: process.env,
-    detached: true,
-  });
+  server = await startStaticPreviewServer({ port: 4174 });
   await waitForServer(baseUrl);
 }
 
@@ -157,7 +152,7 @@ try {
   }
 } finally {
   await browser.close();
-  if (server?.pid) { try { process.kill(-server.pid, "SIGTERM"); } catch { server.kill("SIGTERM"); } }
+  await stopStaticPreviewServer(server);
   await fs.mkdir("reports", { recursive: true });
   await fs.writeFile("reports/interaction-audit.json", JSON.stringify({ baseUrl, results, pageErrors }, null, 2));
 }
