@@ -55,7 +55,7 @@ const marketContent: Record<MarketKey, {
   turkey: {
     language: "tr",
     title: "İran Antep fıstığı toptan | Peste Online",
-    description: "Kaşmar, İran merkezli toptan İran Antep fıstığı ve iç fıstık tedariki. Akbari, Ahmad Aghaei, Fandoghi, numune, kalibre ve ambalaj seçenekleri.",
+    description: "Kaşmar, İran merkezli toptan Antep fıstığı ve iç fıstık tedariki. Akbari, Ahmad Aghaei ve Fandoghi çeşitleri için kalibre, numune, parti özellikleri, ambalaj ve teslimat seçeneklerini görüşün.",
     intro: "Peste Online, Türkiye'deki ithalatçılar, kuruyemiş toptancıları ve gıda üreticileri için İran menşeli Antep fıstığı ve iç fıstık tedarik taleplerini değerlendirir. Ürün özellikleri ve parti uygunluğu her sipariş için ayrıca teyit edilir.",
     buyerTitle: "Türkiye'deki ithalatçılar ve gıda üreticileri için",
     buyerText: "Çeşit, kalibre, açık/kapalı tane oranı, iç fıstık rengi, kırık oranı ve ambalaj gereksinimlerinizi paylaşın. Numune ve parti şartları sipariş öncesinde birlikte netleştirilebilir.",
