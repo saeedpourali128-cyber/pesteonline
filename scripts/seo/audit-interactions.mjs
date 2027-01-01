@@ -88,7 +88,7 @@ try {
     await page.waitForFunction(() => {
       const paths = Array.from(new Set(Array.from(document.querySelectorAll('main a[href^="/shop/"]'))
         .filter((link) => link.getClientRects().length > 0)
-        .map((link) => new URL(link.href).pathname.replace(/\\/+$/u, ""))
+        .map((link) => new URL(link.href).pathname.replace(/\/+$/u, ""))
         .filter((path) => path !== "/shop")));
       return paths.length >= 6;
     }, null, { timeout: 20000 });
@@ -102,7 +102,7 @@ try {
     await page.waitForFunction(() => {
       const paths = Array.from(new Set(Array.from(document.querySelectorAll('main a[href^="/shop/"]'))
         .filter((link) => link.getClientRects().length > 0)
-        .map((link) => new URL(link.href).pathname.replace(/\\/+$/u, ""))
+        .map((link) => new URL(link.href).pathname.replace(/\/+$/u, ""))
         .filter((path) => path !== "/shop")));
       return paths.length >= 6;
     }, null, { timeout: 10000 });
