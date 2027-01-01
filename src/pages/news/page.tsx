@@ -42,7 +42,7 @@ const newsImages: Record<number, string> = {
 const newsImageStem = (article: DisplayNewsArticle, index: number) => {
   const source = article.coverImage || newsImages[(index % 10) + 1] || newsImages[1];
   const filename = source.split("?")[0].split("/").pop() || "";
-  const stem = filename.replace(/-(480|800|1000)\\.webp$/u, "").replace(/\\.webp$/u, "");
+  const stem = filename.replace(/-(480|800|1000)\.webp$/u, "").replace(/\.webp$/u, "");
   return new Set([
     "akbari-pistachio",
     "in-shell-pistachio-01",
