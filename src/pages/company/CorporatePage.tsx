@@ -61,6 +61,44 @@ contact:{heading:"联系方式",items:["WhatsApp：+98 930 029 9373","电子邮�
 }
 };
 
+const corporateNotes: Record<Language, Record<Section, string>> = {
+ fa: {
+  about: "برای شروع همکاری، خریدار می‌تواند رقم و کاربرد محصول را مشخص کند و سپس سایز، حجم و معیارهای کیفی را ارسال کند. پس از بررسی درخواست، گزینه‌های قابل عرضه و امکان هماهنگی نمونه اعلام می‌شوند. نمونه تأییدشده مبنای مقایسه محموله خواهد بود و جزئیات بسته‌بندی، زمان‌بندی و شرایط تحویل پیش از ثبت سفارش در توافق تجاری درج می‌شوند.",
+  quality: "در ارزیابی محموله بهتر است معیارهای قابل اندازه‌گیری مانند سایز، درصد خندانی، دهان‌بستگی، رطوبت، عیوب ظاهری و ویژگی‌های مغز جداگانه ثبت شوند. روش نمونه‌برداری و آزمایش موردنیاز نیز باید از ابتدا مشخص باشد. نتیجه آزمایش فقط درباره نمونه یا محموله‌ای معتبر است که واقعاً آزمایش شده و جایگزین توافق درباره مشخصات سفارش نمی‌شود.",
+  sourcing: "برای استعلام دقیق، نوع پسته با پوست یا مغز پسته، رقم، سایز یا انس، نسبت خندانی، گرید رنگی، درصد شکستگی و مقدار موردنیاز را اعلام کنید. در صورت درخواست مغز، نوع دست‌شکن، دستگاه‌شکن، گندمی، لپه یا کالک را مشخص کنید. انتخاب محصول پس از مقایسه مشخصات درخواست با نمونه و محموله قابل عرضه انجام می‌شود.",
+  export: "پیش از آماده‌سازی سفارش، وزن خالص هر بسته، جنس کیسه، ابعاد کارتن، نوع چیدمان، اطلاعات برچسب و نیاز به برند اختصاصی خریدار باید تأیید شوند. اسناد مبدأ، گواهی آزمایش و الزامات واردات کشور مقصد نیز باید با واردکننده بررسی شوند. شرایط تحویل و مسئولیت هر طرف در قرارداد ثبت می‌شود.",
+  contact: "برای جلوگیری از رفت‌وبرگشت غیرضروری، در پیام نخست نام شرکت، کشور مقصد، محصول، سایز یا گرید، حجم تقریبی، نوع بسته‌بندی و زمان موردنیاز را بنویسید. اگر مشخصات فنی یا عکس نمونه مرجع دارید، ارسال آن به ارزیابی دقیق‌تر کمک می‌کند. موجودی و پیشنهاد تجاری پس از بررسی هر درخواست اعلام می‌شوند."
+ },
+ en: {
+  about: "A practical enquiry starts with the buyer's application and destination market. The buyer can then share the variety, size grade, target quantity and quality criteria. Available options and sample arrangements are reviewed against that request. Once a reference sample is accepted, packaging, schedule, delivery terms and responsibilities can be documented before the purchase is confirmed.",
+  quality: "A useful lot specification separates measurable criteria: size, open-shell and closed-shell ratios, moisture, visible defects and kernel characteristics. The sampling method and required laboratory tests should also be agreed in advance. A laboratory certificate applies to the sample or lot actually tested; it should not be treated as a blanket guarantee for other lots or future shipments.",
+  sourcing: "For a precise quotation, identify in-shell pistachios or kernels, the variety, size or ounce grade, open-shell ratio, colour grade, breakage percentage and target volume. For kernels, specify hand-cracked, machine-cracked, Gandomi, split or green Kaalak types. Product selection is made by comparing the requested specification with a sample and the lot available for the order.",
+  export: "Before an order is prepared, confirm net weight per pack, bag material, carton dimensions, pallet arrangement, label information and any buyer-brand requirements. Origin documents, laboratory certificates and destination import rules should be checked with the importer. Delivery terms, timing and each party's responsibilities belong in the written commercial agreement.",
+  contact: "To reduce unnecessary follow-up, include your company name, destination country or port, product, size or grade, approximate volume, packaging preference and required timeline in the first message. A reference specification or sample photo can help clarify the request. Availability and a commercial offer are confirmed only after the details of the specific lot have been reviewed."
+ },
+ ar: {
+  about: "لبدء التعاون، يمكن للمشتري تحديد استخدام المنتج وسوق الوجهة ثم إرسال الصنف والحجم والكمية ومعايير الجودة المطلوبة. تتم مراجعة الطلب وتحديد الخيارات المتاحة وإمكانية تنسيق عينة. وبعد اعتماد العينة، يتم الاتفاق كتابةً على التعبئة والجدول الزمني وشروط التسليم ومسؤوليات الطرفين قبل تأكيد الشراء.",
+  quality: "من الأفضل فصل معايير تقييم الشحنة القابلة للقياس، مثل الحجم ونسبة الحبات المفتوحة والمغلقة والرطوبة والعيوب الظاهرة وخصائص اللب. كما يجب الاتفاق مسبقاً على طريقة أخذ العينات والفحوصات المخبرية المطلوبة. تنطبق شهادة المختبر على العينة أو الشحنة التي تم فحصها فعلياً، ولا تمثل ضماناً عاماً لشحنات أخرى.",
+  sourcing: "للحصول على عرض دقيق، يرجى تحديد الفستق بقشره أو اللب، والصنف والحجم ونسبة التفتح ودرجة اللون ونسبة الكسر والكمية المطلوبة. وبالنسبة إلى اللب، يرجى توضيح ما إذا كان يدوياً أو آلياً أو غندمي أو مقسماً أو كالاك أخضر. تتم مطابقة الطلب مع العينة والشحنة المتاحة قبل اعتماد المنتج.",
+  export: "قبل تجهيز الطلب، يجب تأكيد الوزن الصافي لكل عبوة ومادة الكيس وأبعاد الكرتون وطريقة الرص ومعلومات الملصق ومتطلبات العلامة التجارية للمشتري. كما ينبغي مراجعة مستندات المنشأ وشهادات المختبر وقواعد الاستيراد في بلد الوجهة مع المستورد. وتُثبت شروط التسليم والجدول الزمني ومسؤوليات الطرفين في الاتفاق التجاري.",
+  contact: "لتسهيل الرد، يرجى ذكر اسم الشركة وبلد الوجهة أو الميناء والمنتج والحجم أو الدرجة والكمية التقريبية ونوع التعبئة والموعد المطلوب في الرسالة الأولى. ويمكن إرسال مواصفات مرجعية أو صورة للعينة لتوضيح الطلب. يتم تأكيد التوفر والعرض التجاري بعد مراجعة تفاصيل الشحنة المحددة."
+ },
+ ru: {
+  about: "Для начала сотрудничества покупатель указывает назначение продукции и рынок поставки, затем сообщает сорт, калибр, объем и критерии качества. Запрос рассматривается, после чего можно обсудить доступные варианты и образец. После утверждения образца упаковка, график, условия поставки и обязанности сторон фиксируются до подтверждения заказа.",
+  quality: "В спецификации партии следует отдельно указывать измеримые параметры: калибр, долю раскрытых и закрытых орехов, влажность, видимые дефекты и характеристики ядра. Метод отбора проб и необходимые лабораторные испытания согласуются заранее. Сертификат относится только к фактически проверенному образцу или партии и не является общей гарантией для других поставок.",
+  sourcing: "Для точного запроса укажите фисташки в скорлупе или ядро, сорт, калибр или размер в унциях, долю раскрытых орехов, цветовую категорию, лом и необходимый объем. Для ядра уточните ручной или машинный раскол, Гандоми, половинки либо зеленое ядро Калак. Подбор выполняется путем сравнения запроса с образцом и доступной партией.",
+  export: "До подготовки заказа необходимо подтвердить вес нетто каждой упаковки, материал мешка, размеры коробки, укладку на паллету, маркировку и требования к бренду покупателя. Документы о происхождении, лабораторные сертификаты и правила импорта проверяются с импортером. Условия поставки, сроки и обязанности сторон фиксируются в коммерческом договоре.",
+  contact: "Чтобы ускорить ответ, в первом сообщении укажите компанию, страну или порт назначения, продукт, калибр или категорию, примерный объем, упаковку и желаемый срок поставки. При наличии отправьте спецификацию или фото эталонного образца. Наличие и коммерческое предложение подтверждаются после проверки параметров конкретной партии."
+ },
+ zh: {
+  about: "买家可先说明最终用途和目标市场，再提供品种、粒度、采购数量及质量标准。我们会根据询价核对可供产品，并讨论样品安排。样品确认后，双方再书面确定包装、供货时间、交货条件和各自责任，然后确认订单。具体供应情况以实际批次核验结果为准。",
+  quality: "建议将批次验收指标分别写清，包括粒度、开口率、闭口率、含水量、外观缺陷和果仁特征。双方还应提前约定取样方法及所需实验室检测项目。检测证明仅适用于实际检测的样品或批次，不能自动作为其他批次或未来订单的质量保证。",
+  sourcing: "为便于准确报价，请说明带壳开心果或果仁、品种、粒度或盎司规格、开口率、颜色等级、碎仁比例和采购数量。果仁订单还应说明手工开壳、机器开壳、Gandomi、半仁或绿色 Kaalak 类型。产品选择需将买方规格与样品及可供批次进行核对。",
+  export: "订单准备前应确认每包净重、袋材、纸箱尺寸、托盘码放、标签内容及买方品牌要求。原产地文件、实验室证明和目的国进口规定应与进口商核实。交货条件、时间安排及双方责任需要写入商业协议，运输路线和可行性则按每笔订单单独确认。",
+  contact: "为便于及时回复，请在首次询价中提供公司名称、目的国家或港口、产品品种、粒度或等级、预计数量、包装要求和交货时间。如有产品规格表或参考样品照片，也可一并发送。我们会在核对具体批次后回复可供情况和商业报价。"
+ }
+};
+
 const languages: { code: Language; label: string }[] = [
   { code: "fa", label: "فارسی" }, { code: "en", label: "English" },
   { code: "ar", label: "العربية" }, { code: "ru", label: "Русский" }, { code: "zh", label: "中文" },
@@ -308,7 +346,7 @@ export default function CorporatePage({ language, section }: { language: Languag
       </div>
     </section>
     <section className="mx-auto max-w-7xl px-4 py-16 md:py-24"><div className="grid gap-5 md:grid-cols-2">{t.blocks.map((block, index) => { const Icon = icons[index % icons.length]; return <article key={block.title} className="rounded-3xl border border-[#e0eae3] bg-white p-7 shadow-[0_8px_28px_rgba(16,54,36,.045)] md:p-9"><span className="grid h-12 w-12 place-items-center rounded-2xl bg-[#edf5ef] text-[#176341]"><Icon size={23}/></span><h2 className="mt-6 text-xl font-black">{block.title}</h2><p className="mt-4 text-sm leading-8 text-[#52675b]">{block.text}</p></article>; })}</div></section>
-    <section className="mx-auto max-w-7xl px-4 pb-16"><div className="rounded-3xl border border-[#dce8de] bg-white p-7 md:p-10"><p className="text-xs font-black tracking-[.18em] text-[#176341]">PESTE ONLINE · BUSINESS DETAILS</p><h2 className="mt-3 text-2xl font-black">{operationalDetails[language][section].heading}</h2><ul className="mt-6 grid gap-3 md:grid-cols-2">{operationalDetails[language][section].items.map((item) => <li key={item} className="flex gap-3 text-sm leading-8 text-[#52675b]"><span className="mt-3 h-2 w-2 shrink-0 rounded-full bg-[#a8c8a9]"/><span>{item}</span></li>)}</ul></div></section>
+    <section className="mx-auto max-w-7xl px-4 pb-16"><div className="rounded-3xl border border-[#dce8de] bg-white p-7 md:p-10"><p className="text-xs font-black tracking-[.18em] text-[#176341]">PESTE ONLINE · BUSINESS DETAILS</p><h2 className="mt-3 text-2xl font-black">{operationalDetails[language][section].heading}</h2><ul className="mt-6 grid gap-3 md:grid-cols-2">{operationalDetails[language][section].items.map((item) => <li key={item} className="flex gap-3 text-sm leading-8 text-[#52675b]"><span className="mt-3 h-2 w-2 shrink-0 rounded-full bg-[#a8c8a9]"/><span>{item}</span></li>)}</ul><p className="mt-6 border-t border-[#e7eee8] pt-5 text-sm leading-8 text-[#52675b]">{corporateNotes[language][section]}</p></div></section>
     {section === "about" && gallery[0] && <section className="mx-auto max-w-7xl px-4 pb-16">
       <div className="grid items-center gap-8 overflow-hidden rounded-[2rem] border border-[#e0eae3] bg-white p-6 shadow-[0_8px_28px_rgba(16,54,36,.045)] md:grid-cols-[280px_1fr] md:p-9">
         <img src={gallery[0]} alt="Saeed Pourali, Founder and Managing Director of Peste Online" width={600} height={750} loading="lazy" className="aspect-[4/5] w-full rounded-2xl object-cover object-top"/>
