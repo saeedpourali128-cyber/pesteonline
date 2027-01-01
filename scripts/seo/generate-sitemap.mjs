@@ -23,7 +23,6 @@ const staticPaths = [
 
 const builtInArticleFiles = [
   path.join(rootDirectory, "src", "mocks", "newsArticles.ts"),
-  path.join(rootDirectory, "src", "mocks", "analysisArticles.ts"),
 ];
 
 function normalizePath(value) {
