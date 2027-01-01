@@ -146,8 +146,8 @@ try {
         robots: robots?.getAttribute("content")?.trim() ?? "",
         htmlLang: document.documentElement.lang,
         htmlDir: document.documentElement.dir,
-        rootTextLength: root?.textContent?.trim().length ?? 0,
-        bodyTextLength: document.body.textContent?.trim().length ?? 0,
+        rootTextLength: document.body.innerText?.trim().length ?? 0,
+        bodyTextLength: document.body.innerText?.trim().length ?? 0,
         h1Count: h1s.length,
         h1Texts: h1s
           .map((item) => item.textContent?.trim() ?? "")
