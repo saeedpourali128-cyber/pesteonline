@@ -27,16 +27,43 @@ interface DisplayNewsArticle {
 
 
 const newsImages: Record<number, string> = {
-  1: "https://dgaknvzguxrdfgtrrtis.supabase.co/storage/v1/object/public/site-assets/peste%20online/New%20folder/03-products/akbari/akbari-pistachio.webp",
-  2: "https://dgaknvzguxrdfgtrrtis.supabase.co/storage/v1/object/public/site-assets/peste%20online/New%20folder/03-products/pistachio-in-shell/in-shell-pistachio-01.webp",
-  3: "https://dgaknvzguxrdfgtrrtis.supabase.co/storage/v1/object/public/site-assets/peste%20online/New%20folder/03-products/pistachio-in-shell/in-shell-pistachio-02.webp",
-  4: "https://dgaknvzguxrdfgtrrtis.supabase.co/storage/v1/object/public/site-assets/peste%20online/New%20folder/03-products/pistachio-in-shell/in-shell-pistachio-01.webp",
-  5: "https://dgaknvzguxrdfgtrrtis.supabase.co/storage/v1/object/public/site-assets/peste%20online/New%20folder/03-products/pistachio-kernels/kernel-bowl-01.webp",
-  6: "https://dgaknvzguxrdfgtrrtis.supabase.co/storage/v1/object/public/site-assets/peste%20online/New%20folder/03-products/akbari/akbari-pistachio.webp",
-  7: "https://dgaknvzguxrdfgtrrtis.supabase.co/storage/v1/object/public/site-assets/peste%20online/New%20folder/03-products/pistachio-in-shell/in-shell-pistachio-02.webp",
-  8: "https://dgaknvzguxrdfgtrrtis.supabase.co/storage/v1/object/public/site-assets/peste%20online/New%20folder/02-quality/laboratory.webp",
-  9: "https://dgaknvzguxrdfgtrrtis.supabase.co/storage/v1/object/public/site-assets/peste%20online/New%20folder/03-products/pistachio-in-shell/in-shell-pistachio-01.webp",
-  10: "https://dgaknvzguxrdfgtrrtis.supabase.co/storage/v1/object/public/site-assets/peste%20online/New%20folder/03-products/pistachio-kernels/kernel-bowl-02.webp",
+  1: "/images/optimized/akbari-pistachio-800.webp",
+  2: "/images/optimized/in-shell-pistachio-01-800.webp",
+  3: "/images/optimized/in-shell-pistachio-02-800.webp",
+  4: "/images/optimized/in-shell-pistachio-01-800.webp",
+  5: "/images/optimized/kernel-bowl-01-800.webp",
+  6: "/images/optimized/akbari-pistachio-800.webp",
+  7: "/images/optimized/in-shell-pistachio-02-800.webp",
+  8: "/images/optimized/laboratory-800.webp",
+  9: "/images/optimized/in-shell-pistachio-01-800.webp",
+  10: "/images/optimized/kernel-bowl-02-800.webp",
+};
+
+const newsImageStem = (article: DisplayNewsArticle, index: number) => {
+  const source = article.coverImage || newsImages[(index % 10) + 1] || newsImages[1];
+  const filename = source.split("?")[0].split("/").pop() || "";
+  const stem = filename.replace(/-(480|800|1000)\\.webp$/u, "").replace(/\\.webp$/u, "");
+  return new Set([
+    "akbari-pistachio",
+    "in-shell-pistachio-01",
+    "in-shell-pistachio-02",
+    "kernel-bowl-01",
+    "kernel-bowl-02",
+    "laboratory",
+  ]).has(stem) ? stem : null;
+};
+
+const getNewsImageSource = (article: DisplayNewsArticle, index: number) => {
+  const source = article.coverImage || newsImages[(index % 10) + 1] || newsImages[1];
+  const stem = newsImageStem(article, index);
+  return stem ? `/images/optimized/${stem}-800.webp` : source;
+};
+
+const getNewsImageSrcSet = (article: DisplayNewsArticle, index: number) => {
+  const stem = newsImageStem(article, index);
+  return stem
+    ? `/images/optimized/${stem}-480.webp 480w, /images/optimized/${stem}-800.webp 800w, /images/optimized/${stem}-1000.webp 1000w`
+    : undefined;
 };
 
 export default function NewsPage() {
@@ -182,6 +209,8 @@ export default function NewsPage() {
                             src={article.coverImage || newsImages[1]}
                             width="640"
                             height="480"
+                            srcSet={getNewsImageSrcSet(article, idx)}
+                            sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
                             alt={article.id.startsWith("mock-") ? "تصویر نمونه از محصولات پسته ایرانی" : article.title}
                             title={article.title}
                             className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
