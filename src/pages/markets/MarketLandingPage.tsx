@@ -247,4 +247,3 @@ export default function MarketLandingPage({ market }: { market: MarketKey }) {
   );
 }
 
-export const marketLandingData = marketContent;
