@@ -80,7 +80,7 @@ const marketContent: Record<MarketKey, {
   china: {
     language: "zh",
     title: "伊朗开心果批发供应商｜面向中国进口商 | Peste Online",
-    description: "Peste Online 从伊朗卡什马尔供应开心果及果仁，提供阿克巴里、艾哈迈德阿盖伊和圆粒品种，并可咨询粒度、样品、包装及批发采购需求。",
+    description: "Peste Online 从伊朗卡什马尔供应开心果及果仁，提供阿克巴里、艾哈迈德阿盖伊和圆粒品种，并可咨询粒度、样品、包装、批发采购及出口订单安排。",
     intro: "Peste Online 面向中国进口商、坚果分销商和食品生产企业，提供伊朗开心果及果仁的批发询价与订单协调。每批产品的规格、可供数量和出口安排均需单独确认。",
     buyerTitle: "面向中国进口商与食品生产企业",
     buyerText: "请说明品种、粒度、开口率与闭口率、果仁颜色、碎仁比例、用途及包装要求。订单前可沟通样品和批次验收标准。",
