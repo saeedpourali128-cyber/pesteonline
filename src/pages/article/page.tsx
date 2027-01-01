@@ -202,7 +202,7 @@ export default function ArticlePage() {
     if (!article) return;
     document.title = article.metaTitle;
     setMeta("description", article.metaDescription);
-    setMeta("robots", article.isIndexable ? "index,follow" : "noindex,nofollow");
+    setMeta("robots", article.isIndexable ? "index,follow" : "noindex,follow");
     setCanonical(article.canonicalUrl);
     document.documentElement.lang = article.language;
     document.documentElement.dir = article.language === "en" ? "ltr" : "rtl";
