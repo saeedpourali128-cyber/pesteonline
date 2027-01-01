@@ -86,8 +86,11 @@ try {
     await open(page, "/shop");
     // Wait for the Supabase-backed catalog before interacting; the SPA shell can render first.
     await page.waitForFunction(() => {
-      const cards = Array.from(document.querySelectorAll('main a[href^="/shop/"]'));
-      return cards.some((link) => link.getClientRects().length > 0);
+      const paths = Array.from(new Set(Array.from(document.querySelectorAll('main a[href^="/shop/"]'))
+        .filter((link) => link.getClientRects().length > 0)
+        .map((link) => new URL(link.href).pathname.replace(/\\/+$/u, ""))
+        .filter((path) => path !== "/shop")));
+      return paths.length >= 6;
     }, null, { timeout: 20000 });
     await page.locator('button[data-category="fandoghi"]').click();
     await page.waitForFunction(() => document.querySelector('button[data-category="fandoghi"]')?.getAttribute("aria-pressed") === "true", null, { timeout: 5000 });
@@ -97,8 +100,11 @@ try {
 
     await page.getByRole("button", { name: "همه محصولات" }).click();
     await page.waitForFunction(() => {
-      const cards = Array.from(document.querySelectorAll('main a[href^="/shop/"]'));
-      return cards.filter((link) => link.getClientRects().length > 0).length >= 6;
+      const paths = Array.from(new Set(Array.from(document.querySelectorAll('main a[href^="/shop/"]'))
+        .filter((link) => link.getClientRects().length > 0)
+        .map((link) => new URL(link.href).pathname.replace(/\\/+$/u, ""))
+        .filter((path) => path !== "/shop")));
+      return paths.length >= 6;
     }, null, { timeout: 10000 });
     const search = page.getByPlaceholder("جستجوی محصول...");
     await search.fill("پسته اکبری");
