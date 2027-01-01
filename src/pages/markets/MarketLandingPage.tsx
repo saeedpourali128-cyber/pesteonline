@@ -29,7 +29,7 @@ const marketContent: Record<MarketKey, {
 }> = {
   russia: {
     language: "ru",
-    title: "Иранские фисташки оптом для покупателей в России | Peste Online",
+    title: "Иранские фисташки оптом для России | Peste Online",
     description: "Оптовый поставщик иранских фисташек и фисташкового ядра из Кашмара. Сорта, калибр, образцы, упаковка и запрос экспортного предложения для российского рынка.",
     intro: "Peste Online предлагает российским импортёрам, дистрибьюторам и производителям продуктов питания возможность запросить оптовые партии иранских фисташек и ядер из Кашмара, Хорасан. Параметры каждой партии согласуются отдельно.",
     buyerTitle: "Для российских импортёров и пищевых производств",
@@ -54,7 +54,7 @@ const marketContent: Record<MarketKey, {
   },
   turkey: {
     language: "tr",
-    title: "Türkiye için İran Antep fıstığı toptan tedarikçisi | Peste Online",
+    title: "İran Antep fıstığı toptan tedarik | Peste Online",
     description: "Kaşmar, İran merkezli toptan İran Antep fıstığı ve iç fıstık tedariki. Akbari, Ahmad Aghaei, Fandoghi, numune, kalibre ve ambalaj seçenekleri.",
     intro: "Peste Online, Türkiye'deki ithalatçılar, kuruyemiş toptancıları ve gıda üreticileri için İran menşeli Antep fıstığı ve iç fıstık tedarik taleplerini değerlendirir. Ürün özellikleri ve parti uygunluğu her sipariş için ayrıca teyit edilir.",
     buyerTitle: "Türkiye'deki ithalatçılar ve gıda üreticileri için",
@@ -80,7 +80,7 @@ const marketContent: Record<MarketKey, {
   china: {
     language: "zh",
     title: "伊朗开心果批发供应商｜面向中国进口商 | Peste Online",
-    description: "来自伊朗卡什马尔的开心果及开心果仁批发供应。提供阿克巴里、艾哈迈德阿盖伊、圆粒开心果、规格确认、样品协调和包装咨询。",
+    description: "Peste Online 从伊朗卡什马尔供应开心果及果仁，提供阿克巴里、艾哈迈德阿盖伊和圆粒品种，并可咨询粒度、样品、包装及批发采购需求。",
     intro: "Peste Online 面向中国进口商、坚果分销商和食品生产企业，提供伊朗开心果及果仁的批发询价与订单协调。每批产品的规格、可供数量和出口安排均需单独确认。",
     buyerTitle: "面向中国进口商与食品生产企业",
     buyerText: "请说明品种、粒度、开口率与闭口率、果仁颜色、碎仁比例、用途及包装要求。订单前可沟通样品和批次验收标准。",
@@ -129,8 +129,8 @@ const marketContent: Record<MarketKey, {
   },
   europe: {
     language: "en",
-    title: "Iranian Pistachio Supplier for European Buyers | Peste Online",
-    description: "Wholesale Iranian pistachios and kernels for European importers and food manufacturers. Request grades, lot specifications, samples, packaging and export feasibility.",
+    title: "Iranian Pistachios for European Buyers | Peste Online",
+    description: "Wholesale Iranian pistachios and kernels for European importers. Discuss lot grades, samples, packaging, food-safety documents and export feasibility with Peste Online.",
     intro: "Peste Online supports enquiries from European importers, ingredient suppliers and food manufacturers looking for Iranian pistachios and pistachio kernels. Each enquiry is assessed against the buyer's product specification, destination country and applicable trade requirements.",
     buyerTitle: "For European importers and food-industry buyers",
     buyerText: "Define the variety, size grade, open-shell ratio, kernel colour, broken percentage, intended application and packaging format. A sample and lot specification can be discussed before any order is accepted.",
