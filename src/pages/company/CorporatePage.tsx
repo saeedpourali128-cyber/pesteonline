@@ -9,6 +9,32 @@ type Block = { title: string; text: string };
 type PageCopy = { label: string; title: string; intro: string; blocks: Block[]; cta: string; products: string; footer: string; heroImage?: string; gallery?: string[]; video?: string };
 
 const paths: Record<Section, string> = { about: "about", quality: "quality", sourcing: "sourcing", export: "export-services", contact: "contact" };
+const corporateSeoOverrides: Partial<Record<Language, Partial<Record<Section, { title?: string; description: string }>>>> = {
+ fa: {
+  quality: { description: "بررسی نمونه و مشخصات محموله پسته ایرانی، همراه با هماهنگی آزمایش آفلاتوکسین در آزمایشگاه مرجعان خاتم تهران و ارائه گواهی مربوط به نمونه یا محموله آزمایش‌شده." },
+  export: { description: "بسته‌بندی عمده پسته ایرانی در کیسه و کارتن، بسته‌بندی اختصاصی با برند خریدار و هماهنگی حمل و امور گمرکی از طریق شرکت همکار." },
+  contact: { description: "برای استعلام عمده پسته و مغز پسته ایرانی از کاشمر، نوع محصول، سایز، حجم موردنیاز، نوع بسته‌بندی و کشور مقصد را ارسال کنید تا درخواست بررسی شود." }
+ },
+ en: {
+  export: { title: "Pistachio Export Packaging | Peste Online", description: "Bulk bags, cartons and buyer-branded private-label packaging for Iranian pistachios, with export transport and customs coordination." }
+ },
+ ar: {
+  quality: { description: "مراجعة العينات وتأكيد مواصفات الدفعة، مع تنسيق فحص الأفلاتوكسين في مختبر مرجعان خاتم بطهران قبل الشحن وتقديم شهادة الفحص للمشتري." },
+  export: { description: "تعبئة الفستق الإيراني بالجملة في أكياس وكراتين، وتعبئة خاصة بعلامة المشتري، مع تجهيز الطلب وتنسيق النقل والإجراءات الجمركية عبر شركة شريكة." },
+  contact: { description: "تواصل مع فريقنا في كاشمر، إيران للاستفسار عن توريد الفستق ولب الفستق بالجملة. أرسل الصنف والحجم والكمية المطلوبة وبلد الوجهة للحصول على رد مناسب." }
+ },
+ ru: {
+  export: { title: "Упаковка фисташек и экспорт | Peste Online", description: "Оптовая и фирменная упаковка иранских фисташек, подготовка заказов, координация перевозки и таможенных процедур через партнерскую компанию." },
+  contact: { description: "Свяжитесь с командой Peste Online в Кашмаре по вопросам оптовых поставок иранских фисташек и ядер. Укажите сорт, калибр, объем, упаковку и страну назначения." }
+ },
+ zh: {
+  about: { description: "Peste Online 位于伊朗卡什马尔，直接从呼罗珊农户采购开心果，面向进口商和食品企业提供批发供应、批次规格沟通及持续采购协调服务。" },
+  contact: { description: "联系位于伊朗卡什马尔的 Peste Online 团队，咨询伊朗带壳开心果及开心果仁批发。请提供品种、粒度、采购数量、包装方式和目的地，以便沟通报价。" },
+  export: { description: "提供伊朗开心果散装袋、普通袋、纸箱及买方自有品牌包装方案，并根据订单数量和目的地协调出口运输与合作物流公司的清关手续。" },
+  quality: { description: "可安排样品核验和批次规格确认，并在发货前协调德黑兰 Marja'an Khatam 实验室进行黄曲霉毒素检测，向买方提供对应批次的检测证明。" },
+  sourcing: { description: "Peste Online 直接从伊朗呼罗珊地区农户采购开心果，主要供应圆粒、阿克巴里、艾哈迈德阿盖伊和卡莱古奇品种，并按买方要求确认粒度、批次规格、数量和交付安排。" }
+ }
+};
 
 const SITE_URL = "https://www.pesteonline.com";
 const whatsapp = "https://wa.me/989300299373";
@@ -257,12 +283,15 @@ export default function CorporatePage({ language, section }: { language: Languag
   const prefix = language === "fa" ? "" : `/${language}`;
     const labels = copy[language];
   useEffect(() => {
-    document.title = `${t.title} | Peste Online`;
+    const seoOverride = corporateSeoOverrides[language]?.[section];
+    const seoTitle = seoOverride?.title || `${t.title} | Peste Online`;
+    const seoDescription = seoOverride?.description || t.intro;
+    document.title = seoTitle;
     document.documentElement.lang = language;
     document.documentElement.dir = rtl ? "rtl" : "ltr";
     const meta = document.querySelector('meta[name="description"]') || document.createElement("meta");
     meta.setAttribute("name", "description");
-    meta.setAttribute("content", t.intro);
+    meta.setAttribute("content", seoDescription);
     if (!meta.parentElement) document.head.appendChild(meta);
     let canonical = document.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
     if (!canonical) { canonical = document.createElement("link"); canonical.rel = "canonical"; document.head.appendChild(canonical); }
@@ -273,13 +302,13 @@ export default function CorporatePage({ language, section }: { language: Languag
       if (!tag) { tag = document.createElement("meta"); tag.setAttribute(attribute, key); document.head.appendChild(tag); }
       tag.content = value;
     };
-    setMeta("property", "og:title", `${t.title} | Peste Online`);
-    setMeta("property", "og:description", t.intro);
+    setMeta("property", "og:title", seoTitle);
+    setMeta("property", "og:description", seoDescription);
     setMeta("property", "og:url", `${SITE_URL}${canonicalPath}`);
     setMeta("property", "og:type", "website");
     setMeta("name", "twitter:card", "summary_large_image");
-    setMeta("name", "twitter:title", `${t.title} | Peste Online`);
-    setMeta("name", "twitter:description", t.intro);
+    setMeta("name", "twitter:title", seoTitle);
+    setMeta("name", "twitter:description", seoDescription);
     document.querySelectorAll('link[data-corporate-hreflang="true"]').forEach((item) => item.remove());
     (["fa", "en", "ar", "ru", "zh"] as const).forEach((code) => {
       const link = document.createElement("link"); link.rel = "alternate"; link.hreflang = code;
