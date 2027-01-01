@@ -108,12 +108,12 @@ function absolute(route){const normalized=route.startsWith("/")?route:"/"+route;
 function metaTag(attribute,key,value){return `<meta ${attribute}="${key}" content="${escapeHtml(value)}">`;}
 function replaceMeta(html,attribute,key,tag){const safe=key.replace(/[.*+?^$()|[\]\\]/gu,"\\$&");const pattern=new RegExp('<meta\\s+'+attribute+'="'+safe+'"[^>]*>\\s*\\n?',"giu");const without=html.replace(pattern,"");return without.replace("</head>",tag+"\n</head>");}
 function alternateLinks(routeForLanguage){return [...languages.map((lang)=>`<link rel="alternate" hreflang="${lang}" href="${escapeHtml(absolute(routeForLanguage(lang)))}">`),`<link rel="alternate" hreflang="x-default" href="${escapeHtml(absolute(routeForLanguage("en")))}">`].join("\n");}
-function buildHtml(baseHtml,{title,description,language,canonical,body,image,imageSizes="100vw",structuredData,alternates,data,modulePreloads=[],preserveSnapshot=false}) {
+function buildHtml(baseHtml,{title,description,language,canonical,body,image,imageSizes="100vw",structuredData,alternates,data,modulePreloads=[],preserveSnapshot=false,robots="index,follow,max-image-preview:large"}) {
  const dir=localized[language]?.dir || "ltr";
  let html=baseHtml.replace(/<html\s+lang="[^"]*"\s+dir="[^"]*">/iu,`<html lang="${language}" dir="${dir}">`);
  html=html.replace(/<title>[\s\S]*?<\/title>/iu,`<title>${escapeHtml(title)}</title>`);
  html=replaceMeta(html,"name","description",metaTag("name","description",description));
- html=replaceMeta(html,"name","robots",metaTag("name","robots","index,follow,max-image-preview:large"));
+ html=replaceMeta(html,"name","robots",metaTag("name","robots",robots));
  for(const key of ["og:title","og:description","og:url","og:type","og:image","og:image:alt","og:locale"])html=replaceMeta(html,"property",key,metaTag("property",key,key==="og:locale"?({fa:"fa_IR",en:"en_US",ar:"ar",ru:"ru_RU",zh:"zh_CN",tr:"tr_TR"})[language]:key==="og:title"?title:key==="og:description"?description:key==="og:url"?canonical:key==="og:type"?"website":optimizedImage(image)||title));
  for(const key of ["twitter:card","twitter:title","twitter:description","twitter:image"])html=replaceMeta(html,"name",key,metaTag("name",key,key==="twitter:card"?"summary_large_image":key==="twitter:title"?title:key==="twitter:description"?description:optimizedImage(image)||""));
  html=html.replace(/<link\s+rel="canonical"[^>]*>\s*/iu,"");
@@ -160,7 +160,7 @@ async function getArticles() {
   ...(analysisModule.allAnalysisArticles || []).map((article) => ({
    slug: article.slug, title: `${article.analyst}: ${article.title}`, excerpt: article.content, content: article.content,
    content_type: "analysis", published_at: null, author: article.analyst, meta_title: null,
-   meta_description: article.content.slice(0, 165), canonical_url: null, is_indexable: true, cover_image: null,
+   meta_description: article.content.slice(0, 165), canonical_url: null, is_indexable: false, cover_image: null,
   })),
  ];
  await loadEnv();
@@ -387,7 +387,7 @@ for (const market of marketPages) {
 }
 
 const articles = await getArticles();
-const persianArticles = articles.filter((article) => !String(article.slug || "").startsWith("en-")).slice(0, 18);
+const persianArticles = articles.filter((article) => article.is_indexable !== false && !String(article.slug || "").startsWith("en-")).slice(0, 18);
 const newsTitle = "مقالات پسته ایران؛ بازار، فرآوری و صادرات | Peste Online";
 const newsDescription = "مقالات تخصصی درباره ارقام پسته ایرانی، خرید عمده، مشخصات محموله، فرآوری، کنترل کیفیت، آفلاتوکسین و تجارت صادراتی.";
 const newsBody = `<main lang="fa" dir="rtl"><nav><a href="/">صفحه اصلی</a> · <a href="/news/">مقالات پسته ایران</a> · <a href="/shop/">کاتالوگ محصولات</a></nav><header><p>PESTE ONLINE · KNOWLEDGE & TRADE</p><h1>${escapeHtml(newsTitle)}</h1><p>${escapeHtml(newsDescription)} این بخش برای خریداران عمده، واردکنندگان، تولیدکنندگان مواد غذایی و فعالان زنجیره تأمین تهیه شده است.</p></header><section><h2>راهنمای خرید و تجارت پسته</h2><p>در انتخاب پسته ایرانی، نام رقم به‌تنهایی کافی نیست. سایز، درصد خندانی و دهان‌بستگی، یکنواختی، خام یا شور بودن، نوع مغز، گرید رنگی، بسته‌بندی و کشور مقصد باید در مشخصات سفارش ثبت شوند. برای بررسی کیفیت، نمونه فیزیکی و معیار پذیرش مکتوب مبنای دقیق‌تری از عکس یا عبارت‌های کلی مانند درجه یک هستند.</p><p>مقالات این بخش موضوعاتی مانند انتخاب رقم فندقی، اکبری، احمدآقایی و کله‌قوچی، گریدهای مغز پسته، آماده‌سازی و سورتینگ، الزامات ایمنی غذایی و تنظیم درخواست خرید عمده را پوشش می‌دهند. الزامات واردات و مقررات آزمایشگاهی ممکن است با توجه به کشور مقصد و زمان تغییر کنند؛ بنابراین اطلاعات هر معامله باید پیش از سفارش از واردکننده و مراجع رسمی مقصد بررسی شود.</p><ul>${persianArticles.map((article) => `<li><a href="/articles/${encodeURIComponent(article.slug)}/">${escapeHtml(article.title)}</a><p>${escapeHtml(article.excerpt || article.meta_description || "")}</p></li>`).join("")}</ul></section><section><h2>موضوعات مرتبط با سفارش عمده</h2><ul><li><a href="/shop/">کاتالوگ عمده‌فروشی پسته و مغز پسته</a></li><li><a href="/quality/">کنترل کیفیت و آزمایش آفلاتوکسین</a></li><li><a href="/sourcing/">تأمین پسته از کشاورزان خراسان</a></li><li><a href="/export-services/">بسته‌بندی و هماهنگی صادرات</a></li></ul></section><footer><a href="https://wa.me/989300299373">استعلام عمده در واتساپ</a> · <a href="mailto:saeedpourali128@gmail.com">saeedpourali128@gmail.com</a></footer></main>`;
@@ -395,7 +395,7 @@ const newsSchema = {"@context":"https://schema.org","@type":"CollectionPage","na
 generated.push(await writeRoute(baseHtml,"/news/",{title:newsTitle,description:newsDescription,language:"fa",canonical:absolute("/news/"),body:newsBody,image:firstCatalogImage,structuredData:newsSchema,alternates:"",preserveSnapshot:false}));
 for (const article of articles) {
  const slug = String(article.slug || "").trim();
- if (!slug || article.is_indexable === false) continue;
+ if (!slug) continue;
  const route = `/articles/${encodeURIComponent(slug)}/`;
  const language = slug.startsWith("en-") ? "en" : "fa";
  const isEnglish = language === "en";
@@ -420,7 +420,7 @@ for (const article of articles) {
  })();
  const body = `<main lang="${language}" dir="${isEnglish ? "ltr" : "rtl"}"><nav><a href="${isEnglish ? "/en/" : "/"}">${isEnglish ? "Home" : "صفحه اصلی"}</a> · <a href="${isEnglish ? "/en/" : "/news/"}">${isEnglish ? "Pistachio articles" : "اخبار و مقالات"}</a> · <span>${escapeHtml(article.title)}</span></nav><header><p>PESTE ONLINE · KNOWLEDGE & MARKET UPDATES</p><h1>${escapeHtml(article.title)}</h1><p>${escapeHtml(article.excerpt || description)}</p></header>${image ? `<img src="${escapeHtml(optimizedImage(image))}" alt="${escapeHtml(article.title)}" width="1200" height="800" fetchpriority="high" decoding="async">` : ""}<article><h2>${escapeHtml(article.title)}</h2>${paragraphs.map((paragraph) => paragraph.startsWith("## ") ? `<h2>${escapeHtml(paragraph.slice(3))}</h2>` : `<p>${escapeHtml(paragraph)}</p>`).join("")}</article><footer><a href="https://wa.me/989300299373">${isEnglish ? "Contact us for a wholesale inquiry" : "برای استعلام عمده با ما تماس بگیرید"}</a></footer></main>`;
  const schema = {"@context":"https://schema.org","@graph":[{"@type":article.content_type === "news" ? "NewsArticle" : "Article","headline":article.title,"description":description,"image":image ? [image] : undefined,"datePublished":article.published_at || undefined,"author":{"@type":"Organization","name":article.author || "Peste Online Editorial"},"publisher":{"@type":"Organization","name":"Peste Online","url":SITE_URL},"mainEntityOfPage":canonical,"url":canonical,"inLanguage":language},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"صفحه اصلی","item":absolute("/")},{"@type":"ListItem","position":2,"name":"اخبار و مقالات","item":absolute("/news/")},{"@type":"ListItem","position":3,"name":article.title,"item":canonical}]}]};
- generated.push(await writeRoute(baseHtml,route,{title,description,language,canonical,body,image,structuredData:schema,alternates:"",data:{type:"article",slug},preserveSnapshot:true}));
+ generated.push(await writeRoute(baseHtml,route,{title,description,language,canonical,body,image,structuredData:schema,alternates:"",data:{type:"article",slug},preserveSnapshot:true,robots:article.is_indexable===false?"noindex,follow":"index,follow,max-image-preview:large"}));
 }
 await fs.rm(path.join(OUTPUT,".vite"),{recursive:true,force:true});
 console.log(`SEO prerender: ${generated.length} route snapshots generated for ${products.length} active products across ${languages.length} languages.`);
