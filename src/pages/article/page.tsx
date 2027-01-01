@@ -156,7 +156,7 @@ function getBuiltInArticle(slug: string): DisplayArticle | null {
       metaTitle: `${headline} | PesteOnline`,
       metaDescription: analysis.content.slice(0, 165),
       canonicalUrl: `${SITE_URL}/articles/${encodeURIComponent(analysis.slug)}`,
-      isIndexable: true,
+      isIndexable: false,
       language: "fa",
     };
   }
