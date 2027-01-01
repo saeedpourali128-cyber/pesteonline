@@ -347,11 +347,17 @@ export default function ArticlePage() {
 
               <ScrollReveal delay={100}>
                 <div className="mt-7 md:mt-10 rounded-2xl md:rounded-3xl bg-white border border-background-200/70 p-5 md:p-10 text-foreground-700 text-base md:text-lg leading-[2.15] shadow-sm">
-                  {paragraphs.map((paragraph, index) => (
-                    <p key={index} className="mb-6 last:mb-0 whitespace-pre-line">
-                      {paragraph}
-                    </p>
-                  ))}
+                  {paragraphs.map((paragraph, index) =>
+                    paragraph.startsWith("## ") ? (
+                      <h2 key={index} className="mb-4 mt-8 first:mt-0 text-xl md:text-2xl font-black text-foreground-950">
+                        {paragraph.slice(3)}
+                      </h2>
+                    ) : (
+                      <p key={index} className="mb-6 last:mb-0 whitespace-pre-line">
+                        {paragraph}
+                      </p>
+                    ),
+                  )}
                 </div>
               </ScrollReveal>
 
