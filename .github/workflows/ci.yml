@@ -2,7 +2,7 @@ name: Peste Online CI
 
 on:
   pull_request:
-    branches: [main, feature/international-catalog-contact]
+    branches: [main, feature/international-catalog-contact, design/rahmani-inspired-corporate-home]
   push:
     branches:
       - main
