@@ -61,6 +61,44 @@ contact:{heading:"联系方式",items:["WhatsApp：+98 930 029 9373","电子邮�
 }
 };
 
+const corporateMetaDescriptions: Record<Language, Record<Section, string>> = {
+  "fa": {
+    "about": "درباره Peste Online | تأمین عمده پسته ایرانی",
+    "quality": "کنترل کیفیت و آزمایش آفلاتوکسین پسته | Peste Online",
+    "sourcing": "تأمین مستقیم پسته از خراسان | Peste Online",
+    "export": "بسته‌بندی و هماهنگی صادرات پسته | Peste Online",
+    "contact": "تماس و استعلام خرید عمده پسته ایرانی | Peste Online"
+  },
+  "en": {
+    "about": "About Peste Online | Iranian Pistachio Supplier",
+    "quality": "Pistachio Quality Control & Aflatoxin Test",
+    "sourcing": "Iranian Pistachio Sourcing from Khorasan",
+    "export": "Pistachio Export Packaging & Logistics",
+    "contact": "Contact Peste Online | Wholesale Pistachios"
+  },
+  "ar": {
+    "about": "من نحن | Peste Online لتوريد الفستق بالجملة",
+    "quality": "مراقبة جودة الفستق وفحص الأفلاتوكسين",
+    "sourcing": "توريد الفستق الإيراني مباشرة من خراسان",
+    "export": "تعبئة الفستق الإيراني وتنسيق التصدير",
+    "contact": "اتصل بـ Peste Online | توريد الفستق بالجملة"
+  },
+  "ru": {
+    "about": "О Peste Online | Иранские фисташки оптом",
+    "quality": "Контроль качества и анализ афлатоксина фисташек",
+    "sourcing": "Поставки иранских фисташек из Хорасана",
+    "export": "Упаковка и экспортная логистика фисташек",
+    "contact": "Контакты Peste Online | Фисташки оптом"
+  },
+  "zh": {
+    "about": "关于 Peste Online | 伊朗开心果批发供应",
+    "quality": "伊朗开心果质量控制与黄曲霉毒素检测",
+    "sourcing": "呼罗珊伊朗开心果直接采购",
+    "export": "伊朗开心果出口包装与物流协调",
+    "contact": "联系 Peste Online | 伊朗开心果批发"
+  }
+};
+
 const corporateNotes: Record<Language, Record<Section, string>> = {
  fa: {
   about: "برای شروع همکاری، خریدار می‌تواند رقم و کاربرد محصول را مشخص کند و سپس سایز، حجم و معیارهای کیفی را ارسال کند. پس از بررسی درخواست، گزینه‌های قابل عرضه و امکان هماهنگی نمونه اعلام می‌شوند. نمونه تأییدشده مبنای مقایسه محموله خواهد بود و جزئیات بسته‌بندی، زمان‌بندی و شرایط تحویل پیش از ثبت سفارش در توافق تجاری درج می‌شوند.",
@@ -300,7 +338,7 @@ export default function CorporatePage({ language, section }: { language: Languag
     document.documentElement.dir = rtl ? "rtl" : "ltr";
     const meta = document.querySelector('meta[name="description"]') || document.createElement("meta");
     meta.setAttribute("name", "description");
-    meta.setAttribute("content", t.intro);
+    meta.setAttribute("content", corporateMetaDescriptions[language][section]);
     if (!meta.parentElement) document.head.appendChild(meta);
     let canonical = document.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
     if (!canonical) { canonical = document.createElement("link"); canonical.rel = "canonical"; document.head.appendChild(canonical); }
