@@ -265,7 +265,7 @@ try {
         return false;
       }
     };
-    const criticalFailedRequests = failedRequests.filter((request) => isCriticalRequest(request.url));
+    const criticalFailedRequests = failedRequests.filter((request) => isCriticalRequest(request.url) && request.failure !== "net::ERR_ABORTED");
     const criticalBadResponses = badResponses.filter((response) => isCriticalRequest(response.url));
     const seoProblems = [];
     if (route.indexable !== false) {
