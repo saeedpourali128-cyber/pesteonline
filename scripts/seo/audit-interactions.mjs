@@ -92,10 +92,10 @@ try {
     await page.waitForFunction(() => {
       const paths = Array.from(document.querySelectorAll('main a[href^="/shop/"]'))
         .filter((link) => link.getClientRects().length > 0)
-        .map((link) => new URL(link.href).pathname);
+        .map((link) => new URL(link.href).pathname.replace(/\/+$/u, ""));
       return paths.length === 1 && paths[0] === "/shop/fandoghi";
     }, null, { timeout: 10000 });
-    const visibleProductPaths = await page.locator('main a[href^="/shop/"]:visible').evaluateAll((links) => links.map((link) => new URL(link.href).pathname));
+    const visibleProductPaths = await page.locator('main a[href^="/shop/"]:visible').evaluateAll((links) => links.map((link) => new URL(link.href).pathname.replace(/\/+$/u, "")));
     assert(visibleProductPaths.length === 1 && visibleProductPaths[0] === "/shop/fandoghi", `Fandoghi filter did not isolate its product: ${visibleProductPaths.join(", ")}`);
     await page.getByRole("button", { name: "همه محصولات" }).click();
     await page.waitForFunction(() => {
@@ -105,10 +105,10 @@ try {
     const search = page.getByPlaceholder("جستجوی محصول...");
     await search.fill("پسته اکبری");
     await page.waitForFunction(() => {
-      const link = document.querySelector('a[href="/shop/akbari"]');
+      const link = Array.from(document.querySelectorAll('a[href^="/shop/"]')).find((item) => new URL(item.href).pathname.replace(/\/+$/u, "") === "/shop/akbari");
       return Boolean(link && link.getClientRects().length > 0);
     }, null, { timeout: 10000 });
-    assert(await page.locator('a[href="/shop/akbari"]:visible').count() === 1, "Product search did not return Akbari.");
+    assert(await page.locator('a[href^="/shop/akbari"]:visible').count() === 1, "Product search did not return Akbari.");
     await search.fill("");
   });
 
@@ -125,8 +125,8 @@ try {
       return current?.getAttribute("src") !== previous;
     }, before);
     assert(await page.locator('a[href^="https://wa.me/"]').count() > 0, "WhatsApp inquiry link is missing.");
-    await page.locator('a[href="/en/shop/akbari"]').click();
-    assert(page.url().endsWith("/en/shop/akbari"), "English product route did not open.");
+    await page.locator('a[href^="/en/shop/akbari/"]').click();
+    assert(page.url().endsWith("/en/shop/akbari/"), "English product route did not open.");
     await page.waitForFunction(() => document.documentElement.lang === "en", null, { timeout: 10000 });
     assert(await page.locator("html").getAttribute("lang") === "en", "Document language did not change to English.");
   });
