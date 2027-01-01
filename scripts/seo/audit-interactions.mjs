@@ -115,10 +115,10 @@ try {
   await check("Product page gallery, inquiry link and language switch work", async () => {
     await open(page, "/shop/akbari");
     assert(await page.locator("main h1").first().isVisible(), "Product heading is missing.");
+    const secondImage = page.getByRole("button", { name: "View product image 2" });
+    await secondImage.waitFor({ state: "visible", timeout: 15000 });
     const hero = page.locator("main section img").first();
     const before = await hero.getAttribute("src");
-    const secondImage = page.getByRole("button", { name: "View product image 2" });
-    assert(await secondImage.isVisible(), "Second product image control is missing.");
     await secondImage.click();
     await page.waitForFunction((previous) => {
       const current = document.querySelector("main section img");
