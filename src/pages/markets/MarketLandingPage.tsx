@@ -130,7 +130,7 @@ const marketContent: Record<MarketKey, {
   europe: {
     language: "en",
     title: "Iranian Pistachios for European Buyers | Peste Online",
-    description: "Wholesale Iranian pistachios and kernels for European importers. Discuss lot grades, samples, packaging, food-safety documents and export feasibility with Peste Online.",
+    description: "Wholesale Iranian pistachios and kernels for European importers. Discuss lot grades, samples, packaging and export requirements with Peste Online.",
     intro: "Peste Online supports enquiries from European importers, ingredient suppliers and food manufacturers looking for Iranian pistachios and pistachio kernels. Each enquiry is assessed against the buyer's product specification, destination country and applicable trade requirements.",
     buyerTitle: "For European importers and food-industry buyers",
     buyerText: "Define the variety, size grade, open-shell ratio, kernel colour, broken percentage, intended application and packaging format. A sample and lot specification can be discussed before any order is accepted.",
