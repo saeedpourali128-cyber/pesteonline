@@ -70,7 +70,7 @@ export default function ShopPage({languageOverride}:{languageOverride?:CatalogLa
  const filtered=useMemo(()=>products.filter(p=>(category==="all"||p.category===category)&&(p.name.toLowerCase().includes(search.trim().toLowerCase())||(p.short_description||"").toLowerCase().includes(search.trim().toLowerCase()))),[products,category,search]);
  return <>
  <script id="peste-shop-collection-jsonld" type="application/ld+json" dangerouslySetInnerHTML={{__html:structuredDataScript(collectionJsonLd)}}/>
- <main dir={dir} lang={language} className="min-h-screen bg-[#f7faf7] text-[#122b24]">
+ <main dir={dir} lang={language} data-active-category={category} data-visible-products={filtered.length} className="min-h-screen bg-[#f7faf7] text-[#122b24]">
   <header className="sticky top-0 z-30 border-b border-[#e1ebe4] bg-white/95 backdrop-blur"><div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-4">
    <Link to={catalogHomePath(language)} className="text-xl font-black text-[#123b2d]">PESTE<span className="text-[#20865c]">ONLINE</span></Link>
    <div className="flex flex-wrap items-center gap-2"><div className="flex items-center gap-1 rounded-full border border-[#dce8df] bg-[#f5f8f5] p-1"><Globe2 size={15} className="mx-2 text-[#527264]"/>{catalogLanguages.map(item=><Link key={item.code} to={catalogPath(item.code)+(category!=="all"?"?category="+category:"")} className={"rounded-full px-2.5 py-1.5 text-xs font-bold "+(item.code===language?"bg-[#174d39] text-white":"text-[#587064]")}>{item.native}</Link>)}</div><a href={WHATSAPP} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full bg-[#176341] px-4 py-2.5 text-xs font-black text-white"><MessageCircle size={16}/>{t.inquire}</a></div>
