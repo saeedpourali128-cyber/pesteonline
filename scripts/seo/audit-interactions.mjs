@@ -92,11 +92,17 @@ try {
     await page.getByRole("button", { name: /پسته فندقی/ }).waitFor({ state: "visible", timeout: 15000 });
     await page.getByRole("button", { name: /پسته فندقی/ }).click();
     await page.waitForFunction(() => {
-      const paths = Array.from(document.querySelectorAll('main a[href^="/shop/"]'))
-        .filter((link) => link.getClientRects().length > 0)
-        .map((link) => new URL(link.href).pathname.replace(/\/+$/u, ""));
-      return paths.length === 1 && paths[0] === "/shop/fandoghi";
-    }, null, { timeout: 10000 }).catch((error) => { throw new Error(`Fandoghi category filter did not isolate the product: ${error.message}`); });
+      const main = document.querySelector('main[data-active-category]');
+      return main?.getAttribute("data-active-category") === "fandoghi" &&
+        main?.getAttribute("data-visible-products") === "1";
+    }, null, { timeout: 10000 }).catch(async (error) => {
+      const state = await page.evaluate(() => [...document.querySelectorAll('main[data-active-category]')].map((main) => ({
+        category: main.getAttribute("data-active-category"),
+        count: main.getAttribute("data-visible-products"),
+        links: [...main.querySelectorAll('a[href^="/shop/"]')].map((link) => new URL(link.href).pathname),
+      })));
+      throw new Error(`Fandoghi category filter state was not applied: ${JSON.stringify(state)}; ${error.message}`);
+    });
     const visibleProductPaths = await page.locator('main a[href^="/shop/"]:visible').evaluateAll((links) => links.map((link) => new URL(link.href).pathname.replace(/\/+$/u, "")));
     assert(visibleProductPaths.length === 1 && visibleProductPaths[0] === "/shop/fandoghi", `Fandoghi filter did not isolate its product: ${visibleProductPaths.join(", ")}`);
     await page.getByRole("button", { name: "همه محصولات" }).click();
