@@ -8,12 +8,7 @@ import {
 } from "@/lib/articles";
 
 const analystImages = [
-  "/images/home/analysts/analyst-01.webp",
-  "/images/home/analysts/analyst-02.webp",
-  "/images/home/analysts/analyst-03.webp",
-  "/images/home/analysts/analyst-04.webp",
-  "/images/home/analysts/analyst-05.webp",
-  "/images/home/analysts/analyst-06.webp",
+  "https://dgaknvzguxrdfgtrrtis.supabase.co/storage/v1/object/public/site-assets/peste%20online/New%20folder/01-founder/saeed-pourali.webp",
 ] as const;
 
 type DisplayAnalysis = {
@@ -36,7 +31,7 @@ function resolveAnalysisImage(
   try {
     const host = new URL(coverImage, window.location.origin).hostname;
 
-    if (host === "readdy.ai" || host.endsWith(".readdy.ai")) {
+    if (host !== "dgaknvzguxrdfgtrrtis.supabase.co" && host !== window.location.hostname) {
       return fallbackImage;
     }
   } catch {
@@ -97,7 +92,7 @@ export default function ExpertAnalysis() {
 
       return {
         id: `mock-${analysis.id}`,
-        analyst: analysis.analyst,
+        analyst: "تحریریه Peste Online",
         title: analysis.title,
         content: analysis.content,
         date: analysis.date,
@@ -212,11 +207,11 @@ export default function ExpertAnalysis() {
 
             <div className="flex flex-wrap justify-center gap-2">
               {[
-                ["#prices", "قیمت لحظه‌ای پسته ایران"],
-                ["#charts", "تاریخچه قیمت پسته"],
-                ["#market-notes", "یادداشت روز بازار پسته"],
-                ["/news", "اخبار بازار پسته"],
-                ["/akbari", "قیمت پسته اکبری"],
+                ["/shop", "کاتالوگ عمده محصولات"],
+                ["/about", "درباره تأمین‌کننده"],
+                ["/quality", "کنترل کیفیت"],
+                ["/news", "اخبار و مقالات"],
+                ["/contact", "ارتباط تجاری"],
               ].map(([href, label]) => (
                 <a
                   key={href}

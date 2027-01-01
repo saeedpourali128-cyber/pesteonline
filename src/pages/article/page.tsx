@@ -33,6 +33,7 @@ type DisplayArticle = {
   metaDescription: string;
   canonicalUrl: string;
   isIndexable: boolean;
+  language: "fa" | "en";
 };
 
 function setMeta(name: string, content: string) {
@@ -59,15 +60,19 @@ function normalizeCanonical(
   customUrl: string | null,
   slug: string,
 ): string {
-  const fallback =
-    `${SITE_URL}/articles/${encodeURIComponent(slug)}`;
-
+  const fallback = `${SITE_URL}/articles/${encodeURIComponent(slug)}/`;
   if (!customUrl) return fallback;
-
-  return customUrl.replace(
-    /^https?:\/\/(?:www\.)?pesteonline\.com(?=\/|$)/i,
-    SITE_URL,
-  );
+  try {
+    const url = new URL(customUrl);
+    if (url.hostname === "pesteonline.com" || url.hostname === "www.pesteonline.com") {
+      url.protocol = "https:";
+      url.hostname = "www.pesteonline.com";
+      if (!url.pathname.endsWith("/")) url.pathname += "/";
+    }
+    return url.toString();
+  } catch {
+    return customUrl;
+  }
 }
 function databaseToDisplay(article: ArticleRecord): DisplayArticle {
   const canonical = normalizeCanonical(article.canonical_url, article.slug);
@@ -79,14 +84,32 @@ function databaseToDisplay(article: ArticleRecord): DisplayArticle {
     content: article.content ?? "",
     coverImage: article.cover_image,
     contentType: article.content_type,
-    publishedLabel: formatPersianDate(article.published_at ?? article.created_at),
+    publishedLabel: article.slug.startsWith("en-")
+      ? new Intl.DateTimeFormat("en-GB", { year: "numeric", month: "long", day: "numeric" }).format(new Date(article.published_at ?? article.created_at))
+      : formatPersianDate(article.published_at ?? article.created_at),
     publishedIso: article.published_at ?? article.created_at,
     author: "تحریریه PesteOnline",
     metaTitle: article.meta_title || `${article.title} | PesteOnline`,
     metaDescription: article.meta_description || article.excerpt || article.title,
     canonicalUrl: canonical,
     isIndexable: article.is_indexable,
+    language: article.slug.startsWith("en-") ? "en" : "fa",
   };
+}
+
+const ARTICLE_MEDIA = {
+  shell: "https://dgaknvzguxrdfgtrrtis.supabase.co/storage/v1/object/public/site-assets/peste%20online/New%20folder/03-products/pistachio-in-shell/in-shell-pistachio-01.webp",
+  akbari: "https://dgaknvzguxrdfgtrrtis.supabase.co/storage/v1/object/public/site-assets/peste%20online/New%20folder/03-products/akbari/akbari-pistachio.webp",
+  kernels: "https://dgaknvzguxrdfgtrrtis.supabase.co/storage/v1/object/public/site-assets/peste%20online/New%20folder/03-products/pistachio-kernels/kernel-bowl-01.webp",
+  quality: "https://dgaknvzguxrdfgtrrtis.supabase.co/storage/v1/object/public/site-assets/peste%20online/New%20folder/02-quality/laboratory.webp",
+};
+
+function getArticleCoverImage(id: string, title: string): string {
+  const descriptor = `${id} ${title}`.toLowerCase();
+  if (/kernel|moghz|مغز|مغز پسته/u.test(descriptor)) return ARTICLE_MEDIA.kernels;
+  if (/quality|aflatoxin|lab|test|آزمایش|کیفیت|آفلاتوکسین/u.test(descriptor)) return ARTICLE_MEDIA.quality;
+  if (/akbari|اکبری/u.test(descriptor)) return ARTICLE_MEDIA.akbari;
+  return ARTICLE_MEDIA.shell;
 }
 
 function getBuiltInArticle(slug: string): DisplayArticle | null {
@@ -97,7 +120,7 @@ function getBuiltInArticle(slug: string): DisplayArticle | null {
       slug: news.slug,
       excerpt: news.summary,
       content: news.content,
-      coverImage: `https://readdy.ai/api/search-image?query=${encodeURIComponent(news.imageQuery)}&width=1200&height=700&seq=article-${news.id}&orientation=landscape`,
+      coverImage: getArticleCoverImage(String(news.id), news.title),
       contentType: "news",
       publishedLabel: news.date,
       publishedIso: null,
@@ -106,6 +129,7 @@ function getBuiltInArticle(slug: string): DisplayArticle | null {
       metaDescription: news.summary,
       canonicalUrl: `${SITE_URL}/articles/${encodeURIComponent(news.slug)}`,
       isIndexable: true,
+      language: "fa",
     };
   }
 
@@ -117,7 +141,7 @@ function getBuiltInArticle(slug: string): DisplayArticle | null {
       slug: analysis.slug,
       excerpt: analysis.content,
       content: analysis.content,
-      coverImage: `https://readdy.ai/api/search-image?query=${encodeURIComponent(analysis.imageQuery)}&width=1200&height=700&seq=analysis-article-${analysis.id}&orientation=landscape`,
+      coverImage: getArticleCoverImage(String(analysis.id), analysis.title),
       contentType: "analysis",
       publishedLabel: analysis.date,
       publishedIso: null,
@@ -126,6 +150,7 @@ function getBuiltInArticle(slug: string): DisplayArticle | null {
       metaDescription: analysis.content.slice(0, 165),
       canonicalUrl: `${SITE_URL}/articles/${encodeURIComponent(analysis.slug)}`,
       isIndexable: true,
+      language: "fa",
     };
   }
 
@@ -172,6 +197,8 @@ export default function ArticlePage() {
     setMeta("description", article.metaDescription);
     setMeta("robots", article.isIndexable ? "index,follow" : "noindex,nofollow");
     setCanonical(article.canonicalUrl);
+    document.documentElement.lang = article.language;
+    document.documentElement.dir = article.language === "en" ? "ltr" : "rtl";
   }, [article]);
 
   const paragraphs = useMemo(
@@ -207,11 +234,12 @@ export default function ArticlePage() {
     );
   }
 
+  const isEnglish = article.language === "en";
   const breadcrumbLd = generateBreadcrumbJsonLd([
-    { name: "صفحه اصلی", item: "/" },
+    { name: isEnglish ? "Home" : "صفحه اصلی", item: isEnglish ? "/en/" : "/" },
     {
-      name: article.contentType === "analysis" ? "تحلیل بازار" : "اخبار و مقالات",
-      item: article.contentType === "analysis" ? "/analysis" : "/news",
+      name: isEnglish ? "Pistachio articles" : article.contentType === "analysis" ? "تحلیل بازار" : "اخبار و مقالات",
+      item: isEnglish ? "/en/" : article.contentType === "analysis" ? "/analysis" : "/news",
     },
     { name: article.title },
   ]);
@@ -225,12 +253,32 @@ export default function ArticlePage() {
         publisherName: "PesteOnline",
         url: article.canonicalUrl,
         imageUrl: article.coverImage ?? undefined,
-        keywords: ["پسته", "بازار پسته", articleTypeLabel(article.contentType)],
+        keywords: isEnglish ? ["Iranian pistachios", "wholesale pistachio supplier", "pistachio kernels"] : ["پسته", "بازار پسته", articleTypeLabel(article.contentType)],
       })
     : null;
 
-  const archiveHref = article.contentType === "analysis" ? "/analysis" : "/news";
-  const archiveLabel = article.contentType === "analysis" ? "تحلیل‌های بازار" : "اخبار و مقالات";
+  const archiveHref = isEnglish ? "/en/" : article.contentType === "analysis" ? "/analysis" : "/news";
+  const archiveLabel = isEnglish ? "Pistachio articles" : article.contentType === "analysis" ? "تحلیل‌های بازار" : "اخبار و مقالات";
+  const productLinks = isEnglish ? [
+    { text: "Fandoghi pistachios", href: "/en/shop/fandoghi/", title: "Wholesale Fandoghi pistachio specifications" },
+    { text: "Akbari pistachios", href: "/en/shop/akbari/", title: "Wholesale Akbari pistachio specifications" },
+    { text: "Ahmad Aghaei pistachios", href: "/en/shop/ahmad-aghaei/", title: "Wholesale Ahmad Aghaei pistachio specifications" },
+    { text: "Kaleh Ghouchi pistachios", href: "/en/shop/kaleh-ghouchi/", title: "Wholesale Kaleh Ghouchi pistachio specifications" },
+    { text: "Pistachio kernels", href: "/en/shop/pistachio-kernels/", title: "Wholesale Iranian pistachio kernel grades" },
+  ] : [
+    { text: "پسته فندقی", href: "/shop/fandoghi/", title: "مشخصات و خرید عمده پسته فندقی" },
+    { text: "پسته اکبری", href: "/shop/akbari/", title: "مشخصات و خرید عمده پسته اکبری" },
+    { text: "پسته احمدآقایی", href: "/shop/ahmad-aghaei/", title: "مشخصات و خرید عمده پسته احمدآقایی" },
+    { text: "پسته کله‌قوچی", href: "/shop/kaleh-ghouchi/", title: "مشخصات و خرید عمده پسته کله‌قوچی" },
+    { text: "مغز پسته", href: "/shop/pistachio-kernels/", title: "گریدها و خرید عمده مغز پسته ایرانی" },
+  ];
+  const relatedProductLinks = article.slug.includes("kernels")
+    ? [productLinks[4], productLinks[0]]
+    : article.slug.includes("aflatoxin")
+      ? [productLinks[0], productLinks[1], productLinks[4], { text: "کنترل کیفیت", href: "/quality/", title: "کنترل کیفیت و آزمایش پسته" }]
+      : article.slug.includes("varieties")
+        ? productLinks.slice(0, 4)
+        : productLinks.slice(0, 3);
 
   return (
     <>
@@ -245,10 +293,10 @@ export default function ArticlePage() {
         />
       )}
 
-      <main dir="rtl" className="min-h-screen bg-background-50">
+      <main lang={article.language} dir={isEnglish ? "ltr" : "rtl"} className="min-h-screen bg-background-50">
         <BreadcrumbNav
           items={[
-            { label: "صفحه اصلی", href: "/" },
+            { label: isEnglish ? "Home" : "صفحه اصلی", href: isEnglish ? "/en/" : "/" },
             { label: archiveLabel, href: archiveHref },
             { label: article.title },
           ]}
@@ -260,7 +308,7 @@ export default function ArticlePage() {
               <ScrollReveal>
                 <div className="flex flex-wrap items-center gap-2 text-xs">
                   <span className="rounded-full bg-primary-100 px-3 py-1 font-bold text-primary-700">
-                    {articleTypeLabel(article.contentType)}
+                    {isEnglish ? "Article" : articleTypeLabel(article.contentType)}
                   </span>
                   <span className="text-foreground-400">{article.publishedLabel}</span>
                   <span className="text-foreground-300">•</span>
@@ -282,6 +330,8 @@ export default function ArticlePage() {
                 <ScrollReveal>
                   <img
                     src={article.coverImage}
+                    width={1200}
+                    height={800}
                     alt={article.title}
                     className="w-full max-h-[520px] object-cover rounded-2xl md:rounded-3xl border border-background-200 bg-white"
                   />
@@ -298,11 +348,23 @@ export default function ArticlePage() {
                 </div>
               </ScrollReveal>
 
+              <ScrollReveal delay={140}>
+                <section className="my-8 rounded-2xl border border-[#d8e8dc] bg-[#edf6ef] p-6 md:p-8">
+                  <p className="text-xs font-black tracking-[.18em] text-[#176341]">WHOLESALE PISTACHIO SUPPLY</p>
+                  <h2 className="mt-3 text-xl font-black text-[#173c2d]">{isEnglish ? "Discuss a wholesale quotation or sample request" : "برای استعلام قیمت عمده یا درخواست نمونه گفتگو کنیم"}</h2>
+                  <p className="mt-3 text-sm leading-8 text-[#52675b]">{isEnglish ? "Share the variety, target quantity, quality specification, packaging and destination country. Sample coordination and laboratory testing can be discussed for the agreed lot." : "رقم محصول، مقدار موردنیاز، مشخصات کیفی، نوع بسته‌بندی و کشور مقصد را ارسال کنید. امکان هماهنگی نمونه و بررسی آزمایش آفلاتوکسین برای محموله مورد توافق وجود دارد."}</p>
+                  <a data-cta-type="article-whatsapp" href={"https://wa.me/989300299373?text="+encodeURIComponent(isEnglish ? "Hello, I read the article \""+article.title+"\" on Peste Online. Please share wholesale supply details and sample options.\nProduct:\nQuantity:\nDestination country:" : "سلام، مقاله «"+article.title+"» را در سایت Peste Online مطالعه کردم. برای دریافت اطلاعات تأمین عمده، قیمت و امکان درخواست نمونه پیام می‌دهم.\nمحصول موردنظر:\nمقدار:\nکشور مقصد:")} target="_blank" rel="noopener noreferrer" className="mt-5 inline-flex min-h-12 items-center justify-center rounded-xl bg-[#176341] px-6 py-3 text-sm font-black text-white transition hover:bg-[#124b32]">{isEnglish ? "Request a quotation or sample on WhatsApp" : "استعلام قیمت و درخواست نمونه در واتساپ"}</a>
+                </section>
+              </ScrollReveal>
+
               <ScrollReveal delay={180}>
                 <RelatedContentLinks
                   variant="light"
                   links={[
-                    { text: "آرشیو اخبار", href: "/news", title: "آخرین اخبار بازار پسته" },
+                    { text: isEnglish ? "Wholesale catalogue" : "کاتالوگ عمده‌فروشی", href: isEnglish ? "/en/shop/" : "/shop/", title: isEnglish ? "Iranian pistachio wholesale catalogue" : "مشاهده کاتالوگ عمده‌فروشی پسته ایرانی" },
+                    ...relatedProductLinks,
+                    { text: isEnglish ? "Contact and request a quote" : "تماس و درخواست قیمت", href: isEnglish ? "/en/contact/" : "/contact/", title: isEnglish ? "Contact Peste Online for a quotation and sample" : "تماس برای استعلام قیمت و نمونه" },
+                    { text: isEnglish ? "More pistachio articles" : "آرشیو اخبار", href: isEnglish ? "/en/" : "/news/", title: isEnglish ? "More information about Iranian pistachios" : "آخرین اخبار و مقالات بازار پسته" },
                   ]}
                 />
               </ScrollReveal>

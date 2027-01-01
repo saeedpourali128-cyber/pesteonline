@@ -10,8 +10,57 @@ type PageCopy = { label: string; title: string; intro: string; blocks: Block[]; 
 
 const paths: Record<Section, string> = { about: "about", quality: "quality", sourcing: "sourcing", export: "export-services", contact: "contact" };
 
+const SITE_URL = "https://www.pesteonline.com";
 const whatsapp = "https://wa.me/989300299373";
 const instagram = "https://instagram.com/saeedpourali10";
+
+const media = {
+  "portrait": "https://dgaknvzguxrdfgtrrtis.supabase.co/storage/v1/object/public/site-assets/peste%20online/New%20folder/01-founder/saeed-pourali.webp",
+  "lab": "https://dgaknvzguxrdfgtrrtis.supabase.co/storage/v1/object/public/site-assets/peste%20online/New%20folder/02-quality/laboratory.webp",
+  "shell1": "https://dgaknvzguxrdfgtrrtis.supabase.co/storage/v1/object/public/site-assets/peste%20online/New%20folder/03-products/pistachio-in-shell/in-shell-pistachio-01.webp",
+  "shell2": "https://dgaknvzguxrdfgtrrtis.supabase.co/storage/v1/object/public/site-assets/peste%20online/New%20folder/03-products/pistachio-in-shell/in-shell-pistachio-02.webp",
+  "kernel1": "https://dgaknvzguxrdfgtrrtis.supabase.co/storage/v1/object/public/site-assets/peste%20online/New%20folder/03-products/pistachio-kernels/kernel-bowl-01.webp",
+  "kernel2": "https://dgaknvzguxrdfgtrrtis.supabase.co/storage/v1/object/public/site-assets/peste%20online/New%20folder/03-products/pistachio-kernels/kernel-bowl-02.webp",
+  "akbari": "https://dgaknvzguxrdfgtrrtis.supabase.co/storage/v1/object/public/site-assets/peste%20online/New%20folder/03-products/akbari/akbari-pistachio.webp"
+};
+const operationalDetails: Record<Language, Record<Section, { heading: string; items: string[] }>> = {
+fa: {
+about:{heading:"مدل فعالیت و توان تأمین",items:["کسب‌وکار مستقل با تأمین مستقیم از کشاورزان منطقه خراسان","ظرفیت تأمین تا ۱۰۰ تن در ماه برای هر یک از چهار رقم فندقی، اکبری، احمدآقایی و کله‌قوچی","امکان برنامه‌ریزی برای سفارش‌های مستمر ماهانه"]},
+quality:{heading:"آزمایش و مشخصات قابل ارائه",items:["آزمایش آفلاتوکسین در آزمایشگاه مرجعان خاتم تهران","ارائه گواهی آزمایش به خریدار","تفکیک پسته خام و شور بر اساس درصد خندانی و دهان‌بستگی، مطابق مشخصات توافق‌شده"]},
+sourcing:{heading:"محصولات و آماده‌سازی سفارش",items:["پسته ایرانی به‌صورت خام و شور در سایزهای قابل سفارش","مغز دست‌شکن، دستگاه‌شکن، گندمی، لپه و کالک (مغز سبز) در گریدهای رنگی مختلف","بسته‌بندی فله، کیسه، کارتن و بسته‌بندی اختصاصی با برند مشتری (Private Label)"]},
+export:{heading:"هماهنگی حمل و امور گمرکی",items:["آماده‌سازی سفارش بر اساس محصول، حجم و مقصد","هماهنگی حمل صادراتی و امور گمرکی از طریق شرکت حمل‌ونقل همکار","روش حمل، مدارک و شرایط تحویل بر اساس مقصد و توافق تجاری تعیین می‌شود"]},
+contact:{heading:"اطلاعات تماس",items:["واتساپ: +98 930 029 9373","ایمیل: saeedpourali128@gmail.com","نشانی: کاشمر، کیلومتر ۳ جاده کاشمر به خلیل‌آباد، ایران"]}
+},
+en:{
+about:{heading:"Sourcing model & supply capacity",items:["Independent business sourcing directly from farmers in Khorasan","Supply capacity of up to 100 metric tons per month for each of four main varieties: Fandoghi, Akbari, Ahmad Aghaei and Kaleh Ghouchi","Monthly and recurring supply programs can be discussed"]},
+quality:{heading:"Testing & verifiable specifications",items:["Aflatoxin testing through Marja'an Khatam Laboratory in Tehran","Laboratory certificate can be provided to the buyer","Raw and roasted/salted pistachios can be graded by open-shell and closed-shell ratios against agreed specifications"]},
+sourcing:{heading:"Products & order preparation",items:["Raw and roasted/salted in-shell pistachios in buyer-requested sizes","Hand-cracked, machine-cracked, Gandomi, split and Kalak (green) kernels in different color grades","Bulk sacks, bags, cartons and customer-branded Private Label packaging"]},
+export:{heading:"Transport & customs coordination",items:["Orders prepared according to product, volume and destination","Export transport and customs formalities coordinated through a partner transport company","Transport method, documents and delivery terms depend on destination and commercial agreement"]},
+contact:{heading:"Contact details",items:["WhatsApp: +98 930 029 9373","Email: saeedpourali128@gmail.com","Address: Kashmar, 3rd km of Kashmar–Khalilabad Road, Iran"]}
+},
+ar:{
+about:{heading:"آلية التوريد والقدرة التوريدية",items:["نشاط تجاري مستقل مع التوريد المباشر من مزارعي منطقة خراسان","قدرة توريد تصل إلى 100 طن شهرياً لكل نوع من أربعة أصناف رئيسية: فندقي وأكبري وأحمد آقايي وکله قوچي","إمكانية تنسيق برامج توريد شهرية ومتكررة"]},
+quality:{heading:"الفحوصات والمواصفات",items:["فحص الأفلاتوكسين لدى مختبر مرجعان خاتم في طهران","إمكانية تقديم شهادة الفحص للمشتري","إمكانية فرز الفستق النيء والمحمص/المملح حسب نسبة الحبات المفتوحة والمغلقة وفق المواصفات المتفق عليها"]},
+sourcing:{heading:"المنتجات وتجهيز الطلب",items:["فستق بقشره نيء أو محمص/مملح وبالأحجام المطلوبة","لب مقشّر يدوياً أو آلياً، وغندمي، ومقسم، وكالاك (اللب الأخضر) بدرجات لونية مختلفة","أكياس سائبة وأكياس عادية وكراتين وتعبئة بعلامة العميل التجارية"]},
+export:{heading:"تنسيق النقل والإجراءات الجمركية",items:["تجهيز الطلب وفق المنتج والكمية وبلد الوجهة","تنسيق النقل التصديري والإجراءات الجمركية عبر شركة نقل شريكة","تتحدد وسيلة النقل والمستندات وشروط التسليم وفق الوجهة والاتفاق التجاري"]},
+contact:{heading:"بيانات الاتصال",items:["واتساب: +98 930 029 9373","البريد الإلكتروني: saeedpourali128@gmail.com","العنوان: كاشمر، الكيلومتر الثالث من طريق كاشمر إلى خليل آباد، إيران"]}
+},
+ru:{
+about:{heading:"Модель закупки и объем поставок",items:["Независимый бизнес с прямыми закупками у фермеров региона Хорасан","До 100 тонн в месяц по каждому из четырех основных сортов: Фандоги, Акбари, Ахмад-Акаи и Калле-Гучи","Возможна организация регулярных ежемесячных поставок"]},
+quality:{heading:"Испытания и подтверждаемые параметры",items:["Анализ на афлатоксин в лаборатории Marja'an Khatam в Тегеране","Лабораторный сертификат предоставляется покупателю","Сырье и жареные/соленые фисташки можно сортировать по доле раскрытых и закрытых орехов согласно согласованной спецификации"]},
+sourcing:{heading:"Продукция и подготовка заказа",items:["Фисташки в скорлупе — сырые или жареные/соленые, в заказанных калибрах","Ядра ручного и машинного раскалывания, Gandomi, половинки и Kalak (зеленое ядро) в разных цветовых категориях","Мешки для оптовых партий, пакеты, картонные коробки и упаковка Private Label"]},
+export:{heading:"Координация перевозки и таможни",items:["Подготовка заказа с учетом продукта, объема и страны назначения","Экспортная перевозка и таможенные формальности координируются через партнерскую транспортную компанию","Способ перевозки, документы и условия поставки зависят от страны назначения и коммерческого соглашения"]},
+contact:{heading:"Контактная информация",items:["WhatsApp: +98 930 029 9373","Электронная почта: saeedpourali128@gmail.com","Адрес: Кашмар, 3-й км дороги Кашмар–Халил-Абад, Иран"]}
+},
+zh:{
+about:{heading:"采购模式与供应能力",items:["独立经营，从呼罗珊地区农户直接采购","四个主要品种——Fandoghi、Akbari、Ahmad Aghaei 和 Kaleh Ghouchi——每个品种月供应能力最高可达100公吨","可协商每月及持续供货计划"]},
+quality:{heading:"检测与可核验规格",items:["在德黑兰 Marja'an Khatam 实验室进行黄曲霉毒素检测","可向买方提供实验室检测证书","可按约定规格，根据开口率和闭口率对生果及烘烤/盐焗开心果进行分级"]},
+sourcing:{heading:"产品与订单准备",items:["带壳开心果可提供生果或烘烤/盐焗产品，并按买方要求的粒度供应","手工开壳仁、机器开壳仁、Gandomi、半仁及 Kalak（绿色果仁），提供不同颜色等级","可提供散装袋、普通袋、纸箱及客户自有品牌（Private Label）包装"]},
+export:{heading:"运输与海关协调",items:["根据产品、数量和目的地准备订单","通过合作运输公司协调出口运输及海关手续","运输方式、文件和交货条件根据目的地及商业协议确定"]},
+contact:{heading:"联系方式",items:["WhatsApp：+98 930 029 9373","电子邮箱：saeedpourali128@gmail.com","地址：伊朗卡什马尔至哈利勒阿巴德公路第3公里，卡什马尔"]}
+}
+};
+
 const languages: { code: Language; label: string }[] = [
   { code: "fa", label: "فارسی" }, { code: "en", label: "English" },
   { code: "ar", label: "العربية" }, { code: "ru", label: "Русский" }, { code: "zh", label: "中文" },
@@ -202,6 +251,8 @@ export default function CorporatePage({ language, section }: { language: Languag
     return () => { active = false; };
   }, [fallback, language, section]);
   const t = publishedCopy || fallback;
+  const gallery = t.gallery?.length ? t.gallery : section === "about" ? [media.portrait, media.akbari, media.shell1, media.shell2] : section === "quality" ? [media.lab, media.kernel1, media.kernel2] : section === "sourcing" ? [media.shell1, media.akbari, media.shell2] : section === "export" ? [media.shell2, media.kernel1, media.akbari] : [media.akbari, media.kernel1];
+  const heroImage = t.heroImage || (section === "quality" ? media.lab : section === "about" ? media.akbari : media.shell1);
   const rtl = language === "fa" || language === "ar";
   const prefix = language === "fa" ? "" : `/${language}`;
     const labels = copy[language];
@@ -215,29 +266,63 @@ export default function CorporatePage({ language, section }: { language: Languag
     if (!meta.parentElement) document.head.appendChild(meta);
     let canonical = document.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
     if (!canonical) { canonical = document.createElement("link"); canonical.rel = "canonical"; document.head.appendChild(canonical); }
-    canonical.href = `${window.location.origin}${prefix}/${paths[section]}`;
-    return () => { document.documentElement.lang = "fa"; document.documentElement.dir = "rtl"; };
+    const canonicalPath = `${prefix}/${paths[section]}/`;
+    canonical.href = `${SITE_URL}${canonicalPath}`;
+    const setMeta = (attribute: "name" | "property", key: string, value: string) => {
+      let tag = document.head.querySelector<HTMLMetaElement>(`meta[${attribute}="${key}"]`);
+      if (!tag) { tag = document.createElement("meta"); tag.setAttribute(attribute, key); document.head.appendChild(tag); }
+      tag.content = value;
+    };
+    setMeta("property", "og:title", `${t.title} | Peste Online`);
+    setMeta("property", "og:description", t.intro);
+    setMeta("property", "og:url", `${SITE_URL}${canonicalPath}`);
+    setMeta("property", "og:type", "website");
+    setMeta("name", "twitter:card", "summary_large_image");
+    setMeta("name", "twitter:title", `${t.title} | Peste Online`);
+    setMeta("name", "twitter:description", t.intro);
+    document.querySelectorAll('link[data-corporate-hreflang="true"]').forEach((item) => item.remove());
+    (["fa", "en", "ar", "ru", "zh"] as const).forEach((code) => {
+      const link = document.createElement("link"); link.rel = "alternate"; link.hreflang = code;
+      link.href = `${SITE_URL}${code === "fa" ? "" : `/${code}`}/${paths[section]}/`;
+      link.dataset.corporateHreflang = "true"; document.head.appendChild(link);
+    });
+    const fallback = document.createElement("link"); fallback.rel = "alternate"; fallback.hreflang = "x-default";
+    fallback.href = `${SITE_URL}/${paths[section]}/`; fallback.dataset.corporateHreflang = "true"; document.head.appendChild(fallback);
+    return () => { document.querySelectorAll('link[data-corporate-hreflang="true"]').forEach((item) => item.remove()); document.documentElement.lang = "fa"; document.documentElement.dir = "rtl"; };
   }, [language, prefix, rtl, section, t]);
   const message = encodeURIComponent(`Peste Online inquiry\nTopic: ${t.label}\nPlease share more information.`);
   return <main dir={rtl ? "rtl" : "ltr"} className="min-h-screen bg-[#f7faf7] text-[#173c2c]">
-    <div className="border-b border-[#e1eae3] bg-white"><div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 text-xs text-[#708477]">
-      <Link to={prefix || "/"} className="font-black tracking-wide text-[#174d39]">PESTE<span className="text-[#20865c]">ONLINE</span></Link>
+    <div className="border-b border-[#e1eae3] bg-white"><div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 text-xs text-[#52695b]">
+      <Link to={prefix || "/"} className="font-black tracking-wide text-[#174d39]">PESTE<span className="text-[#176341]">ONLINE</span></Link>
       <div className="flex flex-wrap items-center gap-2">{languages.map((item) => <Link key={item.code} to={item.code === "fa" ? `/${paths[section]}` : `/${item.code}/${paths[section]}`} className={`rounded-full px-3 py-1.5 ${item.code === language ? "bg-[#174d39] text-white" : "bg-[#eef4ef] hover:bg-[#dfece2]"}`}>{item.label}</Link>)}</div>
     </div></div>
     <header className="sticky top-0 z-30 border-b border-[#e1eae3] bg-white/90 backdrop-blur"><div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-4">
-      <nav className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-[#587163]">{sectionOrder.map((key) => <Link key={key} to={`${prefix}/${paths[key]}`} className={key === section ? "font-black text-[#176341]" : "hover:text-[#176341]"}>{labels[key].label}</Link>)}</nav>
+      <nav className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-[#405d4c]">{sectionOrder.map((key) => <Link key={key} to={`${prefix}/${paths[key]}`} className={key === section ? "font-black text-[#176341]" : "hover:text-[#176341]"}>{labels[key].label}</Link>)}</nav>
       <Link to={prefix || "/"} className="text-xs font-bold text-[#176341]">{t.products} <ArrowLeft className="inline" size={14}/></Link>
     </div></header>
-    <section className="relative overflow-hidden bg-[#12271d] px-4 py-20 text-white md:py-28">
+    <section className="relative isolate overflow-hidden bg-[#12271d] px-4 py-20 text-white md:py-28">
+      <img src={heroImage} alt="" aria-hidden="true" width={1600} height={900} className="absolute inset-0 -z-20 h-full w-full object-cover opacity-25"/><div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#12271d]/95 via-[#12271d]/85 to-[#12271d]/65"/>
       <div className="absolute -left-24 -top-32 h-96 w-96 rounded-full border border-[#d7b86e]/20"/><div className="absolute -left-10 -top-16 h-64 w-64 rounded-full border border-[#d7b86e]/15"/>
       <div className="relative mx-auto max-w-7xl"><p className="text-xs font-black tracking-[.25em] text-[#a8d1b3]">{t.label.toUpperCase()} · PESTE ONLINE</p><h1 className="mt-6 max-w-4xl text-4xl font-black leading-tight md:text-6xl">{t.title}</h1><p className="mt-7 max-w-3xl text-base leading-9 text-white/70 md:text-lg">{t.intro}</p>
         <div className="mt-9 flex flex-wrap gap-3"><a href={`${whatsapp}?text=${message}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-3 rounded-full bg-[#a8d1b3] px-7 py-4 font-black text-[#143b2a]">{t.cta}<MessageCircle size={18}/></a><Link to={`${prefix || ""}/shop`} className="inline-flex items-center gap-3 rounded-full border border-white/25 px-7 py-4 font-bold text-white">{t.products}<ArrowUpRight size={17}/></Link></div>
       </div>
     </section>
-    <section className="mx-auto max-w-7xl px-4 py-16 md:py-24"><div className="grid gap-5 md:grid-cols-2">{t.blocks.map((block, index) => { const Icon = icons[index % icons.length]; return <article key={block.title} className="rounded-3xl border border-[#e0eae3] bg-white p-7 shadow-[0_8px_28px_rgba(16,54,36,.045)] md:p-9"><span className="grid h-12 w-12 place-items-center rounded-2xl bg-[#edf5ef] text-[#176341]"><Icon size={23}/></span><h2 className="mt-6 text-xl font-black">{block.title}</h2><p className="mt-4 text-sm leading-8 text-[#64796d]">{block.text}</p></article>; })}</div></section>
+    <section className="mx-auto max-w-7xl px-4 py-16 md:py-24"><div className="grid gap-5 md:grid-cols-2">{t.blocks.map((block, index) => { const Icon = icons[index % icons.length]; return <article key={block.title} className="rounded-3xl border border-[#e0eae3] bg-white p-7 shadow-[0_8px_28px_rgba(16,54,36,.045)] md:p-9"><span className="grid h-12 w-12 place-items-center rounded-2xl bg-[#edf5ef] text-[#176341]"><Icon size={23}/></span><h2 className="mt-6 text-xl font-black">{block.title}</h2><p className="mt-4 text-sm leading-8 text-[#52675b]">{block.text}</p></article>; })}</div></section>
+    <section className="mx-auto max-w-7xl px-4 pb-16"><div className="rounded-3xl border border-[#dce8de] bg-white p-7 md:p-10"><p className="text-xs font-black tracking-[.18em] text-[#176341]">PESTE ONLINE · BUSINESS DETAILS</p><h2 className="mt-3 text-2xl font-black">{operationalDetails[language][section].heading}</h2><ul className="mt-6 grid gap-3 md:grid-cols-2">{operationalDetails[language][section].items.map((item) => <li key={item} className="flex gap-3 text-sm leading-8 text-[#52675b]"><span className="mt-3 h-2 w-2 shrink-0 rounded-full bg-[#a8c8a9]"/><span>{item}</span></li>)}</ul></div></section>
+    {section === "about" && gallery[0] && <section className="mx-auto max-w-7xl px-4 pb-16">
+      <div className="grid items-center gap-8 overflow-hidden rounded-[2rem] border border-[#e0eae3] bg-white p-6 shadow-[0_8px_28px_rgba(16,54,36,.045)] md:grid-cols-[280px_1fr] md:p-9">
+        <img src={gallery[0]} alt="Saeed Pourali, Founder and Managing Director of Peste Online" width={600} height={750} loading="lazy" className="aspect-[4/5] w-full rounded-2xl object-cover object-top"/>
+        <div>
+          <p className="text-xs font-black tracking-[.2em] text-[#176341]">FOUNDER & MANAGING DIRECTOR</p>
+          <h2 className="mt-3 text-3xl font-black">Saeed Pourali</h2>
+          <p className="mt-4 text-sm leading-8 text-[#52675b]">{language === "fa" ? "سعید پورعلی، مدیر Peste Online، در زمینه تأمین و تجارت پسته ایرانی فعالیت می‌کند. تأمین مجموعه مستقیماً از کشاورزان منطقه خراسان انجام می‌شود و ظرفیت تأمین هر یک از چهار رقم اصلی تا ۱۰۰ تن در ماه است." : language === "ar" ? "سعيد بورعلي، مدير Peste Online، يعمل في مجال توريد وتجارة الفستق الإيراني. يتم التوريد مباشرة من مزارعي منطقة خراسان، وتصل القدرة التوريدية إلى 100 طن شهريًا لكل صنف من الأصناف الأربعة الرئيسية." : language === "ru" ? "Саид Пурали, руководитель Peste Online, занимается поставками и торговлей иранскими фисташками. Продукция закупается напрямую у фермеров региона Хорасан; мощность поставок каждого из четырех основных сортов — до 100 тонн в месяц." : language === "zh" ? "Saeed Pourali 是 Peste Online 负责人。该独立企业直接从呼罗珊地区农户采购伊朗开心果，四个主要品种的每个品种月供应能力最高可达100公吨。" : "Saeed Pourali leads Peste Online, an independent Iranian pistachio sourcing and trading business. Products are sourced directly from farmers in Khorasan, with supply capacity of up to 100 metric tons per month for each of the four main varieties."}</p>
+          <div className="mt-5 flex flex-wrap gap-3 text-xs font-bold text-[#176341]"><span className="rounded-full bg-[#edf5ef] px-4 py-2">Kashmar, Iran</span><span className="rounded-full bg-[#edf5ef] px-4 py-2">Up to 100 MT / variety / month</span></div>
+        </div>
+      </div>
+    </section>}
     {t.video && <section className="mx-auto max-w-5xl px-4 pb-16"><div className="overflow-hidden rounded-3xl border border-[#e0eae3] bg-black shadow-lg"><video src={t.video} controls playsInline preload="metadata" className="max-h-[560px] w-full"/></div></section>}
-    {t.gallery && t.gallery.length > 0 && <section className="mx-auto max-w-7xl px-4 pb-16"><div className="mb-6"><p className="text-xs font-black tracking-widest text-[#20865c]">PESTE ONLINE · GALLERY</p><h2 className="mt-2 text-2xl font-black">{t.label}</h2></div><div className="grid grid-cols-2 gap-4 md:grid-cols-3">{t.gallery.map((url, index) => <img key={url} src={url} alt={`${t.label} ${index + 1}`} loading="lazy" className="h-52 w-full rounded-2xl object-cover md:h-64"/> )}</div></section>}
-    <section className="mx-auto max-w-7xl px-4 pb-16"><div className="flex flex-col items-start justify-between gap-6 rounded-[2rem] bg-[#eaf3ec] p-8 md:flex-row md:items-center md:p-12"><div><p className="text-xs font-black tracking-widest text-[#20865c]">PESTE ONLINE · WHOLESALE</p><h2 className="mt-3 text-2xl font-black">{t.cta}</h2><p className="mt-3 max-w-2xl text-sm leading-7 text-[#64796d]">{t.intro}</p></div><a href={`${whatsapp}?text=${message}`} target="_blank" rel="noreferrer" className="inline-flex shrink-0 items-center gap-3 rounded-full bg-[#176341] px-7 py-4 text-sm font-black text-white"><MessageCircle size={18}/>{t.cta}</a></div></section>
-    <footer className="border-t border-[#e0eae3] bg-white px-4 py-9"><div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 text-xs text-[#74877c]"><div><p className="text-lg font-black text-[#174d39]">PESTE<span className="text-[#20865c]">ONLINE</span></p><p className="mt-2">{t.footer}</p></div><div className="flex gap-5"><a href={whatsapp} target="_blank" rel="noreferrer">WhatsApp</a><a href={instagram} target="_blank" rel="noreferrer">Instagram</a><Link to={prefix || "/"}>{t.products}</Link></div></div></footer>
+    {gallery.length > 0 && <section className="mx-auto max-w-7xl px-4 pb-16"><div className="mb-6"><p className="text-xs font-black tracking-widest text-[#176341]">PESTE ONLINE · GALLERY</p><h2 className="mt-2 text-2xl font-black">{t.label}</h2></div><div className="grid grid-cols-2 gap-4 md:grid-cols-3">{(section === "about" ? gallery.slice(1) : gallery).map((url, index) => <img key={url} src={url} alt={`${t.label} ${index + 1}`} width={800} height={600} loading="lazy" className="h-52 w-full rounded-2xl object-cover md:h-64"/> )}</div></section>}
+    <section className="mx-auto max-w-7xl px-4 pb-16"><div className="flex flex-col items-start justify-between gap-6 rounded-[2rem] bg-[#eaf3ec] p-8 md:flex-row md:items-center md:p-12"><div><p className="text-xs font-black tracking-widest text-[#176341]">PESTE ONLINE · WHOLESALE</p><h2 className="mt-3 text-2xl font-black">{t.cta}</h2><p className="mt-3 max-w-2xl text-sm leading-7 text-[#52675b]">{t.intro}</p></div><a href={`${whatsapp}?text=${message}`} target="_blank" rel="noreferrer" className="inline-flex shrink-0 items-center gap-3 rounded-full bg-[#176341] px-7 py-4 text-sm font-black text-white"><MessageCircle size={18}/>{t.cta}</a></div></section>
+    <footer className="border-t border-[#e0eae3] bg-white px-4 py-9"><div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 text-xs text-[#53675b]"><div><p className="text-lg font-black text-[#174d39]">PESTE<span className="text-[#176341]">ONLINE</span></p><p className="mt-2">{t.footer}</p></div><div className="flex gap-5"><a href={whatsapp} target="_blank" rel="noreferrer">WhatsApp</a><a href={instagram} target="_blank" rel="noreferrer">Instagram</a><Link to={prefix || "/"}>{t.products}</Link></div></div></footer>
   </main>;
 }

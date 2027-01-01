@@ -1,0 +1,377 @@
+import fs from "node:fs/promises";
+import path from "node:path";
+import ts from "typescript";
+
+const SITE_URL = (process.env.VITE_SITE_URL || "https://www.pesteonline.com").replace(/\/+$/u, "");
+const OUTPUT = path.resolve("out");
+const languages = ["fa", "en", "ar", "ru", "zh"];
+const localized = {
+  fa: {
+    dir:"rtl", home:"صفحه اصلی", catalog:"کاتالوگ عمده‌فروشی پسته ایرانی", intro:"انواع پسته و مغز پسته ایرانی را بررسی کنید. برای سایزبندی، مشخصات فنی، نمونه و شرایط خرید عمده با ما در ارتباط باشید.",
+    contact:"استعلام خرید عمده در واتساپ", categories:{akbari:"پسته اکبری","ahmad-aghaei":"پسته احمدآقایی",fandoghi:"پسته فندقی","kaleh-ghouchi":"پسته کله‌قوچی",badami:"پسته بادامی","pistachio-kernels":"مغز پسته",other:"سایر محصولات"},
+    descriptions:{
+      akbari:"پسته اکبری با فرم کشیده و دانه‌های درشت شناخته می‌شود. سایزبندی، یکنواختی و مشخصات کیفی هر محموله باید با نمونه و سفارش خریدار تطبیق داده شود.",
+      "ahmad-aghaei":"پسته احمدآقایی به‌خاطر ظاهر کشیده شناخته می‌شود. سایز و مشخصات محموله بر اساس نمونه واقعی و نیاز خریدار انتخاب می‌شود.",
+      fandoghi:"پسته فندقی با فرم گردتر شناخته می‌شود و برای سفارش‌های عمده و کاربردهای گوناگون غذایی عرضه می‌شود.",
+      "kaleh-ghouchi":"پسته کله‌قوچی با دانه‌های درشت و گرد شناخته می‌شود. یکنواختی سایز و مشخصات کیفی هر محموله باید بر اساس نمونه بررسی شود.",
+      badami:"پسته بادامی فرم کشیده‌تری دارد. انتخاب محموله بر اساس سایز و مشخصات کیفی مورد توافق خریدار انجام می‌شود.",
+      "pistachio-kernels":"مغز پسته برای صنایع غذایی و فرآوری عرضه می‌شود. رنگ، اندازه، درصد شکستگی و خلوص باید با کاربرد موردنظر خریدار تطبیق داشته باشد."
+    },
+    homeTitle:"تأمین عمده پسته ایرانی و صادرات | Peste Online",
+    homeIntro:"تأمین عمده پسته اکبری، احمدآقایی، فندقی و مغز پسته از کاشمر ایران؛ بررسی نمونه، مشخصات فنی، سورتینگ، بسته‌بندی و هماهنگی صادرات.",
+  },
+  en: {
+    dir:"ltr", home:"Home", catalog:"Iranian Pistachio Wholesale Catalog", intro:"Explore Iranian pistachio varieties and kernels. Contact Peste Online for grades, technical specifications, samples and wholesale supply inquiries.",
+    contact:"Send a wholesale inquiry on WhatsApp", categories:{akbari:"Akbari pistachios","ahmad-aghaei":"Ahmad Aghaei pistachios",fandoghi:"Fandoghi pistachios","kaleh-ghouchi":"Kaleh Ghouchi pistachios",badami:"Badami pistachios","pistachio-kernels":"Pistachio kernels",other:"Other products"},
+    descriptions:{
+      akbari:"Akbari pistachios are recognized for their elongated shape and large appearance. Grade consistency should be confirmed against the buyer-approved sample.",
+      "ahmad-aghaei":"Ahmad Aghaei pistachios are known for their elongated appearance. Size grades and lot specifications are selected according to the buyer's requirements.",
+      fandoghi:"Fandoghi pistachios have a rounder shape and are a versatile option for wholesale food-market requirements.",
+      "kaleh-ghouchi":"Kaleh Ghouchi pistachios are known for their large, rounded nuts. Size distribution and lot uniformity should be checked against a sample.",
+      badami:"Badami pistachios have a slimmer, elongated shape. Each lot is selected according to agreed size and quality parameters.",
+      "pistachio-kernels":"Pistachio kernels are supplied for food manufacturing and ingredient applications. Color, size, breakage and purity should match the buyer's intended use."
+    },
+    homeTitle:"Iranian Pistachio Wholesale Supplier & Export | Peste Online",
+    homeIntro:"Wholesale Iranian pistachios and pistachio kernels sourced in Kashmar, Iran. Explore varieties, request product specifications and coordinate samples, sorting, packaging and export inquiries.",
+  },
+  ar: {
+    dir:"rtl", home:"الرئيسية", catalog:"كتالوج الفستق الإيراني بالجملة", intro:"تعرّف على أصناف الفستق الإيراني ولب الفستق. تواصل معنا للحصول على الأحجام والمواصفات والعينات ومعلومات التوريد بالجملة.",
+    contact:"إرسال طلب شراء بالجملة عبر واتساب", categories:{akbari:"فستق أكبري","ahmad-aghaei":"فستق أحمد آقايي",fandoghi:"فستق فندقي","kaleh-ghouchi":"فستق کله قوچي",badami:"فستق بادامي","pistachio-kernels":"لب الفستق",other:"منتجات أخرى"},
+    descriptions:{
+      akbari:"يتميز فستق أكبري بشكله الطويل وحجمه الكبير. يجب مطابقة تجانس الحجم مع العينة والمواصفات المعتمدة.",
+      "ahmad-aghaei":"يُعرف فستق أحمد آقايي بشكله الطويل، ويتم اختيار الحجم ومواصفات الدفعة وفق متطلبات المشتري.",
+      fandoghi:"يتميز الفستق الفندقي بشكله المستدير، وهو خيار مناسب لمتطلبات أسواق الأغذية والشراء بالجملة.",
+      "kaleh-ghouchi":"يتميز فستق کله قوچي بحبات كبيرة ومستديرة، ويجب فحص توزيع الأحجام وتجانس الدفعة وفق العينة.",
+      badami:"يتميز فستق بادامي بشكله النحيف والطويل، ويتم اختيار كل دفعة وفق الحجم والجودة المتفق عليهما.",
+      "pistachio-kernels":"يستخدم لب الفستق في الصناعات الغذائية. يجب أن يتناسب اللون والحجم ونسبة الكسر والنقاء مع استخدام المشتري."
+    },
+    homeTitle:"مورد الفستق الإيراني بالجملة والتصدير | Peste Online",
+    homeIntro:"توريد الفستق الإيراني ولب الفستق بالجملة من كاشمر، إيران، مع تنسيق العينات والمواصفات والفرز والتعبئة وطلبات التصدير.",
+  },
+  ru: {
+    dir:"ltr", home:"Главная", catalog:"Каталог иранских фисташек оптом", intro:"Ознакомьтесь с сортами иранских фисташек и ядрами. Свяжитесь с Peste Online для уточнения калибра, спецификаций, образцов и оптовых поставок.",
+    contact:"Отправить оптовый запрос в WhatsApp", categories:{akbari:"Фисташки Акбари","ahmad-aghaei":"Фисташки Ахмад-Акаи",fandoghi:"Фисташки Фандоги","kaleh-ghouchi":"Фисташки Калле-Гучи",badami:"Фисташки Бадами","pistachio-kernels":"Ядра фисташек",other:"Другие продукты"},
+    descriptions:{
+      akbari:"Акбари отличается вытянутой формой и крупными орехами. Однородность калибра проверяется по утвержденному образцу.",
+      "ahmad-aghaei":"Ахмад-Акаи известен вытянутой формой. Калибр и параметры партии подбираются по требованиям покупателя.",
+      fandoghi:"Фандоги имеет округлую форму и подходит для различных оптовых требований пищевого рынка.",
+      "kaleh-ghouchi":"Калле-Гучи отличается крупными округлыми орехами. Важны распределение по калибру и однородность партии.",
+      badami:"Бадами имеет более узкую вытянутую форму. Партия подбирается по согласованным параметрам размера и качества.",
+      "pistachio-kernels":"Ядра фисташек используются в пищевом производстве. Цвет, размер, лом и чистота должны соответствовать назначению."
+    },
+    homeTitle:"Иранские фисташки оптом — поставщик и экспорт | Peste Online",
+    homeIntro:"Оптовые поставки иранских фисташек и ядер из Кашмара, Иран. Спецификации, образцы, сортировка, упаковка и координация экспортных запросов.",
+  },
+  zh: {
+    dir:"ltr", home:"首页", catalog:"伊朗开心果批发目录", intro:"了解伊朗开心果品种及果仁。欢迎联系 Peste Online 查询等级、技术规格、样品和批发供应信息。",
+    contact:"通过 WhatsApp 发送批发询价", categories:{akbari:"阿克巴里开心果","ahmad-aghaei":"艾哈迈德阿盖伊开心果",fandoghi:"圆粒开心果","kaleh-ghouchi":"卡莱古奇开心果",badami:"巴达米开心果","pistachio-kernels":"开心果仁",other:"其他产品"},
+    descriptions:{
+      akbari:"阿克巴里开心果以细长外形和较大颗粒为特点。粒度均匀性应依据确认样品和订单规格核验。",
+      "ahmad-aghaei":"艾哈迈德阿盖伊开心果外形细长，具体粒度和批次规格根据买方要求确定。",
+      fandoghi:"圆粒开心果外形较圆，可满足不同食品市场的批发需求。",
+      "kaleh-ghouchi":"卡莱古奇开心果颗粒较大且圆润，选择时应关注粒度分布和批次均匀性。",
+      badami:"巴达米开心果外形较细长，每批产品根据约定的粒度和质量指标选择。",
+      "pistachio-kernels":"开心果仁用于食品制造和配料。颜色、大小、破碎率和纯度应符合买方用途。"
+    },
+    homeTitle:"伊朗开心果批发供应商与出口 | Peste Online",
+    homeIntro:"从伊朗卡什马尔供应批发开心果及果仁，提供规格咨询、样品协调、分选、包装和出口询价服务。",
+  },
+};
+const optimizedImageAssets = [
+  ["fandoghi pistachio.jpg", "/images/optimized/fandoghi.webp", [480,800,1200]],
+  ["fandoghi.webp", "/images/optimized/fandoghi.webp", [480,800,1200]],
+  ["akbari-pistachio.webp", "/images/optimized/akbari-pistachio.webp", [480,800,1200]],
+  ["in-shell-pistachio-01.webp", "/images/optimized/in-shell-pistachio-01.webp", [480,800,1000]],
+  ["in-shell-pistachio-02.webp", "/images/optimized/in-shell-pistachio-02.webp", [480,800,1000]],
+  ["kernel-bowl-01.webp", "/images/optimized/kernel-bowl-01.webp", [480,800,1000]],
+  ["kernel-bowl-02.webp", "/images/optimized/kernel-bowl-02.webp", [480,800,1000]],
+  ["laboratory.webp", "/images/optimized/laboratory.webp", [480,800,1000]],
+  ["saeed-pourali.webp", "/images/optimized/saeed-pourali.webp", [480,512]],
+];
+function findOptimizedImage(url) {
+  if (!url) return undefined;
+  let decoded = url;
+  try { decoded = decodeURIComponent(url); } catch {}
+  return optimizedImageAssets.find(([filename]) => decoded.toLowerCase().includes(filename.toLowerCase()));
+}
+function optimizedImage(url) { return findOptimizedImage(url)?.[1] || url; }
+function optimizedImageSet(url) {
+  const match = findOptimizedImage(url);
+  if (!match) return "";
+  const stem = match[1] === "fandoghi pistachio.jpg" ? "fandoghi" : match[1].replace(/\.[^.]+$/u, "");
+  return match[2].map((width) => `${stem}-${width}.webp ${width}w`).join(", ");
+}
+function escapeHtml(value){return String(value??"").replace(/[&<>"']/gu,(c)=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function jsonForHtml(value){return JSON.stringify(value).replace(/</gu,"\\u003c").replace(/>/gu,"\\u003e").replace(/&/gu,"\\u0026");}
+function catalogPath(language,slug=""){const route=(language==="fa"?"":"/"+language)+"/shop"+(slug?"/"+encodeURIComponent(slug):"");return route+"/";}
+function absolute(route){const normalized=route.startsWith("/")?route:"/"+route;const clean=normalized==="/" ? "/" : (normalized.endsWith("/") ? normalized.slice(0,-1) : normalized);return SITE_URL+(clean==="/"?"/":clean+"/");}
+function metaTag(attribute,key,value){return `<meta ${attribute}="${key}" content="${escapeHtml(value)}">`;}
+function replaceMeta(html,attribute,key,tag){const safe=key.replace(/[.*+?^$()|[\]\\]/gu,"\\$&");const pattern=new RegExp('<meta\\s+'+attribute+'="'+safe+'"[^>]*>\\s*\\n?',"giu");const without=html.replace(pattern,"");return without.replace("</head>",tag+"\n</head>");}
+function alternateLinks(routeForLanguage){return [...languages.map((lang)=>`<link rel="alternate" hreflang="${lang}" href="${escapeHtml(absolute(routeForLanguage(lang)))}">`),`<link rel="alternate" hreflang="x-default" href="${escapeHtml(absolute(routeForLanguage("en")))}">`].join("\n");}
+function buildHtml(baseHtml,{title,description,language,canonical,body,image,imageSizes="100vw",structuredData,alternates,data,modulePreloads=[],preserveSnapshot=false}) {
+ const dir=localized[language]?.dir || "ltr";
+ let html=baseHtml.replace(/<html\s+lang="[^"]*"\s+dir="[^"]*">/iu,`<html lang="${language}" dir="${dir}">`);
+ html=html.replace(/<title>[\s\S]*?<\/title>/iu,`<title>${escapeHtml(title)}</title>`);
+ html=replaceMeta(html,"name","description",metaTag("name","description",description));
+ html=replaceMeta(html,"name","robots",metaTag("name","robots","index,follow,max-image-preview:large"));
+ for(const key of ["og:title","og:description","og:url","og:type","og:image","og:image:alt","og:locale"])html=replaceMeta(html,"property",key,metaTag("property",key,key==="og:locale"?({fa:"fa_IR",en:"en_US",ar:"ar",ru:"ru_RU",zh:"zh_CN",tr:"tr_TR"})[language]:key==="og:title"?title:key==="og:description"?description:key==="og:url"?canonical:key==="og:type"?"website":optimizedImage(image)||title));
+ for(const key of ["twitter:card","twitter:title","twitter:description","twitter:image"])html=replaceMeta(html,"name",key,metaTag("name",key,key==="twitter:card"?"summary_large_image":key==="twitter:title"?title:key==="twitter:description"?description:optimizedImage(image)||""));
+ html=html.replace(/<link\s+rel="canonical"[^>]*>\s*/iu,"");
+  html=html.replace("</head>",`${modulePreloads.map((url)=>`<link rel="modulepreload" href="${escapeHtml(url)}">`).join("\n")}\n${image?`<link rel="preload" as="image" href="${escapeHtml(optimizedImage(image))}"${optimizedImageSet(image)?` imagesrcset="${escapeHtml(optimizedImageSet(image))}" imagesizes="${escapeHtml(imageSizes)}"`:""} fetchpriority="high">\n`:""}<link rel="canonical" href="${escapeHtml(canonical)}">\n${alternates}\n${structuredData?`<script type="application/ld+json">${jsonForHtml(structuredData)}</script>`:""}\n${data?`<script id="peste-prerender-data" type="application/json">${jsonForHtml(data)}</script>`:""}\n</head>`);
+ const appMarkup=preserveSnapshot
+  ? `<div id="peste-prerender-root">${body}</div><div id="root" hidden aria-hidden="true"></div>`
+  : `<div id="root">${body}</div>`;
+ html=html.replace('<div id="root"></div>',appMarkup);
+ return html;
+}
+async function loadEnv(){
+ try{const source=await fs.readFile(".env.example","utf8");for(const line of source.split(/\r?\n/u)){const m=line.match(/^([A-Z0-9_]+)=(.*)$/u);if(m&&!process.env[m[1]])process.env[m[1]]=m[2].trim().replace(/^["']|["']$/gu,"");}}catch{}
+}
+async function getProducts(){
+ await loadEnv();
+ const url=process.env.VITE_PUBLIC_SUPABASE_URL,key=process.env.VITE_PUBLIC_SUPABASE_ANON_KEY;
+ if(!url||!key){console.warn("SEO prerender: Supabase public variables missing; product pages not prerendered.");return [];}
+ try{
+  const endpoint=new URL("/rest/v1/shop_products",url);
+  endpoint.searchParams.set("select","id,name,slug,category,short_description,description,cover_image,gallery_urls,specifications,is_active,sort_order");
+  endpoint.searchParams.set("is_active","eq.true");endpoint.searchParams.set("order","sort_order.asc");endpoint.searchParams.set("limit","1000");
+  const response=await fetch(endpoint,{headers:{apikey:key,Authorization:`Bearer ${key}`,Accept:"application/json"},signal:AbortSignal.timeout(15000)});
+  if(!response.ok)throw new Error(`Supabase returned ${response.status} ${response.statusText}`);
+  return await response.json();
+ }catch(error){console.warn(`SEO prerender: product query failed: ${error instanceof Error?error.message:String(error)}`);return [];}
+}
+async function loadMockArticleModule(filePath) {
+ const source = await fs.readFile(filePath, "utf8");
+ const javascript = ts.transpile(source, { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 });
+ const encoded = Buffer.from(javascript, "utf8").toString("base64");
+ return import(`data:text/javascript;base64,${encoded}`);
+}
+async function getArticles() {
+ const [newsModule, analysisModule] = await Promise.all([
+  loadMockArticleModule("src/mocks/newsArticles.ts"),
+  loadMockArticleModule("src/mocks/analysisArticles.ts"),
+ ]);
+ const records = [
+  ...(newsModule.allNewsArticles || []).map((article) => ({
+   slug: article.slug, title: article.title, excerpt: article.summary, content: article.content,
+   content_type: "news", published_at: null, author: article.source, meta_title: null,
+   meta_description: article.summary, canonical_url: null, is_indexable: true, cover_image: null,
+  })),
+  ...(analysisModule.allAnalysisArticles || []).map((article) => ({
+   slug: article.slug, title: `${article.analyst}: ${article.title}`, excerpt: article.content, content: article.content,
+   content_type: "analysis", published_at: null, author: article.analyst, meta_title: null,
+   meta_description: article.content.slice(0, 165), canonical_url: null, is_indexable: true, cover_image: null,
+  })),
+ ];
+ await loadEnv();
+ const url = process.env.VITE_PUBLIC_SUPABASE_URL, key = process.env.VITE_PUBLIC_SUPABASE_ANON_KEY;
+ if (url && key) {
+  try {
+   const endpoint = new URL("/rest/v1/admin_articles", url);
+   endpoint.searchParams.set("select", "slug,title,excerpt,content,cover_image,content_type,meta_title,meta_description,canonical_url,is_indexable,published_at,created_at,updated_at");
+   endpoint.searchParams.set("status", "eq.published");
+   endpoint.searchParams.set("order", "published_at.desc");
+   endpoint.searchParams.set("limit", "1000");
+   const response = await fetch(endpoint, { headers: { apikey: key, Authorization: `Bearer ${key}`, Accept: "application/json" }, signal: AbortSignal.timeout(15000) });
+   if (!response.ok) throw new Error(`Supabase returned ${response.status} ${response.statusText}`);
+   const databaseRecords = await response.json();
+   const bySlug = new Map(records.map((article) => [article.slug, article]));
+   for (const article of databaseRecords) bySlug.set(article.slug, article);
+   return [...bySlug.values()];
+  } catch (error) {
+   console.warn(`SEO prerender: database articles could not be loaded: ${error instanceof Error ? error.message : String(error)}`);
+  }
+ }
+ return records;
+}
+async function writeRoute(baseHtml,route,config){
+ const file=route==="/"?path.join(OUTPUT,"index.html"):path.join(OUTPUT,route.replace(/^\/+|\/+$/gu,""),"index.html");
+ await fs.mkdir(path.dirname(file),{recursive:true});await fs.writeFile(file,buildHtml(baseHtml,config),"utf8");return file;
+}
+function localizedName(product,language){
+ if(language==="fa")return product.name;
+ const grade=String(product.name||"").match(/\d{1,2}\s*[-–/]\s*\d{1,2}/);
+ return localized[language].categories[product.category]||localized[language].categories.other ? (localized[language].categories[product.category]||localized[language].categories.other)+(grade?" "+grade[0]:"") : product.name;
+}
+function productCard(product,language,index){
+ const name=localizedName(product,language),route=catalogPath(language,product.slug),desc=localized[language].descriptions[product.category]||localized[language].intro;
+ const imagePriority=index<2?'loading="eager" fetchpriority="high"':'loading="lazy"';
+ const image=product.cover_image?`<img src="${escapeHtml(optimizedImage(product.cover_image))}" alt="${escapeHtml(name)}" width="640" height="640" srcset="${escapeHtml(optimizedImageSet(product.cover_image))}" sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" decoding="async" ${imagePriority}>`:"";
+ return `<article><a href="${escapeHtml(route)}">${image}<h2>${escapeHtml(name)}</h2></a><p>${escapeHtml(desc)}</p></article>`;
+}
+await fs.access(path.join(OUTPUT,"index.html"));
+const baseHtml=await fs.readFile(path.join(OUTPUT,"index.html"),"utf8");
+const products=await getProducts();
+const firstCatalogImage=optimizedImage(products.find((product)=>Boolean(product.cover_image))?.cover_image);
+const generated=[];
+const manifestPath=path.join(OUTPUT,".vite","manifest.json");
+let viteManifest={};
+try { viteManifest=JSON.parse(await fs.readFile(manifestPath,"utf8")); }
+catch { console.warn("SEO prerender: Vite manifest was not found; route chunk preloads are skipped."); }
+
+function getModulePreloads(entryKey) {
+ const visited=new Set();
+ const files=[];
+ const visit=(key)=>{
+  if(visited.has(key))return;
+  visited.add(key);
+  const entry=viteManifest[key];
+  if(!entry)return;
+  for(const dependency of entry.imports||[])visit(dependency);
+  if(entry.file&&entry.file.endsWith(".js"))files.push("/"+entry.file);
+ };
+ visit(entryKey);
+ return [...new Set(files)];
+}
+const catalogModulePreloads=getModulePreloads("src/pages/shop/ShopPage.tsx");
+const productModulePreloads=getModulePreloads("src/pages/shop/ProductPage.tsx");
+console.log(`SEO prerender: preloading ${catalogModulePreloads.length} catalog and ${productModulePreloads.length} product JS module(s).`);
+
+const homeTitle=localized.fa.homeTitle;
+const homeBody=`<main lang="fa" dir="rtl"><nav><a href="/">Peste Online</a> · <a href="/shop">کاتالوگ محصولات</a> · <a href="/about">درباره مجموعه</a> · <a href="/contact">تماس</a></nav><header><p>PESTE ONLINE · IRANIAN PISTACHIO WHOLESALE</p><h1>تأمین عمده پسته ایرانی و صادرات</h1><p>${escapeHtml(localized.fa.homeIntro)}</p></header><section><h2>محصولات قابل تأمین</h2><p>${escapeHtml(localized.fa.intro)}</p><ul>${products.map((p)=>`<li><a href="${escapeHtml(catalogPath("fa",p.slug))}">${escapeHtml(p.name)}</a></li>`).join("")}</ul></section><section><h2>تأمین، کنترل کیفیت و آماده‌سازی</h2><p>بررسی نمونه و مشخصات فنی، هماهنگی سورتینگ و بسته‌بندی و بررسی الزامات سفارش پیش از ارسال انجام می‌شود.</p></section><section><h2>صفحات اختصاصی بازارهای هدف صادرات</h2><ul><li><a href="/ru/markets/russia/">روسیه</a></li><li><a href="/markets/turkey/">ترکیه</a></li><li><a href="/zh/markets/china/">چین</a></li><li><a href="/en/markets/india/">هند</a></li><li><a href="/en/markets/europe/">اروپا</a></li></ul></section></main>`;
+const homeSchema={"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":homeTitle,"description":localized.fa.homeIntro,"url":absolute("/"),"inLanguage":"fa"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"صفحه اصلی","item":absolute("/") }]}]};
+generated.push(await writeRoute(baseHtml,"/",{title:homeTitle,description:localized.fa.homeIntro,language:"fa",canonical:absolute("/"),body:homeBody,image:firstCatalogImage,structuredData:homeSchema,imageSizes:"100vw",alternates:alternateLinks((lang)=>lang==="fa"?"/":"/"+lang)}));
+
+// Generate a distinct crawlable homepage for every non-default language.
+for (const language of languages.filter((item) => item !== "fa")) {
+ const copy = localized[language];
+ const route = "/" + language;
+ const title = copy.homeTitle;
+ const cards = products.map((product, index) => productCard(product, language, index)).join("");
+ const body = `<main lang="${language}" dir="${copy.dir}"><nav><a href="/${language}/">Peste Online</a> · <a href="${catalogPath(language)}">${escapeHtml(copy.catalog)}</a> · <a href="/${language}/about/">${escapeHtml(language === "en" ? "About us" : language === "ar" ? "من نحن" : language === "ru" ? "О компании" : "关于我们")}</a> · <a href="/${language}/contact/">${escapeHtml(language === "en" ? "Contact" : language === "ar" ? "اتصل بنا" : language === "ru" ? "Контакты" : "联系")}</a></nav><header><p>PESTE ONLINE · IRANIAN PISTACHIO WHOLESALE</p><h1>${escapeHtml(title)}</h1><p>${escapeHtml(copy.homeIntro)}</p></header><section><h2>${escapeHtml(copy.catalog)}</h2><p>${escapeHtml(copy.intro)}</p><div>${cards}</div></section><section><h2>${escapeHtml(language === "en" ? "Sourcing, quality and export preparation" : language === "ar" ? "التوريد والجودة وتجهيز التصدير" : language === "ru" ? "Поставки, качество и подготовка к экспорту" : "采购、质量与出口准备")}</h2><p>${escapeHtml(copy.homeIntro)}</p><p><a href="/${language}/sourcing/">${escapeHtml(language === "en" ? "Direct sourcing" : language === "ar" ? "التوريد المباشر" : language === "ru" ? "Прямые поставки" : "直接采购")}</a> · <a href="/${language}/quality/">${escapeHtml(language === "en" ? "Quality control" : language === "ar" ? "مراقبة الجودة" : language === "ru" ? "Контроль качества" : "质量控制")}</a> · <a href="/${language}/export-services/">${escapeHtml(language === "en" ? "Export services" : language === "ar" ? "خدمات التصدير" : language === "ru" ? "Экспортные услуги" : "出口服务")}</a></p></section><footer><a href="https://wa.me/989300299373">${escapeHtml(copy.contact)}</a> · <a href="mailto:saeedpourali128@gmail.com">saeedpourali128@gmail.com</a></footer></main>`;
+ const schema = {"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":title,"description":copy.homeIntro,"url":absolute(route),"inLanguage":language},{"@type":"Organization","name":"Peste Online","url":SITE_URL,"address":{"@type":"PostalAddress","addressLocality":"Kashmar","addressCountry":"IR"}}]};
+ generated.push(await writeRoute(baseHtml, route, {title,description:copy.homeIntro,language,canonical:absolute(route),body,image:firstCatalogImage,structuredData:schema,alternates:alternateLinks((lang)=>lang==="fa"?"/":"/"+lang),data:{type:"home",products},preserveSnapshot:false}));
+}
+
+for(const language of languages){
+ const copy=localized[language],route=catalogPath(language),title=copy.catalog+" | Peste Online";
+ const cards=products.map((p,index)=>productCard(p,language,index)).join("");
+ const body=`<main lang="${language}" dir="${copy.dir}"><nav><a href="${language==="fa"?"/":"/"+language}">Peste Online</a> · <a href="${escapeHtml(route)}">${escapeHtml(copy.catalog)}</a></nav><header><p>IRANIAN PISTACHIO · WHOLESALE & EXPORT</p><h1>${escapeHtml(copy.catalog)}</h1><p>${escapeHtml(copy.intro)}</p></header><section><h2>${escapeHtml(copy.catalog)}</h2><div>${cards}</div></section><footer><a href="https://wa.me/989300299373">${escapeHtml(copy.contact)}</a></footer></main>`;
+ const schema={"@context":"https://schema.org","@type":"CollectionPage","name":title,"description":copy.intro,"url":absolute(route),"inLanguage":language,"mainEntity":{"@type":"ItemList","itemListElement":products.map((p,index)=>({"@type":"ListItem","position":index+1,"name":localizedName(p,language),"url":absolute(catalogPath(language,p.slug))}))}};
+ generated.push(await writeRoute(baseHtml,route,{title,description:copy.intro,language,canonical:absolute(route),body,image:firstCatalogImage,structuredData:schema,alternates:alternateLinks((lang)=>catalogPath(lang)),data:{type:"catalog",products},modulePreloads:catalogModulePreloads,imageSizes:"(min-width: 1024px) 48vw, 100vw",preserveSnapshot:true}));
+}
+
+for(const product of products){
+ for(const language of languages){
+  const copy=localized[language],slug=product.slug,route=catalogPath(language,slug),name=localizedName(product,language);
+  const baseDescription=language==="fa"?(product.short_description||localized.fa.descriptions[product.category]):localized[language].descriptions[product.category];
+  const descriptionSuffix={
+   fa:"برای سفارش عمده، گرید، یکنواختی محموله، نوع بسته‌بندی و مشخصات موردنیاز خریدار پیش از تأیید نمونه هماهنگ می‌شود.",
+   en:"For wholesale orders, grade, lot consistency, packaging and buyer specifications can be agreed before sample approval.",
+   ar:"للطلبات بالجملة، يمكن الاتفاق على الدرجة وتجانس الدفعة والتعبئة ومواصفات المشتري قبل اعتماد العينة.",
+   ru:"Для оптовых заказов калибр, однородность партии, упаковка и спецификации согласуются до утверждения образца.",
+   zh:"批量采购可在样品确认前协商产品等级、批次均匀度、包装方式及买方规格。"
+  }[language];
+  const description=(baseDescription.length<70?(baseDescription+" "+descriptionSuffix):baseDescription).slice(0,160);
+  const fullDescription=language==="fa"?(product.description||description):description;
+  const images=[product.cover_image,...(product.gallery_urls||[])].filter(Boolean);
+  const specs=(product.specifications||[]).length?`<section><h2>${language==="fa"?"سایزبندی و مشخصات قابل عرضه":"Available sizes & specifications"}</h2><ul>${product.specifications.map((spec)=>`<li>${escapeHtml(spec)}</li>`).join("")}</ul></section>`:"";
+  const image=images[0]?`<img src="${escapeHtml(optimizedImage(images[0]))}" alt="${escapeHtml(name)}" width="1200" height="1200" srcset="${escapeHtml(optimizedImageSet(images[0]))}" sizes="(min-width: 1024px) 50vw, 100vw" fetchpriority="high" decoding="async">`:"";
+  const gallery=images.slice(1).map((src,i)=>`<img src="${escapeHtml(optimizedImage(src))}" alt="${escapeHtml(name+" "+(i+2))}" width="640" height="640" srcset="${escapeHtml(optimizedImageSet(src))}" sizes="(min-width: 640px) 25vw, 50vw" loading="lazy">`).join("");
+  const inquiry="https://wa.me/989300299373?text="+encodeURIComponent("Hello, I am interested in "+name+". Please share wholesale specifications and availability.");
+  const body=`<main lang="${language}" dir="${copy.dir}"><nav><a href="${language==="fa"?"/":"/"+language}">${escapeHtml(copy.home)}</a> · <a href="${escapeHtml(catalogPath(language))}">${escapeHtml(copy.catalog)}</a> · <span>${escapeHtml(name)}</span></nav><header><p>PESTE ONLINE · WHOLESALE PRODUCT</p><h1>${escapeHtml(name)}</h1><p>${escapeHtml(description)}</p></header><section>${image}<div>${gallery}</div></section><section><h2>${language==="fa"?"مشخصات و معرفی محصول":"Product profile and specifications"}</h2><p>${escapeHtml(fullDescription)}</p>${specs}</section><section><h2>${escapeHtml(copy.contact)}</h2><a href="${escapeHtml(inquiry)}">${escapeHtml(copy.contact)}</a></section></main>`;
+  const schema={"@context":"https://schema.org","@graph":[
+   {"@type":"Product","name":name,"description":fullDescription,"image":images,"category":copy.categories[product.category]||copy.categories.other,"brand":{"@type":"Brand","name":"Peste Online"},"manufacturer":{"@type":"Organization","name":"Peste Online","url":SITE_URL},"url":absolute(route)},
+   {"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":copy.home,"item":absolute(language==="fa"?"/":"/"+language)},{"@type":"ListItem","position":2,"name":copy.catalog,"item":absolute(catalogPath(language))},{"@type":"ListItem","position":3,"name":name,"item":absolute(route)}]}
+  ]};
+  generated.push(await writeRoute(baseHtml,route,{title:name+" | Peste Online",description,language,canonical:absolute(route),body,image:optimizedImage(images[0]),imageSizes:"(min-width: 1024px) 50vw, 100vw",structuredData:schema,alternates:alternateLinks((lang)=>catalogPath(lang,slug)),data:{type:"product",product},modulePreloads:productModulePreloads,preserveSnapshot:true}));
+ }
+}
+
+const corporateSeo = {
+ fa: {
+  about:["درباره Peste Online | تأمین‌کننده عمده پسته ایرانی","تأمین‌کننده مستقل پسته ایرانی در کاشمر با خرید مستقیم از کشاورزان خراسان.","Peste Online یک کسب‌وکار مستقل در زمینه تأمین و تجارت عمده پسته ایرانی است. انبار و فعالیت مجموعه در کاشمر قرار دارد. تأمین مستقیماً از کشاورزان منطقه خراسان انجام می‌شود. ظرفیت تأمین هر یک از چهار رقم فندقی، اکبری، احمدآقایی و کله‌قوچی تا ۱۰۰ تن در ماه است."],
+  quality:["کنترل کیفیت و آزمایش آفلاتوکسین پسته ایرانی | Peste Online","بررسی نمونه و هماهنگی آزمایش آفلاتوکسین پسته ایرانی پیش از ارسال.","پسته با پوست به‌صورت خام یا شور و بر اساس سایز، درصد خندانی و دهان‌بستگی قابل سفارش است. آزمایش آفلاتوکسین در آزمایشگاه مرجعان خاتم تهران انجام می‌شود و گواهی آزمایش محموله ارائه می‌شود."],
+  sourcing:["تأمین مستقیم پسته از خراسان | Peste Online","تأمین عمده پسته فندقی، اکبری، احمدآقایی و کله‌قوچی از کشاورزان خراسان.","تأمین مستقیماً از کشاورزان خراسان انجام می‌شود. ظرفیت هر یک از چهار رقم اصلی تا ۱۰۰ تن در ماه است. انواع مغز شامل دست‌شکن، دستگاه‌شکن، گندمی، لپه و کالک (مغز سبز) در گریدهای رنگی مختلف قابل سفارش است."],
+  "export-services":["بسته‌بندی و هماهنگی صادرات پسته ایرانی | Peste Online","بسته‌بندی عمده و اختصاصی پسته ایرانی و هماهنگی امور صادرات.","بسته‌بندی در کیسه فله، کیسه، کارتن و بسته‌بندی اختصاصی با برند خریدار (Private Label) قابل هماهنگی است. امور گمرکی از طریق شرکت حمل‌ونقل همکار انجام می‌شود."],
+  contact:["تماس با تأمین‌کننده عمده پسته ایرانی | Peste Online","تماس برای استعلام عمده پسته و مغز پسته ایرانی از کاشمر، ایران.","واتساپ: +98 930 029 9373. ایمیل: saeedpourali128@gmail.com. نشانی: کاشمر، کیلومتر ۳ جاده کاشمر به خلیل‌آباد، ایران. برای استعلام، نوع محصول، سایز، حجم و کشور مقصد را ارسال کنید."]
+ },
+ en: {
+  about:["About Peste Online | Iranian Pistachio Wholesale Supplier","Independent Iranian pistachio sourcing and trading business based in Kashmar, sourcing directly from Khorasan farmers.","Peste Online is an independent wholesale Iranian pistachio sourcing and trading business based in Kashmar, Iran. We source directly from farmers in Khorasan. Monthly supply capacity is up to 100 metric tons for each of the four main varieties: Fandoghi, Akbari, Ahmad Aghaei and Kaleh Ghouchi."],
+  quality:["Pistachio Quality Control & Aflatoxin Testing | Peste Online","Sample review, lot specifications and coordinated aflatoxin laboratory testing before shipment.","In-shell pistachios can be supplied raw or salted, with size grades and open-shell/closed-shell ratios agreed against the buyer specification. Aflatoxin testing is conducted by Marja'an Khatam reference laboratory in Tehran, and a laboratory certificate is provided for the tested lot."],
+  sourcing:["Iranian Pistachio Sourcing from Khorasan | Peste Online","Direct sourcing of Fandoghi, Akbari, Ahmad Aghaei and Kaleh Ghouchi pistachios from Khorasan farmers.","We source directly from farmers in Khorasan. Monthly supply capacity is up to 100 metric tons for each of the four main varieties. Kernel options include hand-cracked, machine-cracked, broken wheat-grade, split kernels and green kernels (Kaalak), with different color grades."],
+  "export-services":["Iranian Pistachio Export Packaging & Coordination | Peste Online","Bulk and private-label packaging, order preparation and export coordination.","Packaging can be arranged in bulk bags, bags, cartons and buyer-branded private-label formats. Customs procedures are coordinated through a partner logistics company."],
+  contact:["Contact Peste Online | Iranian Pistachio Wholesale","Contact our Kashmar, Iran team for wholesale Iranian pistachios and kernels.","WhatsApp: +98 930 029 9373. Email: saeedpourali128@gmail.com. Address: 3 km on Kashmar–Khalilabad Road, Kashmar, Iran. Please share the variety, size, required quantity and destination country."]
+ },
+ ar: {
+  about:["من نحن | Peste Online لتوريد الفستق الإيراني بالجملة","شركة مستقلة لتوريد الفستق الإيراني في كاشمر مع الشراء المباشر من مزارعي خراسان.","Peste Online شركة مستقلة لتوريد وتجارة الفستق الإيراني بالجملة ومقرها كاشمر. يتم التوريد مباشرة من مزارعي خراسان، وتصل القدرة إلى 100 طن شهريًا لكل صنف من الأصناف الأربعة الرئيسية: فندقي وأكبري وأحمد آقايي وكله قوچي."],
+  quality:["مراقبة جودة الفستق وفحص الأفلاتوكسين | Peste Online","مراجعة العينات وتنسيق الفحص المخبري للأفلاتوكسين قبل الإرسال.","يتوفر الفستق بقشره نيئًا أو مملحًا، مع الاتفاق على الحجم ونسبة الحبات المفتوحة والمغلقة. يُجرى فحص الأفلاتوكسين في مختبر مرجعان خاتم المرجعي في طهران، وتُقدم شهادة المختبر للشحنة التي تم فحصها."],
+  sourcing:["توريد الفستق الإيراني مباشرة من خراسان | Peste Online","توريد أصناف فندقي وأكبري وأحمد آقايي وكله قوچي مباشرة من مزارعي خراسان.","يتم التوريد مباشرة من مزارعي خراسان، بقدرة تصل إلى 100 طن شهريًا لكل صنف من الأصناف الأربعة الرئيسية. تشمل أنواع اللب: المقشور يدويًا وآليًا، والمكسر، والمجروش، واللب الأخضر كالاك بدرجات لونية مختلفة."],
+  "export-services":["تعبئة وتنسيق تصدير الفستق الإيراني | Peste Online","تعبئة بالجملة وتعبئة بعلامة المشتري وتجهيز الطلبات وتنسيق التصدير.","يمكن ترتيب التعبئة في أكياس سائبة وأكياس وكراتين وتعبئة خاصة بعلامة المشتري. تُنسق الإجراءات الجمركية عبر شركة نقل شريكة."],
+  contact:["اتصل بـ Peste Online | توريد الفستق الإيراني بالجملة","تواصل معنا في كاشمر، إيران للاستفسار عن الفستق ولب الفستق بالجملة.","واتساب: +98 930 029 9373. البريد: saeedpourali128@gmail.com. العنوان: كاشمر، الكيلومتر 3 على طريق كاشمر إلى خليل آباد، إيران."]
+ },
+ ru: {
+  about:["О Peste Online | Иранские фисташки оптом","Независимый поставщик иранских фисташек из Кашмара с прямыми закупками у фермеров Хорасана.","Peste Online — независимая компания по оптовым поставкам иранских фисташек из Кашмара. Мы закупаем продукцию напрямую у фермеров Хорасана. Мощность поставок — до 100 тонн в месяц для каждого из четырех основных сортов: Фандоги, Акбари, Ахмад-Акаи и Калле-Гучи."],
+  quality:["Контроль качества и анализ афлатоксина | Peste Online","Проверка образцов и организация лабораторного анализа афлатоксина до отгрузки.","Фисташки в скорлупе доступны сырыми или солеными; калибр и доля раскрытых и закрытых орехов согласуются с покупателем. Анализ афлатоксина проводит референсная лаборатория Marja'an Khatam в Тегеране; для проверенной партии предоставляется сертификат."],
+  sourcing:["Поставки иранских фисташек из Хорасана | Peste Online","Прямые закупки Фандоги, Акбари, Ахмад-Акаи и Калле-Гучи у фермеров Хорасана.","Мы закупаем фисташки напрямую у фермеров Хорасана. Мощность — до 100 тонн в месяц для каждого из четырех основных сортов. Варианты ядра: ручной и машинный раскол, дробленое ядро, половинки и зеленое ядро Калак разных цветовых категорий."],
+  "export-services":["Упаковка и экспортная координация иранских фисташек | Peste Online","Оптовая и фирменная упаковка, подготовка заказов и координация экспорта.","Доступна упаковка в мешки навалом, мешки, коробки и индивидуальная упаковка под брендом покупателя. Таможенные процедуры координируются через партнерскую транспортную компанию."],
+  contact:["Контакты Peste Online | Иранские фисташки оптом","Свяжитесь с нашей командой в Кашмаре по вопросам оптовых поставок.","WhatsApp: +98 930 029 9373. Email: saeedpourali128@gmail.com. Адрес: Кашмар, 3-й км дороги Кашмар–Халил-Абад, Иран."]
+ },
+ zh: {
+  about:["关于 Peste Online | 伊朗开心果批发供应","位于伊朗卡什马尔的独立开心果供应企业，直接从呼罗珊农户采购。","Peste Online 是一家位于伊朗卡什马尔的独立开心果批发供应与贸易企业，直接从呼罗珊地区农户采购。四个主要品种——圆粒、阿克巴里、艾哈迈德阿盖伊和卡莱古奇——每个品种月供应能力最高可达100公吨。"],
+  quality:["开心果质量控制与黄曲霉毒素检测 | Peste Online","提供样品核验、批次规格确认，并协调发货前的黄曲霉毒素实验室检测。","带壳开心果可供应生果或盐焗产品，粒度、开口率和闭口率按买方规格协商。黄曲霉毒素检测由德黑兰 Marja'an Khatam 参考实验室进行，并向买方提供该批次的实验室检测证明。"],
+  sourcing:["呼罗珊伊朗开心果直接采购 | Peste Online","直接从伊朗呼罗珊农户采购四种主要伊朗开心果。","我们直接从呼罗珊农户采购。四个主要品种每个品种月供应能力最高可达100公吨。果仁类型包括手工开壳、机器开壳、碎仁、半仁及绿色果仁 Kaalak，并可按不同颜色等级供应。"],
+  "export-services":["伊朗开心果出口包装与协调 | Peste Online","提供散装袋、纸箱及买方品牌包装，并协调出口流程。","可按订单安排散装袋、袋装、纸箱及买方自有品牌包装。海关手续通过合作物流公司协调。"],
+  contact:["联系 Peste Online | 伊朗开心果批发","联系位于伊朗卡什马尔的团队，咨询开心果及果仁批发供应。","WhatsApp：+98 930 029 9373。邮箱：saeedpourali128@gmail.com。地址：伊朗卡什马尔，卡什马尔至哈利勒阿巴德公路3公里处。"]
+ }
+};
+const corporateSlugs = {about:"about",quality:"quality",sourcing:"sourcing", "export-services":"export-services", contact:"contact"};
+const languageHome = {fa:"صفحه اصلی",en:"Home",ar:"الرئيسية",ru:"Главная",zh:"首页"};
+for (const language of languages) {
+ const copy=localized[language];
+ for (const section of ["about","quality","sourcing","export-services","contact"]) {
+  const values=corporateSeo[language][section];
+  const route=(language==="fa"?"":"/"+language)+"/"+corporateSlugs[section]+"/";
+  const body='<main lang="'+language+'" dir="'+copy.dir+'"><nav><a href="'+(language==="fa"?"/":"/"+language)+'">'+languageHome[language]+'</a> · <a href="'+route+'">'+escapeHtml(values[0])+'</a> · <a href="'+catalogPath(language)+'">'+escapeHtml(copy.catalog)+'</a></nav><header><p>PESTE ONLINE · IRANIAN PISTACHIO WHOLESALE</p><h1>'+escapeHtml(values[0])+'</h1><p>'+escapeHtml(values[1])+'</p></header><section><h2>'+escapeHtml(values[0])+'</h2><p>'+escapeHtml(values[2])+'</p></section><section><h2>'+escapeHtml(copy.catalog)+'</h2><ul>'+products.map(p=>'<li><a href="'+escapeHtml(catalogPath(language,p.slug))+'">'+escapeHtml(localizedName(p,language))+'</a></li>').join("")+'</ul></section><footer><a href="https://wa.me/989300299373">WhatsApp: +98 930 029 9373</a> · <a href="mailto:saeedpourali128@gmail.com">saeedpourali128@gmail.com</a></footer></main>';
+  const schema={"@context":"https://schema.org","@type":"WebPage","name":values[0],"description":values[1],"url":absolute(route),"inLanguage":language,"isPartOf":{"@type":"WebSite","name":"Peste Online","url":SITE_URL}};
+  generated.push(await writeRoute(baseHtml,route,{title:values[0],description:values[1],language,canonical:absolute(route),body,image:firstCatalogImage,structuredData:schema,alternates:alternateLinks(lang=>(lang==="fa"?"":"/"+lang)+"/"+corporateSlugs[section]),imageSizes:"(min-width: 1024px) 50vw, 100vw",preserveSnapshot:false}));
+ }
+}
+
+
+const marketPages = [
+ {key:"russia",language:"ru",route:"/ru/markets/russia/",title:"Иранские фисташки оптом для покупателей в России | Peste Online",description:"Оптовый поставщик иранских фисташек и фисташкового ядра из Кашмара. Сорта, калибр, образцы, упаковка и запрос экспортного предложения для российского рынка.",intro:"Peste Online предлагает российским импортёрам, дистрибьюторам и производителям продуктов питания возможность запросить оптовые партии иранских фисташек и ядер из Кашмара, Хорасан. Параметры каждой партии согласуются отдельно.",buyerTitle:"Для российских импортёров и пищевых производств",buyerText:"Запросите информацию о сорте, калибре, доле раскрытых и закрытых орехов, цвете и характеристиках ядра. Мы можем обсудить образцы, сортировку, упаковку и документы, необходимые для предварительной оценки поставки.",specsTitle:"Что указать в запросе",specs:["Сорт и требуемый калибр","Доля раскрытых и закрытых орехов или характеристики ядра","Сырая или солёная продукция","Объём, тип упаковки и маркировка","Город назначения и требования к импортным документам"],processTitle:"Образцы, проверка и подготовка заказа",processText:"Перед заказом можно согласовать образец и спецификацию. Сортировка, упаковка и лабораторное исследование на афлатоксин могут быть организованы по отдельному согласованию. Сертификат относится к проверенному образцу или партии.",complianceTitle:"Импортные и платёжные требования",complianceText:"До оформления сделки стороны должны независимо проверить действующие санкционные ограничения, допустимость товара, банковских и платёжных маршрутов, таможенные правила и требования к маркировке в России и транзитных странах. Peste Online не предлагает обход ограничений; возможность законной поставки подтверждается до принятия заказа.",contactTitle:"Запросить оптовое предложение",contactText:"Укажите сорт, объём, требования к партии и город назначения. Наличие, параметры и законная логистическая возможность подтверждаются отдельно.",cta:"Отправить запрос в WhatsApp",products:[["Акбари","akbari","Удлинённый сорт; калибр и соотношение раскрытых и закрытых орехов уточняются для партии."],["Ахмад-Акаи","ahmad-aghaei","Удлинённый сорт; спецификация и однородность проверяются по образцу."],["Фандоги","fandoghi","Округлый сорт для различных оптовых и пищевых применений."],["Ядра фисташек","pistachio-kernels","Варианты ядра, цвет и доля фрагментов согласуются с назначением покупателя."]]},
+ {key:"turkey",language:"en",route:"/markets/turkey/",title:"Türkiye için İran Antep fıstığı toptan tedarikçisi | Peste Online",description:"Kaşmar, İran merkezli toptan İran Antep fıstığı ve iç fıstık tedariki. Akbari, Ahmad Aghaei, Fandoghi, numune, kalibre ve ambalaj seçenekleri.",intro:"Peste Online, Türkiye'deki ithalatçılar, kuruyemiş toptancıları ve gıda üreticileri için İran menşeli Antep fıstığı ve iç fıstık tedarik taleplerini değerlendirir. Ürün özellikleri ve parti uygunluğu her sipariş için ayrıca teyit edilir.",buyerTitle:"Türkiye'deki ithalatçılar ve gıda üreticileri için",buyerText:"Çeşit, kalibre, açık/kapalı tane oranı, iç fıstık rengi, kırık oranı ve ambalaj gereksinimlerinizi paylaşın. Numune ve parti şartları sipariş öncesinde birlikte netleştirilebilir.",specsTitle:"Teklif talebinde paylaşılması gerekenler",specs:["Çeşit ve istenen kalibre","Açık/kapalı tane oranı veya iç fıstık özellikleri","Çiğ ya da kavrulmuş/tuzlu ürün tercihi","Miktar, ambalaj ve etiketleme","Varış şehri ve ithalat için gereken belgeler"],processTitle:"Numune, kalite kontrolü ve sipariş hazırlığı",processText:"Sipariş öncesinde numune ve ürün spesifikasyonu üzerinde anlaşılabilir. Ayıklama, ambalaj ve aflatoksin laboratuvar testi ayrıca kararlaştırılabilir. Laboratuvar belgesi yalnızca test edilen numune veya parti için geçerlidir.",complianceTitle:"İthalat ve lojistik uygunluğu",complianceText:"Sipariş onayından önce taraflar güncel ithalat, gıda güvenliği, etiketleme, gümrük, yaptırım ve ödeme kurallarını kontrol etmelidir. Taşıma rotası ve yasal tedarik imkânı her işlem için ayrıca doğrulanır.",contactTitle:"Toptan fiyat teklifi isteyin",contactText:"Çeşidi, miktarı, parti özelliklerini ve varış şehrini gönderin. Güncel bulunabilirlik ve sevkiyat seçenekleri ayrıca teyit edilir.",cta:"WhatsApp üzerinden talep gönderin",products:[["Akbari Antep fıstığı","akbari","Uzun şekilli çeşit. Kalibre ve açık/kapalı tane oranı parti bazında teyit edilir."],["Ahmad Aghaei","ahmad-aghaei","Uzun görünümlü çeşit; boyut ve parti homojenliği numuneye göre değerlendirilir."],["Fandoghi","fandoghi","Yuvarlak taneli çeşit; farklı toptan ve gıda kullanım talepleri için."],["Antep fıstığı içi","pistachio-kernels","İç fıstık türü, renk ve kırık oranı kullanım amacına göre belirlenir."]]},
+ {key:"china",language:"zh",route:"/zh/markets/china/",title:"伊朗开心果批发供应商｜面向中国进口商 | Peste Online",description:"来自伊朗卡什马尔的开心果及开心果仁批发供应。提供阿克巴里、艾哈迈德阿盖伊、圆粒开心果、规格确认、样品协调和包装咨询。",intro:"Peste Online 面向中国进口商、坚果分销商和食品生产企业，提供伊朗开心果及果仁的批发询价与订单协调。每批产品的规格、可供数量和出口安排均需单独确认。",buyerTitle:"面向中国进口商与食品生产企业",buyerText:"请说明品种、粒度、开口率与闭口率、果仁颜色、碎仁比例、用途及包装要求。订单前可沟通样品和批次验收标准。",specsTitle:"询价时请提供",specs:["品种与目标粒度","开口率、闭口率或果仁规格","生果或盐焗产品要求","采购数量、包装和标签要求","目的港及进口文件要求"],processTitle:"样品、质量核验与订单准备",processText:"订单前可协商样品和书面规格。分选、包装及黄曲霉毒素实验室检测可按订单另行安排。检测证明仅对应实际检测的样品或批次。",complianceTitle:"进口合规与物流确认",complianceText:"交易前，买卖双方应核实中国现行食品进口、检验检疫、标签、海关、制裁及付款要求。目的港、运输路线和合法交易可行性须逐单确认，不应将未经核实的路线或许可视为已获批准。",contactTitle:"获取开心果批发报价",contactText:"请发送品种、数量、批次规格和目的港。产品供应情况及出口安排将在确认后回复。",cta:"通过 WhatsApp 发送询价",products:[["阿克巴里开心果","akbari","细长型品种；具体粒度和开口率按批次确认。"],["艾哈迈德阿盖伊开心果","ahmad-aghaei","外形细长；规格和批次均匀度以确认样品为准。"],["圆粒开心果","fandoghi","圆形颗粒，适用于不同批发和食品加工需求。"],["开心果仁","pistachio-kernels","果仁类型、颜色和碎仁比例根据买方用途协商。"]]},
+ {key:"india",language:"en",route:"/en/markets/india/",title:"Iranian Pistachio Supplier for India | Wholesale & Kernels",description:"Request wholesale Iranian pistachios and kernels for India from Peste Online in Kashmar. Discuss Akbari, Ahmad Aghaei, Fandoghi, grades, samples and packaging.",intro:"Peste Online works with buyers seeking wholesale Iranian pistachios and pistachio kernels for the Indian market. Importers, ingredient manufacturers and nut distributors can request product specifications, sample coordination and a quotation for a defined lot.",buyerTitle:"For Indian importers and food manufacturers",buyerText:"Share your intended application and required product details: variety, size grade, open-shell ratio, kernel colour, broken percentage, raw or salted format, packaging and target quantity. We can discuss a sample and written lot specification before an order is confirmed.",specsTitle:"Information to include in an RFQ",specs:["Variety and required size grade","Open-shell/closed-shell ratio or kernel grade","Raw or salted product preference","Quantity, packaging and private-label requirements","Destination port and applicable import documentation"],processTitle:"Samples, quality review and order preparation",processText:"A sample and written specification can be discussed before an order. Sorting, packaging and aflatoxin laboratory testing may be coordinated by agreement. Any laboratory certificate applies to the sample or lot actually tested.",complianceTitle:"Import requirements",complianceText:"Before contracting, the buyer and seller should verify current Indian food-import, plant-quarantine, labelling, customs, sanctions and payment requirements with the relevant authorities and qualified import partners. Product admissibility and shipment arrangements must be confirmed for the specific transaction.",contactTitle:"Request a wholesale quotation",contactText:"Send the variety, target quantity, grade requirements and destination port. Availability, specifications and lawful shipment options are confirmed separately.",cta:"Request a quotation on WhatsApp",products:[["Akbari pistachios","akbari","An elongated variety. Size grade and open/closed-shell ratios are confirmed for each lot."],["Ahmad Aghaei pistachios","ahmad-aghaei","An elongated Iranian variety; lot consistency is checked against the approved sample."],["Fandoghi pistachios","fandoghi","A rounder variety for different wholesale and food-industry requirements."],["Iranian pistachio kernels","pistachio-kernels","Kernel type, colour grade and broken percentage should match the buyer's application."]]},
+ {key:"europe",language:"en",route:"/en/markets/europe/",title:"Iranian Pistachio Supplier for European Buyers | Peste Online",description:"Wholesale Iranian pistachios and kernels for European importers and food manufacturers. Request grades, lot specifications, samples, packaging and export feasibility.",intro:"Peste Online supports enquiries from European importers, ingredient suppliers and food manufacturers looking for Iranian pistachios and pistachio kernels. Each enquiry is assessed against the buyer's product specification, destination country and applicable trade requirements.",buyerTitle:"For European importers and food-industry buyers",buyerText:"Define the variety, size grade, open-shell ratio, kernel colour, broken percentage, intended application and packaging format. A sample and lot specification can be discussed before any order is accepted.",specsTitle:"What to include in a wholesale enquiry",specs:["Variety and size grade","Open-shell/closed-shell ratio or kernel specification","Raw or salted format","Quantity, packaging and private-label needs","Destination country and required food-safety documentation"],processTitle:"Samples, testing and shipment preparation",processText:"Samples and written specifications can be agreed before an order. Sorting, packaging and aflatoxin testing may be coordinated by agreement; a laboratory certificate applies only to the sample or lot tested.",complianceTitle:"Destination-market compliance",complianceText:"EU and UK requirements are not identical. Buyers must confirm current food-safety, pesticide-residue, aflatoxin, traceability, labelling, customs, sanctions and payment rules for the destination country before contracting. Export feasibility and logistics are checked for each transaction; no blanket compliance or shipment guarantee is implied.",contactTitle:"Discuss a wholesale order",contactText:"Send your variety, target quantity, grade specification and destination country. We will review the request and confirm what can be offered for the specific lot.",cta:"Request a quotation on WhatsApp",products:[["Akbari pistachios","akbari","Elongated nuts; size and open/closed-shell ratios are confirmed for each lot."],["Ahmad Aghaei pistachios","ahmad-aghaei","Elongated variety; lot uniformity is checked against the approved sample."],["Fandoghi pistachios","fandoghi","Rounder variety for wholesale and ingredient applications."],["Pistachio kernels","pistachio-kernels","Kernel type, colour, size and breakage are matched to the buyer's use."]]}
+];
+for (const market of marketPages) {
+ const base = market.language==="ru" ? "/ru" : market.language==="zh" ? "/zh" : market.language==="en" ? "/en" : "";
+ const catalog = market.language==="ru" || market.language==="zh" ? `/${market.language}/shop/` : "/en/shop/";
+ const dir = market.language==="zh" || market.language==="en" ? "ltr" : "ltr";
+ const cards = market.products.map(([name,slug,detail])=>`<article><h3>${escapeHtml(name)}</h3><p>${escapeHtml(detail)}</p><a href="${catalog}${slug}/">${escapeHtml(name)} — ${market.language==="ru"?"Каталог":market.language==="zh"?"产品目录":market.language==="en"?"Product details":"Ürün detayları"}</a></article>`).join("");
+ const bullets = market.specs.map((item)=>`<li>${escapeHtml(item)}</li>`).join("");
+ const homeLabel = market.language==="ru"?"Главная":market.language==="zh"?"首页":market.language==="tr"?"Ana sayfa":"Home";
+ const contactLabel = market.language==="ru"?"Контакты":market.language==="zh"?"联系我们":market.language==="tr"?"İletişim":"Contact";
+ const body = `<main lang="${market.language}" dir="${dir}"><nav><a href="${base||"/"}">${homeLabel}</a> · <a href="${catalog}">${market.language==="ru"?"Каталог продукции":market.language==="zh"?"产品目录":market.language==="tr"?"Ürün kataloğu":"Product catalogue"}</a></nav><header><p>PESTE ONLINE · IRANIAN PISTACHIO WHOLESALE</p><h1>${escapeHtml(market.title)}</h1><p>${escapeHtml(market.intro)}</p></header><section><h2>${escapeHtml(market.buyerTitle)}</h2><p>${escapeHtml(market.buyerText)}</p></section><section><h2>${market.language==="ru"?"Ассортимент иранских фисташек":market.language==="zh"?"伊朗开心果产品":market.language==="tr"?"İran Antep fıstığı çeşitleri":"Iranian pistachio varieties and kernels"}</h2><div>${cards}</div></section><section><h2>${escapeHtml(market.specsTitle)}</h2><ul>${bullets}</ul></section><section><h2>${escapeHtml(market.processTitle)}</h2><p>${escapeHtml(market.processText)}</p></section><section><h2>${escapeHtml(market.complianceTitle)}</h2><p>${escapeHtml(market.complianceText)}</p></section><section><h2>${escapeHtml(market.contactTitle)}</h2><p>${escapeHtml(market.contactText)}</p><p><a href="https://wa.me/989300299373?text=${encodeURIComponent("Hello, I am interested in wholesale Iranian pistachios for this market. Please share available varieties, specifications and sample options.")}">${market.language==="ru"?"Отправить запрос в WhatsApp":market.language==="zh"?"通过 WhatsApp 发送询价":market.language==="tr"?"WhatsApp üzerinden talep gönderin":"Request a quotation on WhatsApp"}</a> · <a href="mailto:saeedpourali128@gmail.com">saeedpourali128@gmail.com</a></p></section><footer>PESTE ONLINE · Kashmar, Iran</footer></main>`;
+ const schema={"@context":"https://schema.org","@type":"WebPage","name":market.title,"description":market.description,"url":absolute(market.route),"inLanguage":market.language,"isPartOf":{"@type":"WebSite","name":"Peste Online","url":SITE_URL}};
+ generated.push(await writeRoute(baseHtml,market.route,{title:market.title,description:market.description,language:market.language,canonical:absolute(market.route),body,image:firstCatalogImage,structuredData:schema,alternates:"",data:{type:"market",market:market.key},preserveSnapshot:false}));
+}
+
+const articles = await getArticles();
+for (const article of articles) {
+ const slug = String(article.slug || "").trim();
+ if (!slug || article.is_indexable === false) continue;
+ const route = `/articles/${encodeURIComponent(slug)}/`;
+ const language = slug.startsWith("en-") ? "en" : "fa";
+ const isEnglish = language === "en";
+ const title = article.meta_title || `${article.title} | Peste Online`;
+ const description = String(article.meta_description || article.excerpt || article.title || "").slice(0, 300);
+ const content = String(article.content || article.excerpt || "");
+ const paragraphs = content.split(/\n\s*\n/u).filter(Boolean);
+ const image = article.cover_image || firstCatalogImage;
+ const canonical = (() => {
+  if (!article.canonical_url) return absolute(route);
+  try {
+   const candidate = new URL(article.canonical_url);
+   if (candidate.hostname === "pesteonline.com" || candidate.hostname === "www.pesteonline.com") return absolute(candidate.pathname);
+   return article.canonical_url;
+  } catch { return article.canonical_url; }
+ })();
+ const body = `<main lang="${language}" dir="${isEnglish ? "ltr" : "rtl"}"><nav><a href="${isEnglish ? "/en/" : "/"}">${isEnglish ? "Home" : "صفحه اصلی"}</a> · <a href="${isEnglish ? "/en/" : "/news/"}">${isEnglish ? "Pistachio articles" : "اخبار و مقالات"}</a> · <span>${escapeHtml(article.title)}</span></nav><header><p>PESTE ONLINE · KNOWLEDGE & MARKET UPDATES</p><h1>${escapeHtml(article.title)}</h1><p>${escapeHtml(article.excerpt || description)}</p></header>${image ? `<img src="${escapeHtml(optimizedImage(image))}" alt="${escapeHtml(article.title)}" width="1200" height="800" fetchpriority="high" decoding="async">` : ""}<article><h2>${escapeHtml(article.title)}</h2>${paragraphs.map((paragraph) => `<p>${escapeHtml(paragraph)}</p>`).join("")}</article><footer><a href="https://wa.me/989300299373">${isEnglish ? "Contact us for a wholesale inquiry" : "برای استعلام عمده با ما تماس بگیرید"}</a></footer></main>`;
+ const schema = {"@context":"https://schema.org","@graph":[{"@type":article.content_type === "news" ? "NewsArticle" : "Article","headline":article.title,"description":description,"image":image ? [image] : undefined,"datePublished":article.published_at || undefined,"author":{"@type":"Organization","name":article.author || "Peste Online Editorial"},"publisher":{"@type":"Organization","name":"Peste Online","url":SITE_URL},"mainEntityOfPage":canonical,"url":canonical,"inLanguage":language},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"صفحه اصلی","item":absolute("/")},{"@type":"ListItem","position":2,"name":"اخبار و مقالات","item":absolute("/news/")},{"@type":"ListItem","position":3,"name":article.title,"item":canonical}]}]};
+ generated.push(await writeRoute(baseHtml,route,{title,description,language,canonical,body,image,structuredData:schema,alternates:"",data:{type:"article",slug},preserveSnapshot:true}));
+}
+await fs.rm(path.join(OUTPUT,".vite"),{recursive:true,force:true});
+console.log(`SEO prerender: ${generated.length} route snapshots generated for ${products.length} active products across ${languages.length} languages.`);

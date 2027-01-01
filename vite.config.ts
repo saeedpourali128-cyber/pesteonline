@@ -74,6 +74,7 @@ export default defineConfig({
   build: {
     sourcemap: false,
     outDir: 'out',
+    manifest: true,
   },
   resolve: {
     alias: {

@@ -1,7 +1,11 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, useParams } from "react-router-dom";
+import { catalogPath, productImage } from "@/lib/catalogLocale";
+import { supabase } from "@/lib/supabase";
+import { optimizedImageUrl, optimizedImageSrcSet } from "@/lib/optimizedImage";
 
 type Language = "en" | "ar" | "ru" | "zh";
+const SITE_URL = "https://www.pesteonline.com";
 type Product = { slug: string; names: Record<Language, string>; short: Record<Language, string>; description: Record<Language, string> };
 
 const languages: { code: Language; label: string }[] = [
@@ -10,7 +14,7 @@ const languages: { code: Language; label: string }[] = [
 ];
 
 const copy: Record<Language, {
-  navProducts: string; navAbout: string; navQuality: string; navContact: string;
+  navProducts: string; navCatalog: string; navAbout: string; navQuality: string; navContact: string;
   eyebrow: string; title: string; subtitle: string; explore: string; inquire: string;
   productsTitle: string; productsIntro: string; details: string; aboutTitle: string;
   aboutText: string; qualityTitle: string; qualityText: string; processTitle: string;
@@ -19,7 +23,7 @@ const copy: Record<Language, {
   submit: string; whatsapp: string; footer: string; back: string; notFound: string;
 }> = {
   en: {
-    navProducts: "Products", navAbout: "About us", navQuality: "Quality & process", navContact: "Contact",
+    navProducts: "Products", navCatalog: "Full catalog", navAbout: "About us", navQuality: "Quality & process", navContact: "Contact",
     eyebrow: "IRANIAN PISTACHIO SUPPLIER", title: "Iranian Pistachios for Global Markets",
     subtitle: "Explore Iranian pistachio varieties and contact our team for product specifications, availability and export quotations.",
     explore: "Explore products", inquire: "Request a quotation", productsTitle: "Our pistachio products",
@@ -29,13 +33,13 @@ const copy: Record<Language, {
     qualityTitle: "Quality and specifications", qualityText: "Product specifications can be discussed according to variety, size, open-shell ratio, defects, kernel characteristics and the buyer's destination-market requirements. Inspection and laboratory testing can be coordinated when agreed for an order.",
     processTitle: "Sourcing and preparation", processText: "We work with pistachio supply from Iran and coordinate product selection, sorting and preparation according to the agreed specification and order volume.",
     packagingTitle: "Packaging and shipment", packagingText: "Packaging format, net weight, labeling and shipment terms are confirmed with the buyer before the order is finalized.",
-    contactTitle: "Discuss your requirements", contactText: "Share the product, target quantity and destination. Our team will follow up through WhatsApp.",
+    contactTitle: "Discuss your requirements", contactText: "Our sourcing and warehouse base is in Kashmar, Iran. Share the product, target quantity and destination, and our team will follow up through WhatsApp.",
     name: "Your name", company: "Company (optional)", quantity: "Target quantity", message: "Product details or destination",
     submit: "Send inquiry on WhatsApp", whatsapp: "Chat on WhatsApp", footer: "Iranian pistachio products • Direct business inquiries",
     back: "All products", notFound: "Product not found",
   },
   ar: {
-    navProducts: "المنتجات", navAbout: "من نحن", navQuality: "الجودة والتجهيز", navContact: "اتصل بنا",
+    navProducts: "المنتجات", navCatalog: "الكتالوج الكامل", navAbout: "من نحن", navQuality: "الجودة والتجهيز", navContact: "اتصل بنا",
     eyebrow: "مورد فستق إيراني", title: "الفستق الإيراني للأسواق العالمية",
     subtitle: "اكتشف أصناف الفستق الإيراني وتواصل معنا للحصول على المواصفات والتوفر وعروض التصدير.",
     explore: "استكشف المنتجات", inquire: "طلب عرض سعر", productsTitle: "منتجات الفستق لدينا",
@@ -45,13 +49,13 @@ const copy: Record<Language, {
     qualityTitle: "الجودة والمواصفات", qualityText: "يمكن تحديد المواصفات حسب الصنف والحجم ونسبة التفتح والعيوب وخصائص اللب ومتطلبات سوق الوجهة. ويمكن تنسيق الفحص والاختبارات المخبرية عند الاتفاق على الطلب.",
     processTitle: "التوريد والتجهيز", processText: "نعمل مع مصادر توريد الفستق في إيران وننسق اختيار المنتج وفرزه وتجهيزه وفق المواصفات المتفق عليها وحجم الطلب.",
     packagingTitle: "التعبئة والشحن", packagingText: "يتم تأكيد نوع التعبئة والوزن الصافي والملصقات وشروط الشحن مع المشتري قبل إتمام الطلب.",
-    contactTitle: "ناقش متطلباتك معنا", contactText: "أرسل نوع المنتج والكمية المطلوبة وبلد الوجهة، وسيتواصل معك فريقنا عبر واتساب.",
+    contactTitle: "ناقش متطلباتك معنا", contactText: "يقع مقر التوريد والمستودع في كاشمر، إيران. أرسل نوع المنتج والكمية المطلوبة وبلد الوجهة، وسيتواصل معك فريقنا عبر واتساب.",
     name: "الاسم", company: "الشركة (اختياري)", quantity: "الكمية المطلوبة", message: "تفاصيل المنتج أو الوجهة",
     submit: "إرسال الطلب عبر واتساب", whatsapp: "تواصل عبر واتساب", footer: "منتجات الفستق الإيراني • استفسارات تجارية مباشرة",
     back: "جميع المنتجات", notFound: "المنتج غير موجود",
   },
   ru: {
-    navProducts: "Продукция", navAbout: "О компании", navQuality: "Качество и подготовка", navContact: "Контакты",
+    navProducts: "Продукция", navCatalog: "Полный каталог", navAbout: "О компании", navQuality: "Качество и подготовка", navContact: "Контакты",
     eyebrow: "ПОСТАВЩИК ИРАНСКИХ ФИСТАШЕК", title: "Иранские фисташки для мировых рынков",
     subtitle: "Ознакомьтесь с сортами иранских фисташек и свяжитесь с нами для получения характеристик, информации о наличии и экспортного предложения.",
     explore: "Наша продукция", inquire: "Запросить цену", productsTitle: "Ассортимент фисташек",
@@ -61,13 +65,13 @@ const copy: Record<Language, {
     qualityTitle: "Качество и спецификации", qualityText: "Параметры согласуются с учетом сорта, калибра, доли раскрытых орехов, дефектов, характеристик ядра и требований рынка назначения. Инспекцию и лабораторные испытания можно согласовать отдельно для заказа.",
     processTitle: "Закупка и подготовка", processText: "Мы работаем с поставками фисташек из Ирана и координируем подбор, сортировку и подготовку продукции согласно согласованной спецификации и объему заказа.",
     packagingTitle: "Упаковка и доставка", packagingText: "Тип упаковки, вес нетто, маркировка и условия отгрузки согласовываются с покупателем до подтверждения заказа.",
-    contactTitle: "Обсудим ваши требования", contactText: "Укажите продукт, необходимое количество и страну назначения. Наша команда свяжется с вами через WhatsApp.",
+    contactTitle: "Обсудим ваши требования", contactText: "База закупки и склад находятся в Кашмаре, Иран. Укажите продукт, необходимое количество и страну назначения. Наша команда свяжется с вами через WhatsApp.",
     name: "Ваше имя", company: "Компания (необязательно)", quantity: "Необходимое количество", message: "Детали продукта или страна назначения",
     submit: "Отправить запрос в WhatsApp", whatsapp: "Написать в WhatsApp", footer: "Иранские фисташки • Прямые деловые запросы",
     back: "Вся продукция", notFound: "Продукт не найден",
   },
   zh: {
-    navProducts: "产品", navAbout: "关于我们", navQuality: "质量与加工", navContact: "联系我们",
+    navProducts: "产品", navCatalog: "完整目录", navAbout: "关于我们", navQuality: "质量与加工", navContact: "联系我们",
     eyebrow: "伊朗开心果供应商", title: "面向全球市场的伊朗开心果",
     subtitle: "了解伊朗开心果品种，并联系我们获取产品规格、库存信息和出口报价。",
     explore: "浏览产品", inquire: "询价", productsTitle: "开心果产品",
@@ -77,7 +81,7 @@ const copy: Record<Language, {
     qualityTitle: "质量与规格", qualityText: "产品规格可根据品种、粒度、开口率、缺陷、果仁特性及目的市场要求协商。订单确认后，可按约定协调检验和实验室检测。",
     processTitle: "采购与加工准备", processText: "我们对接伊朗开心果供应资源，并根据双方确认的规格和订单数量协调选货、分级与加工准备。",
     packagingTitle: "包装与运输", packagingText: "订单确认前，与买方确认包装方式、净重、标签和运输条款。",
-    contactTitle: "沟通您的采购需求", contactText: "请提供产品、目标数量和目的地，我们的团队将通过 WhatsApp 与您联系。",
+    contactTitle: "沟通您的采购需求", contactText: "我们的采购与仓储基地位于伊朗卡什马尔。请提供产品、目标数量和目的地，我们的团队将通过 WhatsApp 与您联系。",
     name: "姓名", company: "公司（选填）", quantity: "采购数量", message: "产品要求或目的地",
     submit: "通过 WhatsApp 发送询价", whatsapp: "WhatsApp 联系", footer: "伊朗开心果产品 • 商务直接咨询",
     back: "全部产品", notFound: "未找到该产品",
@@ -85,12 +89,12 @@ const copy: Record<Language, {
 };
 
 const products: Product[] = [
-  { slug: "akbari", names: { en: "Akbari Pistachios", ar: "فستق أكبري", ru: "Фисташки Акбари", zh: "阿克巴里开心果" }, short: { en: "Long, large-sized pistachios", ar: "حبات طويلة وكبيرة الحجم", ru: "Удлинённые крупные орехи", zh: "长形大颗粒开心果" }, description: { en: "A distinctive elongated Iranian variety. Share your required size, open-shell ratio and quality parameters for a tailored quotation.", ar: "صنف إيراني مميز ذو شكل طويل. أرسل الحجم ونسبة التفتح ومعايير الجودة المطلوبة للحصول على عرض مناسب.", ru: "Характерный удлинённый иранский сорт. Укажите калибр, долю раскрытых орехов и параметры качества для расчёта предложения.", zh: "具有代表性的长形伊朗品种。请告知所需粒度、开口率和质量指标，以便提供报价。" } },
+  { slug: "akbari", names: { en: "Akbari Pistachios", ar: "فستق أكبري", ru: "Фисташки Акбари", zh: "阿克巴里开心果" }, short: { en: "Long, large-sized pistachios", ar: "حبات طويلة وكبيرة الحجم", ru: "Удлинённые крупные орехи", zh: "长形大颗粒开心果" }, description: { en: "A distinctive elongated Iranian variety, available raw or roasted and salted. Specify the target size, open-shell ratio and closed-shell ratio for a tailored quotation.", ar: "صنف إيراني مميز ذو شكل طويل، متاح نيئاً أو محمصاً ومملحاً. أرسل الحجم ونسبة الحبات المفتوحة والمغلقة للحصول على عرض مناسب.", ru: "Характерный удлинённый иранский сорт, доступный в сыром, обжаренном и соленом виде. Укажите калибр, долю раскрытых и закрытых орехов для расчёта предложения.", zh: "具有代表性的长形伊朗品种，可提供生果或烘烤盐焗产品。请告知所需粒度、开口率和闭口率，以便提供报价。" } },
   { slug: "ahmad-aghaei", names: { en: "Ahmad Aghaei Pistachios", ar: "فستق أحمد آقايي", ru: "Фисташки Ахмад-Акаи", zh: "艾哈迈德阿盖伊开心果" }, short: { en: "Attractive appearance and versatile use", ar: "مظهر جذاب واستخدامات متعددة", ru: "Привлекательный вид и широкое применение", zh: "外观美观，用途广泛" }, description: { en: "A popular Iranian variety known for its attractive appearance. Final specifications are agreed according to the buyer's needs.", ar: "صنف إيراني معروف بمظهره الجذاب. يتم الاتفاق على المواصفات النهائية وفق احتياجات المشتري.", ru: "Популярный иранский сорт с привлекательным внешним видом. Итоговые характеристики согласуются с покупателем.", zh: "外观具有吸引力的伊朗常见品种，最终规格根据买方需求协商确定。" } },
   { slug: "fandoghi", names: { en: "Fandoghi Pistachios", ar: "فستق فندقي", ru: "Фисташки Фандоги", zh: "圆粒开心果" }, short: { en: "Round-shaped and versatile", ar: "شكل دائري واستخدامات متنوعة", ru: "Округлая форма и универсальность", zh: "圆形颗粒，适用范围广" }, description: { en: "A round Iranian pistachio variety suitable for different food applications and market requirements.", ar: "صنف إيراني مستدير يناسب تطبيقات غذائية ومتطلبات أسواق مختلفة.", ru: "Округлый иранский сорт для различных пищевых применений и требований рынков.", zh: "圆形伊朗开心果品种，可满足不同食品应用和市场需求。" } },
   { slug: "kaleh-ghouchi", names: { en: "Kaleh Ghouchi Pistachios", ar: "فستق کله قوچي", ru: "Фисташки Калле-Гучи", zh: "卡莱古奇开心果" }, short: { en: "Large, rounded kernels", ar: "حبات كبيرة ومستديرة", ru: "Крупные округлые орехи", zh: "大颗粒圆形开心果" }, description: { en: "A large, rounded Iranian variety. Contact us with your target size and quality specification.", ar: "صنف إيراني كبير ومستدير. تواصل معنا مع الحجم والمواصفات المطلوبة.", ru: "Крупный округлый иранский сорт. Свяжитесь с нами, указав нужный калибр и спецификацию.", zh: "大颗粒圆形伊朗品种。欢迎告知目标粒度和质量规格。" } },
   { slug: "badami", names: { en: "Badami Pistachios", ar: "فستق بادامي", ru: "Фисташки Бадами", zh: "巴达米开心果" }, short: { en: "Slim shape for varied applications", ar: "شكل نحيف لاستخدامات متنوعة", ru: "Удлинённая форма для разных задач", zh: "细长形状，适合多种用途" }, description: { en: "An Iranian variety with a slimmer shape, offered according to agreed crop, size and quality parameters.", ar: "صنف إيراني ذو شكل أنحف، ويتم توفيره وفق الموسم والحجم ومعايير الجودة المتفق عليها.", ru: "Иранский сорт более вытянутой формы; параметры урожая, калибра и качества согласуются отдельно.", zh: "果形较细长的伊朗品种，可根据约定的产季、粒度和质量指标供应。" } },
-  { slug: "pistachio-kernels", names: { en: "Pistachio Kernels", ar: "لب الفستق", ru: "Ядра фисташек", zh: "开心果仁" }, short: { en: "Kernels for food manufacturing", ar: "لب للاستخدام في الصناعات الغذائية", ru: "Ядра для пищевого производства", zh: "适用于食品加工的开心果仁" }, description: { en: "Pistachio kernels for food manufacturing and ingredient applications. Discuss color, size, processing and packaging requirements with our team.", ar: "لب الفستق للصناعات الغذائية ومكونات المنتجات. ناقش اللون والحجم والتجهيز والتعبئة مع فريقنا.", ru: "Ядра фисташек для пищевого производства и ингредиентов. Обсудите цвет, размер, обработку и упаковку с нашей командой.", zh: "适用于食品制造和配料应用的开心果仁。可与我们沟通颜色、规格、加工和包装要求。" } },
+  { slug: "pistachio-kernels", names: { en: "Pistachio Kernels", ar: "لب الفستق", ru: "Ядра фисташек", zh: "开心果仁" }, short: { en: "Kernels for food manufacturing", ar: "لب للاستخدام في الصناعات الغذائية", ru: "Ядра для пищевого производства", zh: "适用于食品加工的开心果仁" }, description: { en: "Iranian kernels are available as hand-cracked, machine-cracked, Gandomi, split and Kalak (green) grades. Different color grades from green to yellow can be supplied according to the buyer's specification.", ar: "يتوفر لب الفستق بأنواع المكسر يدوياً والمكسر آلياً وغندمي والمقسم وكالاك (اللب الأخضر)، مع درجات لونية مختلفة من الأخضر إلى الأصفر حسب طلب المشتري.", ru: "Ядра доступны в вариантах ручного и машинного раскалывания, Gandomi, половинки и Kalak (зеленое ядро), в разных цветовых категориях от зеленого до желтого.", zh: "开心果仁可提供手工开壳仁、机器开壳仁、Gandomi、半仁和 Kalak（绿色果仁），并可按买方要求提供从绿色到黄色的不同颜色等级。" } },
 ];
 
 const WHATSAPP_NUMBER = "989300299373";
@@ -104,6 +108,22 @@ export default function ExportLandingPage({ language }: { language: Language }) 
   const [company, setCompany] = useState("");
   const [quantity, setQuantity] = useState("");
   const [message, setMessage] = useState("");
+  const [catalogImages, setCatalogImages] = useState<Record<string, string>>({});
+  const [catalogHeroImage, setCatalogHeroImage] = useState(productImage("akbari"));
+  // Use active catalog product images with optimized local fallbacks.
+
+  useEffect(() => {
+    let active = true;
+    void supabase.from("shop_products").select("slug,category,cover_image,gallery_urls").eq("is_active", true).order("sort_order", { ascending: true })
+      .then(({ data, error }) => {
+        if (!active || error || !data?.length) return;
+        const images: Record<string, string> = {};
+        data.forEach((item) => { images[item.slug] = item.cover_image || item.gallery_urls?.[0] || productImage(item.category); });
+        setCatalogImages(images);
+        setCatalogHeroImage(images.akbari || images.fandoghi || productImage("akbari"));
+      });
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => {
     const title = product ? product.names[language] + " | Peste Online" : t.title + " | Peste Online";
@@ -118,24 +138,28 @@ export default function ExportLandingPage({ language }: { language: Language }) 
       document.head.appendChild(meta);
     }
     meta.setAttribute("content", description);
-    const canonicalPath = product ? `/${language}/products/${product.slug}` : `/${language}`;
+    const canonicalPath = product ? catalogPath(language, product.slug) : `/${language}/`;
     let canonical = document.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
     if (!canonical) {
       canonical = document.createElement("link");
       canonical.rel = "canonical";
       document.head.appendChild(canonical);
     }
-    canonical.href = `${window.location.origin}${canonicalPath}`;
+    canonical.href = `${SITE_URL}${canonicalPath}`;
     const alternates = document.querySelectorAll('link[data-export-hreflang="true"]');
     alternates.forEach((item) => item.remove());
-    languages.forEach(({ code }) => {
+    [{ code: "fa" as const }, ...languages].forEach(({ code }) => {
       const link = document.createElement("link");
       link.rel = "alternate";
       link.hreflang = code;
-      link.href = `${window.location.origin}${product ? `/${code}/products/${product.slug}` : `/${code}`}`;
+      link.href = `${SITE_URL}${product ? catalogPath(code, product.slug) : code === "fa" ? "/" : `/${code}/`}`;
       link.dataset.exportHreflang = "true";
       document.head.appendChild(link);
     });
+    const xDefault = document.createElement("link");
+    xDefault.rel = "alternate"; xDefault.hreflang = "x-default";
+    xDefault.href = `${SITE_URL}${product ? catalogPath("en", product.slug) : "/en/"}`;
+    xDefault.dataset.exportHreflang = "true"; document.head.appendChild(xDefault);
     return () => {
       document.documentElement.lang = "fa";
       document.documentElement.dir = "rtl";
@@ -153,6 +177,13 @@ export default function ExportLandingPage({ language }: { language: Language }) 
       `Quantity: ${quantity || "-"}`,
       `Details: ${message || "-"}`,
     ];
+    const analyticsWindow = window as Window & { gtag?: (...args: unknown[]) => void; dataLayer?: unknown[] };
+    const eventParams = { cta_type: "export-inquiry-form", page_path: window.location.pathname, page_title: document.title, language, product: product?.slug || "general" };
+    if (typeof analyticsWindow.gtag === "function") analyticsWindow.gtag("event", "whatsapp_click", eventParams);
+    else {
+      analyticsWindow.dataLayer = analyticsWindow.dataLayer || [];
+      analyticsWindow.dataLayer.push(["event", "whatsapp_click", eventParams]);
+    }
     window.location.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join("\n"))}`;
   }
 
@@ -168,26 +199,28 @@ export default function ExportLandingPage({ language }: { language: Language }) 
           <Link to={`/${language}`} className="text-xl font-black tracking-tight text-foreground-950">Peste<span className="text-primary-700">Online</span></Link>
           <nav className="flex flex-wrap items-center gap-4 text-sm font-semibold text-foreground-600">
             <a href={product ? `/${language}#products` : "#products"}>{t.navProducts}</a>
+            <Link to={catalogPath(language)}>{t.navCatalog}</Link>
             <a href={product ? `/${language}#about` : "#about"}>{t.navAbout}</a>
             <a href={product ? `/${language}#quality` : "#quality"}>{t.navQuality}</a>
             <a href={product ? `/${language}#contact` : "#contact"}>{t.navContact}</a>
           </nav>
           <div className="flex flex-wrap gap-1" aria-label="Language">
-            {languages.map((item) => <Link key={item.code} to={product ? `/${item.code}/products/${product.slug}` : `/${item.code}`} className={`rounded-full px-2.5 py-1 text-xs ${item.code === language ? "bg-primary-700 text-white" : "bg-background-100 text-foreground-700"}`}>{item.label}</Link>)}
+            {languages.map((item) => <Link key={item.code} to={product ? catalogPath(item.code, product.slug) : `/${item.code}`} className={`rounded-full px-2.5 py-1 text-xs ${item.code === language ? "bg-primary-700 text-white" : "bg-background-100 text-foreground-700"}`}>{item.label}</Link>)}
           </div>
         </div>
       </header>
 
       {!product ? (
         <>
-          <section className="relative overflow-hidden bg-foreground-950 px-4 py-20 text-white md:py-28">
-            <div className="absolute inset-0 bg-gradient-to-br from-primary-900/80 via-foreground-950 to-foreground-900" />
+          <section className="relative isolate min-h-[440px] overflow-hidden bg-foreground-950 px-4 py-20 text-white md:min-h-[560px] md:py-28">
+            <div className="absolute inset-0"><img src={optimizedImageUrl(catalogHeroImage)} srcSet={optimizedImageSrcSet(catalogHeroImage)} sizes="100vw" width="1600" height="900" alt="Iranian pistachios" fetchPriority="high" decoding="async" className="h-full w-full object-cover" /><div className="absolute inset-0 bg-gradient-to-r from-foreground-950/95 via-foreground-950/75 to-foreground-950/25" /></div>
             <div className="relative mx-auto max-w-7xl">
               <p className="mb-4 text-xs font-bold tracking-[0.2em] text-accent-400">{t.eyebrow}</p>
               <h1 className="max-w-4xl text-4xl font-black leading-tight md:text-6xl">{t.title}</h1>
               <p className="mt-6 max-w-2xl text-base leading-8 text-white/75 md:text-lg">{t.subtitle}</p>
               <div className="mt-8 flex flex-wrap gap-3">
                 <a href="#products" className="rounded-full bg-accent-500 px-6 py-3 font-bold text-foreground-950">{t.explore}</a>
+                <Link to={catalogPath(language)} className="rounded-full border border-white/60 bg-white/10 px-6 py-3 font-bold text-white backdrop-blur">{t.navCatalog}</Link>
                 <a href="#contact" className="rounded-full border border-white/30 px-6 py-3 font-bold text-white">{t.inquire}</a>
               </div>
             </div>
@@ -196,11 +229,11 @@ export default function ExportLandingPage({ language }: { language: Language }) 
             <h2 className="text-3xl font-black text-foreground-950">{t.productsTitle}</h2>
             <p className="mt-3 text-sm leading-7 text-foreground-500">{t.productsIntro}</p>
             <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {products.map((item) => <article key={item.slug} className={sectionClass}>
-                <span className="mb-5 flex h-11 w-11 items-center justify-center rounded-xl bg-primary-50 text-primary-700"><i className="ri-seedling-line text-2xl" aria-hidden="true" /></span>
-                <h3 className="text-lg font-bold">{item.names[language]}</h3>
-                <p className="mt-2 text-sm leading-7 text-foreground-500">{item.short[language]}</p>
-                <Link to={`/${language}/products/${item.slug}`} className="mt-5 inline-flex items-center gap-2 font-bold text-primary-700">{t.details} <span aria-hidden="true">→</span></Link>
+              {products.map((item, index) => <article key={item.slug} className="overflow-hidden rounded-2xl border border-background-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
+                <Link to={catalogPath(language, item.slug)} className="group block">
+                  <div className="aspect-[4/3] overflow-hidden bg-background-100"><img src={optimizedImageUrl(catalogImages[item.slug] || productImage(item.slug))} srcSet={optimizedImageSrcSet(catalogImages[item.slug] || productImage(item.slug))} sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" width="640" height="480" alt={item.names[language]} loading={index < 3 ? "eager" : "lazy"} fetchPriority={index < 3 ? "high" : "auto"} decoding="async" className="h-full w-full object-cover transition duration-700 group-hover:scale-105" /></div>
+                  <div className="p-6"><h3 className="text-lg font-bold">{item.names[language]}</h3><p className="mt-2 text-sm leading-7 text-foreground-500">{item.short[language]}</p><span className="mt-5 inline-flex items-center gap-2 font-bold text-primary-700">{t.details} <span aria-hidden="true">→</span></span></div>
+                </Link>
               </article>)}
             </div>
           </section>
@@ -226,7 +259,7 @@ export default function ExportLandingPage({ language }: { language: Language }) 
 
       <section id="contact" className="mx-auto max-w-7xl scroll-mt-20 px-4 py-12 md:px-6 md:py-16">
         <div className="grid overflow-hidden rounded-3xl bg-foreground-950 text-white md:grid-cols-2">
-          <div className="p-7 md:p-12"><p className="text-xs font-bold tracking-widest text-accent-400">PESTE ONLINE</p><h2 className="mt-4 text-3xl font-black">{t.contactTitle}</h2><p className="mt-4 text-sm leading-8 text-white/70">{t.contactText}</p><a href={`https://wa.me/${WHATSAPP_NUMBER}`} target="_blank" rel="noopener noreferrer" className="mt-8 inline-flex rounded-full bg-primary-500 px-6 py-3 font-bold text-white">{t.whatsapp}</a></div>
+          <div className="p-7 md:p-12"><p className="text-xs font-bold tracking-widest text-accent-400">PESTE ONLINE</p><h2 className="mt-4 text-3xl font-black">{t.contactTitle}</h2><p className="mt-4 text-sm leading-8 text-white/70">{t.contactText}</p><a data-cta-type="export-contact" href={`https://wa.me/${WHATSAPP_NUMBER}`} target="_blank" rel="noopener noreferrer" className="mt-8 inline-flex rounded-full bg-primary-500 px-6 py-3 font-bold text-white">{t.whatsapp}</a></div>
           <form onSubmit={submitInquiry} className="space-y-3 bg-white p-7 text-foreground-900 md:p-10">
             <input required value={name} onChange={(e) => setName(e.target.value)} placeholder={t.name} aria-label={t.name} className="w-full rounded-xl border border-background-300 px-4 py-3 text-sm outline-none focus:border-primary-500" />
             <input value={company} onChange={(e) => setCompany(e.target.value)} placeholder={t.company} aria-label={t.company} className="w-full rounded-xl border border-background-300 px-4 py-3 text-sm outline-none focus:border-primary-500" />

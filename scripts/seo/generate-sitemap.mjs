@@ -9,19 +9,16 @@ const rootDirectory = process.cwd();
 const outputPath = path.join(rootDirectory, "public", "sitemap.xml");
 
 const staticPaths = [
-  "/",
-  "/shop",
-  "/en",
-  "/ar",
-  "/ru",
-  "/zh",
-  "/akbari",
-  "/ahmad-aghaei",
-  "/fandoghi",
-  "/kaleh-ghouchi",
-  "/badami",
-  "/kernel",
-  "/news",
+  "/", "/shop", "/news",
+  "/about", "/quality", "/sourcing", "/export-services", "/contact",
+  "/en", "/ar", "/ru", "/zh",
+  "/ru/markets/russia", "/markets/turkey", "/zh/markets/china", "/en/markets/india", "/en/markets/europe",
+  "/en/shop", "/ar/shop", "/ru/shop", "/zh/shop",
+  "/en/about", "/ar/about", "/ru/about", "/zh/about",
+  "/en/quality", "/ar/quality", "/ru/quality", "/zh/quality",
+  "/en/sourcing", "/ar/sourcing", "/ru/sourcing", "/zh/sourcing",
+  "/en/export-services", "/ar/export-services", "/ru/export-services", "/zh/export-services",
+  "/en/contact", "/ar/contact", "/ru/contact", "/zh/contact"
 ];
 
 const builtInArticleFiles = [
@@ -31,7 +28,7 @@ const builtInArticleFiles = [
 function normalizePath(value) {
   if (!value || value === "/") return "/";
 
-  return `/${value.replace(/^\/+|\/+$/gu, "")}`;
+  return `/${value.replace(/^\/+|\/+$/gu, "")}/`;
 }
 
 function escapeXml(value) {
@@ -46,6 +43,21 @@ function escapeXml(value) {
 
     return entities[character];
   });
+}
+
+async function loadPublicEnvironmentExample() {
+  const filePath = path.join(rootDirectory, ".env.example");
+  try {
+    const source = await fs.readFile(filePath, "utf8");
+    for (const line of source.split(/\r?\n/u)) {
+      const match = line.match(/^([A-Z0-9_]+)=(.*)$/u);
+      if (match && !process.env[match[1]]) {
+        process.env[match[1]] = match[2].trim().replace(/^["']|["']$/gu, "");
+      }
+    }
+  } catch {
+    // Hosting environments may inject these public variables directly.
+  }
 }
 
 async function getBuiltInArticles() {
@@ -154,12 +166,17 @@ async function getDatabaseShopProducts() {
     });
     if (!response.ok) throw new Error(`Supabase returned ${response.status} ${response.statusText}`);
     const records = await response.json();
+    const languages = ["en", "ar", "ru", "zh"];
     return records
       .filter((product) => typeof product.slug === "string" && product.slug.trim())
-      .map((product) => ({
-        path: `/shop/${encodeURIComponent(product.slug.trim())}`,
-        lastModified: product.updated_at?.slice(0, 10) || null,
-      }));
+      .flatMap((product) => {
+        const slug = encodeURIComponent(product.slug.trim());
+        const lastModified = product.updated_at?.slice(0, 10) || null;
+        return [
+          { path: `/shop/${slug}`, lastModified },
+          ...languages.map((language) => ({ path: `/${language}/shop/${slug}`, lastModified })),
+        ];
+      });
   } catch (error) {
     console.warn(`Sitemap: shop products could not be loaded: ${error instanceof Error ? error.message : String(error)}`);
     return [];
@@ -187,6 +204,8 @@ for (const routePath of staticPaths) {
   const normalizedPath = normalizePath(routePath);
   urls.set(`${SITE_URL}${normalizedPath}`, null);
 }
+
+await loadPublicEnvironmentExample();
 
 const builtInArticles = await getBuiltInArticles();
 const databaseArticles = await getDatabaseArticles();
