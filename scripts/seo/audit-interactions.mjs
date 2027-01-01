@@ -36,7 +36,8 @@ async function waitForServer(url) {
   throw new Error("Preview server did not start.");
 }
 async function open(page, route) {
-  const response = await page.goto(baseUrl + route, { waitUntil: "domcontentloaded", timeout: 45000 });
+  const normalizedRoute = route === "/" ? "/" : `${route.replace(/\/+$/u, "")}/`;
+  const response = await page.goto(baseUrl + normalizedRoute, { waitUntil: "domcontentloaded", timeout: 45000 });
   assert(response && response.status() < 400, `Navigation failed for ${route}: ${response?.status()}`);
   await page.waitForFunction(() => (document.querySelector("#root")?.textContent?.trim().length ?? 0) > 25, null, { timeout: 10000 }).catch(() => {});
   await page.waitForTimeout(350);
