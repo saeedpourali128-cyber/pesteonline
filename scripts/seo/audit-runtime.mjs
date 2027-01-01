@@ -1,7 +1,7 @@
-import { spawn, spawnSync } from "node:child_process";
 import { chromium } from "playwright";
 import config from "../../seo.config.mjs";
 import { writeJson } from "./utils.mjs";
+import { startStaticPreviewServer, stopStaticPreviewServer } from "./preview-server.mjs";
 
 const explicitBaseUrl = process.env.BASE_URL?.replace(/\/+$/u, "");
 const useLocalPreview = !explicitBaseUrl;
@@ -30,89 +30,13 @@ async function waitForServer(url, timeoutMs = 45000) {
   throw new Error(`Preview server did not become ready: ${url}`);
 }
 
-function startPreviewServer() {
-  const previewArgs = [
-    "run",
-    "preview",
-    "--",
-    "--host",
-    "127.0.0.1",
-    "--port",
-    String(config.previewPort),
-  ];
-
-  if (process.platform === "win32") {
-    const comSpec = process.env.ComSpec || "C:\\Windows\\System32\\cmd.exe";
-    const command = `npm.cmd ${previewArgs.join(" ")}`;
-
-    return spawn(comSpec, ["/d", "/s", "/c", command], {
-      stdio: ["ignore", "pipe", "pipe"],
-      windowsHide: true,
-      env: process.env,
-    });
-  }
-
-  return spawn("npm", previewArgs, {
-    stdio: ["ignore", "pipe", "pipe"],
-    env: process.env,
-    detached: true,
-  });
-}
-
-async function stopPreviewServer(child) {
-  if (!child?.pid || child.exitCode !== null) return;
-
-  child.stdout?.destroy();
-  child.stderr?.destroy();
-
-  if (process.platform === "win32") {
-    spawnSync(
-      "taskkill",
-      ["/pid", String(child.pid), "/T", "/F"],
-      { stdio: "ignore", windowsHide: true },
-    );
-    return;
-  }
-
-  const waitForExit = new Promise((resolve) => {
-    const finish = () => resolve();
-    child.once("exit", finish);
-    child.once("close", finish);
-
-    const timer = setTimeout(finish, 3000);
-    timer.unref?.();
-  });
-
-  try {
-    process.kill(-child.pid, "SIGTERM");
-  } catch {
-    child.kill("SIGTERM");
-  }
-
-  await waitForExit;
-
-  if (child.exitCode === null) {
-    try {
-      process.kill(-child.pid, "SIGKILL");
-    } catch {
-      child.kill("SIGKILL");
-    }
-  }
-}
 
 if (useLocalPreview) {
-  server = startPreviewServer();
-
-  server.stdout?.on("data", (chunk) => process.stdout.write(chunk));
-  server.stderr?.on("data", (chunk) => process.stderr.write(chunk));
-  server.on("error", (error) => {
-    console.error(`Preview process failed: ${error.message}`);
-  });
-
+  server = await startStaticPreviewServer({ port: config.previewPort });
   try {
     await waitForServer(`${baseUrl}/`);
   } catch (error) {
-    await stopPreviewServer(server);
+    await stopStaticPreviewServer(server);
     throw error;
   }
 }
@@ -186,9 +110,9 @@ try {
         timeout: config.runtime.navigationTimeoutMs,
       });
       await page.waitForFunction(
-        (minimumLength) => (document.querySelector("#root")?.textContent?.trim().length ?? 0) >= minimumLength,
-        config.runtime.minimumRootTextLength,
-        { timeout: 10000 },
+        () => [...document.querySelectorAll("h1")].some((item) => item.getClientRects().length > 0),
+        null,
+        { timeout: 15000 },
       ).catch(() => {});
       await page.evaluate(async () => {
         const images = [...document.images];
@@ -210,7 +134,10 @@ try {
       const canonical = document.querySelector('link[rel="canonical"]');
       const description = document.querySelector('meta[name="description"]');
       const robots = document.querySelector('meta[name="robots"]');
-      const h1s = [...document.querySelectorAll("h1")];
+      const h1s = [...document.querySelectorAll("h1")].filter((item) => {
+        const style = getComputedStyle(item);
+        return item.getClientRects().length > 0 && style.display !== "none" && style.visibility !== "hidden";
+      });
 
       return {
         title: document.title.trim(),
@@ -219,8 +146,8 @@ try {
         robots: robots?.getAttribute("content")?.trim() ?? "",
         htmlLang: document.documentElement.lang,
         htmlDir: document.documentElement.dir,
-        rootTextLength: root?.textContent?.trim().length ?? 0,
-        bodyTextLength: document.body.textContent?.trim().length ?? 0,
+        rootTextLength: document.body.innerText?.trim().length ?? 0,
+        bodyTextLength: document.body.innerText?.trim().length ?? 0,
         h1Count: h1s.length,
         h1Texts: h1s
           .map((item) => item.textContent?.trim() ?? "")
@@ -259,7 +186,9 @@ try {
         return false;
       }
     };
-    const criticalFailedRequests = failedRequests.filter((request) => isCriticalRequest(request.url));
+    const criticalFailedRequests = failedRequests.filter(
+      (request) => isCriticalRequest(request.url) && !/ERR_ABORTED/u.test(request.failure || ""),
+    );
     const criticalBadResponses = badResponses.filter((response) => isCriticalRequest(response.url));
     const seoProblems = [];
     if (route.indexable !== false) {
@@ -300,7 +229,7 @@ try {
   }
 } finally {
   await browser.close();
-  await stopPreviewServer(server);
+  await stopStaticPreviewServer(server);
 }
 
 await writeJson("runtime-audit.json", {

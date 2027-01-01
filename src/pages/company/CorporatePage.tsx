@@ -61,6 +61,120 @@ contact:{heading:"联系方式",items:["WhatsApp：+98 930 029 9373","电子邮�
 }
 };
 
+const corporateMetaTitles: Record<Language, Record<Section, string>> = {
+  "fa": {
+    "about": "درباره Peste Online | تأمین عمده پسته ایرانی",
+    "quality": "کنترل کیفیت و آزمایش آفلاتوکسین پسته | Peste Online",
+    "sourcing": "تأمین مستقیم پسته از خراسان | Peste Online",
+    "export": "بسته‌بندی و هماهنگی صادرات پسته | Peste Online",
+    "contact": "تماس و استعلام خرید عمده پسته ایرانی | Peste Online"
+  },
+  "en": {
+    "about": "About Peste Online | Iranian Pistachio Supplier",
+    "quality": "Pistachio Quality Control & Aflatoxin Test",
+    "sourcing": "Iranian Pistachio Sourcing from Khorasan",
+    "export": "Pistachio Export Packaging & Logistics",
+    "contact": "Contact Peste Online | Wholesale Pistachios"
+  },
+  "ar": {
+    "about": "من نحن | Peste Online لتوريد الفستق بالجملة",
+    "quality": "مراقبة جودة الفستق وفحص الأفلاتوكسين",
+    "sourcing": "توريد الفستق الإيراني مباشرة من خراسان",
+    "export": "تعبئة الفستق الإيراني وتنسيق التصدير",
+    "contact": "اتصل بـ Peste Online | توريد الفستق بالجملة"
+  },
+  "ru": {
+    "about": "О Peste Online | Иранские фисташки оптом",
+    "quality": "Контроль качества и анализ афлатоксина фисташек",
+    "sourcing": "Поставки иранских фисташек из Хорасана",
+    "export": "Упаковка и экспортная логистика фисташек",
+    "contact": "Контакты Peste Online | Фисташки оптом"
+  },
+  "zh": {
+    "about": "关于 Peste Online | 伊朗开心果批发供应",
+    "quality": "伊朗开心果质量控制与黄曲霉毒素检测",
+    "sourcing": "呼罗珊伊朗开心果直接采购",
+    "export": "伊朗开心果出口包装与物流协调",
+    "contact": "联系 Peste Online | 伊朗开心果批发"
+  }
+};
+
+const corporateMetaDescriptions: Record<Language, Record<Section, string>> = {
+  "fa": {
+    "about": "تأمین‌کننده مستقل پسته ایرانی در کاشمر؛ خرید مستقیم از کشاورزان خراسان و برنامه تأمین عمده چهار رقم اصلی برای خریداران داخلی و بین‌المللی.",
+    "quality": "بررسی نمونه، تعیین مشخصات محموله و هماهنگی آزمایش آفلاتوکسین در آزمایشگاه مرجعان خاتم تهران پیش از ارسال.",
+    "sourcing": "خرید عمده پسته فندقی، اکبری، احمدآقایی و کله‌قوچی از کشاورزان خراسان، همراه با انتخاب سایز، گرید و آماده‌سازی سفارش.",
+    "export": "بسته‌بندی فله، کیسه‌ای، کارتنی و اختصاصی با برند خریدار؛ آماده‌سازی سفارش و هماهنگی حمل و امور گمرکی صادرات.",
+    "contact": "برای استعلام پسته و مغز پسته ایرانی از کاشمر، مشخصات محصول، مقدار، نوع بسته‌بندی و کشور مقصد را از طریق واتساپ یا ایمیل ارسال کنید."
+  },
+  "en": {
+    "about": "Independent wholesale Iranian pistachio sourcing from Khorasan farmers, based in Kashmar, with recurring supply programs for international buyers.",
+    "quality": "Review samples, confirm lot specifications and coordinate aflatoxin laboratory testing through Marja'an Khatam Laboratory in Tehran before dispatch.",
+    "sourcing": "Direct farmer sourcing of Fandoghi, Akbari, Ahmad Aghaei and Kaleh Ghouchi, with buyer-defined grades, sizes and order preparation.",
+    "export": "Bulk, bag, carton and buyer-branded private-label packaging, order preparation, transport and customs coordination for wholesale enquiries.",
+    "contact": "Contact our Kashmar team for Iranian pistachios and kernels. Send your variety, grade, target quantity, packaging and destination for a wholesale enquiry."
+  },
+  "ar": {
+    "about": "مورد مستقل للفستق الإيراني من خراسان، مقره كاشمر، مع شراء مباشر من المزارعين وتنسيق التوريد للمشترين.",
+    "quality": "مراجعة العينات وتأكيد مواصفات الشحنة وتنسيق فحص الأفلاتوكسين مخبرياً لدى مختبر مرجعان خاتم في طهران قبل الإرسال.",
+    "sourcing": "شراء مباشر بالجملة لأصناف فندقي وأكبري وأحمد آقايي وكله قوچي مع تحديد الأحجام والدرجات حسب طلب المشتري.",
+    "export": "تعبئة بالجملة أو الأكياس أو الكراتين أو بعلامة المشتري، مع تجهيز الطلب وتنسيق النقل والإجراءات الجمركية.",
+    "contact": "للاستفسار عن الفستق الإيراني ولبه، أرسل الصنف والدرجة والكمية والتعبئة وبلد الوجهة إلى فريقنا في كاشمر."
+  },
+  "ru": {
+    "about": "Независимый поставщик иранских фисташек из Хорасана, Кашмар; прямые закупки у фермеров и оптовые поставки.",
+    "quality": "Проверка образцов, согласование спецификации партии и организация лабораторного анализа афлатоксина до отгрузки.",
+    "sourcing": "Прямые закупки Фандоги, Акбари, Ахмад-Акаи и Калле-Гучи у фермеров с подбором калибра и спецификации.",
+    "export": "Оптовая упаковка в мешки, пакеты, коробки и под брендом покупателя; подготовка заказа и координация перевозки.",
+    "contact": "Свяжитесь с командой в Кашмаре по вопросам оптовых поставок иранских фисташек и ядер; укажите сорт, объем и страну назначения."
+  },
+  "zh": {
+    "about": "Peste Online 位于伊朗呼罗珊卡什马尔，直接向当地农户采购圆粒、阿克巴里、艾哈迈德阿盖伊和卡莱古奇开心果，并为国际批发买家协调样品、规格和持续供货计划。",
+    "quality": "可按买方规格检查带壳开心果和果仁样品，确认粒度、开口率、颜色、破碎率及包装，并可协调发货前黄曲霉毒素实验室检测和提供对应批次证明，并按订单确认验收标准。",
+    "sourcing": "直接从伊朗呼罗珊农户采购圆粒、阿克巴里、艾哈迈德阿盖伊和卡莱古奇开心果，按买方要求确认粒度、开口率、果仁类型、颜色等级和批次样品，并协调订单准备。",
+    "export": "提供散装袋、不同净重袋装、纸箱和买方品牌包装，协助确认标签、原产地文件、目的国进口要求及出口运输和海关协调事项，并按订单逐项确认交货条件和样品验收。",
+    "contact": "联系 Peste Online 咨询伊朗开心果和果仁批发供应。请提供品种、粒度或等级、采购数量、包装要求及目的港，以便核对具体批次和交付条件。"
+  }
+};
+
+const corporateNotes: Record<Language, Record<Section, string>> = {
+ fa: {
+  about: "برای شروع همکاری، خریدار می‌تواند رقم و کاربرد محصول را مشخص کند و سپس سایز، حجم و معیارهای کیفی را ارسال کند. پس از بررسی درخواست، گزینه‌های قابل عرضه و امکان هماهنگی نمونه اعلام می‌شوند. نمونه تأییدشده مبنای مقایسه محموله خواهد بود و جزئیات بسته‌بندی، زمان‌بندی و شرایط تحویل پیش از ثبت سفارش در توافق تجاری درج می‌شوند.",
+  quality: "در ارزیابی محموله بهتر است معیارهای قابل اندازه‌گیری مانند سایز، درصد خندانی، دهان‌بستگی، رطوبت، عیوب ظاهری و ویژگی‌های مغز جداگانه ثبت شوند. روش نمونه‌برداری و آزمایش موردنیاز نیز باید از ابتدا مشخص باشد. نتیجه آزمایش فقط درباره نمونه یا محموله‌ای معتبر است که واقعاً آزمایش شده و جایگزین توافق درباره مشخصات سفارش نمی‌شود.",
+  sourcing: "برای استعلام دقیق، نوع پسته با پوست یا مغز پسته، رقم، سایز یا انس، نسبت خندانی، گرید رنگی، درصد شکستگی و مقدار موردنیاز را اعلام کنید. در صورت درخواست مغز، نوع دست‌شکن، دستگاه‌شکن، گندمی، لپه یا کالک را مشخص کنید. انتخاب محصول پس از مقایسه مشخصات درخواست با نمونه و محموله قابل عرضه انجام می‌شود.",
+  export: "پیش از آماده‌سازی سفارش، وزن خالص هر بسته، جنس کیسه، ابعاد کارتن، نوع چیدمان، اطلاعات برچسب و نیاز به برند اختصاصی خریدار باید تأیید شوند. اسناد مبدأ، گواهی آزمایش و الزامات واردات کشور مقصد نیز باید با واردکننده بررسی شوند. شرایط تحویل و مسئولیت هر طرف در قرارداد ثبت می‌شود.",
+  contact: "برای جلوگیری از رفت‌وبرگشت غیرضروری، در پیام نخست نام شرکت، کشور مقصد، محصول، سایز یا گرید، حجم تقریبی، نوع بسته‌بندی و زمان موردنیاز را بنویسید. اگر مشخصات فنی یا عکس نمونه مرجع دارید، ارسال آن به ارزیابی دقیق‌تر کمک می‌کند. موجودی و پیشنهاد تجاری پس از بررسی هر درخواست اعلام می‌شوند."
+ },
+ en: {
+  about: "A practical enquiry starts with the buyer's application and destination market. The buyer can then share the variety, size grade, target quantity and quality criteria. Available options and sample arrangements are reviewed against that request. Once a reference sample is accepted, packaging, schedule, delivery terms and responsibilities can be documented before the purchase is confirmed.",
+  quality: "A useful lot specification separates measurable criteria: size, open-shell and closed-shell ratios, moisture, visible defects and kernel characteristics. The sampling method and required laboratory tests should also be agreed in advance. A laboratory certificate applies to the sample or lot actually tested; it should not be treated as a blanket guarantee for other lots or future shipments.",
+  sourcing: "For a precise quotation, identify in-shell pistachios or kernels, the variety, size or ounce grade, open-shell ratio, colour grade, breakage percentage and target volume. For kernels, specify hand-cracked, machine-cracked, Gandomi, split or green Kaalak types. Product selection is made by comparing the requested specification with a sample and the lot available for the order.",
+  export: "Before an order is prepared, confirm net weight per pack, bag material, carton dimensions, pallet arrangement, label information and any buyer-brand requirements. Origin documents, laboratory certificates and destination import rules should be checked with the importer. Delivery terms, timing and each party's responsibilities belong in the written commercial agreement.",
+  contact: "To reduce unnecessary follow-up, include your company name, destination country or port, product, size or grade, approximate volume, packaging preference and required timeline in the first message. A reference specification or sample photo can help clarify the request. Availability and a commercial offer are confirmed only after the details of the specific lot have been reviewed."
+ },
+ ar: {
+  about: "لبدء التعاون، يمكن للمشتري تحديد استخدام المنتج وسوق الوجهة ثم إرسال الصنف والحجم والكمية ومعايير الجودة المطلوبة. تتم مراجعة الطلب وتحديد الخيارات المتاحة وإمكانية تنسيق عينة. وبعد اعتماد العينة، يتم الاتفاق كتابةً على التعبئة والجدول الزمني وشروط التسليم ومسؤوليات الطرفين قبل تأكيد الشراء.",
+  quality: "من الأفضل فصل معايير تقييم الشحنة القابلة للقياس، مثل الحجم ونسبة الحبات المفتوحة والمغلقة والرطوبة والعيوب الظاهرة وخصائص اللب. كما يجب الاتفاق مسبقاً على طريقة أخذ العينات والفحوصات المخبرية المطلوبة. تنطبق شهادة المختبر على العينة أو الشحنة التي تم فحصها فعلياً، ولا تمثل ضماناً عاماً لشحنات أخرى.",
+  sourcing: "للحصول على عرض دقيق، يرجى تحديد الفستق بقشره أو اللب، والصنف والحجم ونسبة التفتح ودرجة اللون ونسبة الكسر والكمية المطلوبة. وبالنسبة إلى اللب، يرجى توضيح ما إذا كان يدوياً أو آلياً أو غندمي أو مقسماً أو كالاك أخضر. تتم مطابقة الطلب مع العينة والشحنة المتاحة قبل اعتماد المنتج.",
+  export: "قبل تجهيز الطلب، يجب تأكيد الوزن الصافي لكل عبوة ومادة الكيس وأبعاد الكرتون وطريقة الرص ومعلومات الملصق ومتطلبات العلامة التجارية للمشتري. كما ينبغي مراجعة مستندات المنشأ وشهادات المختبر وقواعد الاستيراد في بلد الوجهة مع المستورد. وتُثبت شروط التسليم والجدول الزمني ومسؤوليات الطرفين في الاتفاق التجاري.",
+  contact: "لتسهيل الرد، يرجى ذكر اسم الشركة وبلد الوجهة أو الميناء والمنتج والحجم أو الدرجة والكمية التقريبية ونوع التعبئة والموعد المطلوب في الرسالة الأولى. ويمكن إرسال مواصفات مرجعية أو صورة للعينة لتوضيح الطلب. يتم تأكيد التوفر والعرض التجاري بعد مراجعة تفاصيل الشحنة المحددة."
+ },
+ ru: {
+  about: "Для начала сотрудничества покупатель указывает назначение продукции и рынок поставки, затем сообщает сорт, калибр, объем и критерии качества. Запрос рассматривается, после чего можно обсудить доступные варианты и образец. После утверждения образца упаковка, график, условия поставки и обязанности сторон фиксируются до подтверждения заказа.",
+  quality: "В спецификации партии следует отдельно указывать измеримые параметры: калибр, долю раскрытых и закрытых орехов, влажность, видимые дефекты и характеристики ядра. Метод отбора проб и необходимые лабораторные испытания согласуются заранее. Сертификат относится только к фактически проверенному образцу или партии и не является общей гарантией для других поставок.",
+  sourcing: "Для точного запроса укажите фисташки в скорлупе или ядро, сорт, калибр или размер в унциях, долю раскрытых орехов, цветовую категорию, лом и необходимый объем. Для ядра уточните ручной или машинный раскол, Гандоми, половинки либо зеленое ядро Калак. Подбор выполняется путем сравнения запроса с образцом и доступной партией.",
+  export: "До подготовки заказа необходимо подтвердить вес нетто каждой упаковки, материал мешка, размеры коробки, укладку на паллету, маркировку и требования к бренду покупателя. Документы о происхождении, лабораторные сертификаты и правила импорта проверяются с импортером. Условия поставки, сроки и обязанности сторон фиксируются в коммерческом договоре.",
+  contact: "Чтобы ускорить ответ, в первом сообщении укажите компанию, страну или порт назначения, продукт, калибр или категорию, примерный объем, упаковку и желаемый срок поставки. При наличии отправьте спецификацию или фото эталонного образца. Наличие и коммерческое предложение подтверждаются после проверки параметров конкретной партии."
+ },
+ zh: {
+  about: "买家可先说明最终用途和目标市场，再提供品种、粒度、采购数量及质量标准。我们会根据询价核对可供产品，并讨论样品安排。样品确认后，双方再书面确定包装、供货时间、交货条件和各自责任，然后确认订单。具体供应情况以实际批次核验结果为准。",
+  quality: "建议将批次验收指标分别写清，包括粒度、开口率、闭口率、含水量、外观缺陷和果仁特征。双方还应提前约定取样方法及所需实验室检测项目。检测证明仅适用于实际检测的样品或批次，不能自动作为其他批次或未来订单的质量保证。",
+  sourcing: "为便于准确报价，请说明带壳开心果或果仁、品种、粒度或盎司规格、开口率、颜色等级、碎仁比例和采购数量。果仁订单还应说明手工开壳、机器开壳、Gandomi、半仁或绿色 Kaalak 类型。产品选择需将买方规格与样品及可供批次进行核对。",
+  export: "订单准备前应确认每包净重、袋材、纸箱尺寸、托盘码放、标签内容及买方品牌要求。原产地文件、实验室证明和目的国进口规定应与进口商核实。交货条件、时间安排及双方责任需要写入商业协议，运输路线和可行性则按每笔订单单独确认。",
+  contact: "为便于及时回复，请在首次询价中提供公司名称、目的国家或港口、产品品种、粒度或等级、预计数量、包装要求和交货时间。如有产品规格表或参考样品照片，也可一并发送。我们会在核对具体批次后回复可供情况和商业报价。"
+ }
+};
+
 const languages: { code: Language; label: string }[] = [
   { code: "fa", label: "فارسی" }, { code: "en", label: "English" },
   { code: "ar", label: "العربية" }, { code: "ru", label: "Русский" }, { code: "zh", label: "中文" },
@@ -257,12 +371,12 @@ export default function CorporatePage({ language, section }: { language: Languag
   const prefix = language === "fa" ? "" : `/${language}`;
     const labels = copy[language];
   useEffect(() => {
-    document.title = `${t.title} | Peste Online`;
+    document.title = corporateMetaTitles[language][section];
     document.documentElement.lang = language;
     document.documentElement.dir = rtl ? "rtl" : "ltr";
     const meta = document.querySelector('meta[name="description"]') || document.createElement("meta");
     meta.setAttribute("name", "description");
-    meta.setAttribute("content", t.intro);
+    meta.setAttribute("content", corporateMetaDescriptions[language][section]);
     if (!meta.parentElement) document.head.appendChild(meta);
     let canonical = document.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
     if (!canonical) { canonical = document.createElement("link"); canonical.rel = "canonical"; document.head.appendChild(canonical); }
@@ -308,7 +422,7 @@ export default function CorporatePage({ language, section }: { language: Languag
       </div>
     </section>
     <section className="mx-auto max-w-7xl px-4 py-16 md:py-24"><div className="grid gap-5 md:grid-cols-2">{t.blocks.map((block, index) => { const Icon = icons[index % icons.length]; return <article key={block.title} className="rounded-3xl border border-[#e0eae3] bg-white p-7 shadow-[0_8px_28px_rgba(16,54,36,.045)] md:p-9"><span className="grid h-12 w-12 place-items-center rounded-2xl bg-[#edf5ef] text-[#176341]"><Icon size={23}/></span><h2 className="mt-6 text-xl font-black">{block.title}</h2><p className="mt-4 text-sm leading-8 text-[#52675b]">{block.text}</p></article>; })}</div></section>
-    <section className="mx-auto max-w-7xl px-4 pb-16"><div className="rounded-3xl border border-[#dce8de] bg-white p-7 md:p-10"><p className="text-xs font-black tracking-[.18em] text-[#176341]">PESTE ONLINE · BUSINESS DETAILS</p><h2 className="mt-3 text-2xl font-black">{operationalDetails[language][section].heading}</h2><ul className="mt-6 grid gap-3 md:grid-cols-2">{operationalDetails[language][section].items.map((item) => <li key={item} className="flex gap-3 text-sm leading-8 text-[#52675b]"><span className="mt-3 h-2 w-2 shrink-0 rounded-full bg-[#a8c8a9]"/><span>{item}</span></li>)}</ul></div></section>
+    <section className="mx-auto max-w-7xl px-4 pb-16"><div className="rounded-3xl border border-[#dce8de] bg-white p-7 md:p-10"><p className="text-xs font-black tracking-[.18em] text-[#176341]">PESTE ONLINE · BUSINESS DETAILS</p><h2 className="mt-3 text-2xl font-black">{operationalDetails[language][section].heading}</h2><ul className="mt-6 grid gap-3 md:grid-cols-2">{operationalDetails[language][section].items.map((item) => <li key={item} className="flex gap-3 text-sm leading-8 text-[#52675b]"><span className="mt-3 h-2 w-2 shrink-0 rounded-full bg-[#a8c8a9]"/><span>{item}</span></li>)}</ul><p className="mt-6 border-t border-[#e7eee8] pt-5 text-sm leading-8 text-[#52675b]">{corporateNotes[language][section]}</p></div></section>
     {section === "about" && gallery[0] && <section className="mx-auto max-w-7xl px-4 pb-16">
       <div className="grid items-center gap-8 overflow-hidden rounded-[2rem] border border-[#e0eae3] bg-white p-6 shadow-[0_8px_28px_rgba(16,54,36,.045)] md:grid-cols-[280px_1fr] md:p-9">
         <img src={gallery[0]} alt="Saeed Pourali, Founder and Managing Director of Peste Online" width={600} height={750} loading="lazy" className="aspect-[4/5] w-full rounded-2xl object-cover object-top"/>

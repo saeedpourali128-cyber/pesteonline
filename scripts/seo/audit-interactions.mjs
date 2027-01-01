@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
-import { spawn } from "node:child_process";
 import { chromium } from "playwright";
+import { startStaticPreviewServer, stopStaticPreviewServer } from "./preview-server.mjs";
 
 const baseUrl = process.env.BASE_URL?.replace(/\/+$/u, "") || "http://127.0.0.1:4174";
 const useLocalPreview = !process.env.BASE_URL;
@@ -38,16 +38,16 @@ async function waitForServer(url) {
 async function open(page, route) {
   const response = await page.goto(baseUrl + route, { waitUntil: "domcontentloaded", timeout: 45000 });
   assert(response && response.status() < 400, `Navigation failed for ${route}: ${response?.status()}`);
-  await page.waitForFunction(() => (document.querySelector("#root")?.textContent?.trim().length ?? 0) > 25, null, { timeout: 10000 }).catch(() => {});
+  await page.waitForFunction(
+    () => [...document.querySelectorAll("h1")].some((item) => item.getClientRects().length > 0),
+    null,
+    { timeout: 15000 },
+  ).catch(() => {});
   await page.waitForTimeout(350);
 }
 
 if (useLocalPreview) {
-  server = spawn("npm", ["run", "preview", "--", "--host", "127.0.0.1", "--port", "4174"], {
-    stdio: "ignore",
-    env: process.env,
-    detached: true,
-  });
+  server = await startStaticPreviewServer({ port: 4174 });
   await waitForServer(baseUrl);
 }
 
@@ -87,46 +87,54 @@ try {
     await page.waitForFunction(() => {
       const cards = Array.from(document.querySelectorAll('main a[href^="/shop/"]'));
       return cards.some((link) => link.getClientRects().length > 0);
-    }, null, { timeout: 20000 });
+    }, null, { timeout: 20000 }).catch((error) => { throw new Error(`Initial catalog cards did not load: ${error.message}`); });
+    await page.getByPlaceholder("جستجوی محصول...").waitFor({ state: "visible", timeout: 15000 });
+    await page.getByRole("button", { name: /پسته فندقی/ }).waitFor({ state: "visible", timeout: 15000 });
     await page.getByRole("button", { name: /پسته فندقی/ }).click();
     await page.waitForFunction(() => {
-      const paths = Array.from(document.querySelectorAll('main a[href^="/shop/"]'))
-        .filter((link) => link.getClientRects().length > 0)
-        .map((link) => new URL(link.href).pathname);
-      return paths.length === 1 && paths[0] === "/shop/fandoghi";
-    }, null, { timeout: 10000 });
-    const visibleProductPaths = await page.locator('main a[href^="/shop/"]:visible').evaluateAll((links) => links.map((link) => new URL(link.href).pathname));
+      const main = document.querySelector('main[data-active-category]');
+      return main?.getAttribute("data-active-category") === "fandoghi" &&
+        main?.getAttribute("data-visible-products") === "1";
+    }, null, { timeout: 10000 }).catch(async (error) => {
+      const state = await page.evaluate(() => [...document.querySelectorAll('main[data-active-category]')].map((main) => ({
+        category: main.getAttribute("data-active-category"),
+        count: main.getAttribute("data-visible-products"),
+        links: [...main.querySelectorAll('a[href^="/shop/"]')].map((link) => new URL(link.href).pathname),
+      })));
+      throw new Error(`Fandoghi category filter state was not applied: ${JSON.stringify(state)}; ${error.message}`);
+    });
+    const visibleProductPaths = await page.locator('main a[href^="/shop/"]:visible').evaluateAll((links) => links.map((link) => new URL(link.href).pathname.replace(/\/+$/u, "")).filter((path) => path !== "/shop"));
     assert(visibleProductPaths.length === 1 && visibleProductPaths[0] === "/shop/fandoghi", `Fandoghi filter did not isolate its product: ${visibleProductPaths.join(", ")}`);
     await page.getByRole("button", { name: "همه محصولات" }).click();
     await page.waitForFunction(() => {
       const cards = Array.from(document.querySelectorAll('main a[href^="/shop/"]'));
       return cards.filter((link) => link.getClientRects().length > 0).length >= 6;
-    }, null, { timeout: 10000 });
+    }, null, { timeout: 10000 }).catch((error) => { throw new Error(`All-products filter did not restore the catalog: ${error.message}`); });
     const search = page.getByPlaceholder("جستجوی محصول...");
     await search.fill("پسته اکبری");
     await page.waitForFunction(() => {
-      const link = document.querySelector('a[href="/shop/akbari"]');
+      const link = Array.from(document.querySelectorAll('a[href^="/shop/"]')).find((item) => new URL(item.href).pathname.replace(/\/+$/u, "") === "/shop/akbari");
       return Boolean(link && link.getClientRects().length > 0);
-    }, null, { timeout: 10000 });
-    assert(await page.locator('a[href="/shop/akbari"]:visible').count() === 1, "Product search did not return Akbari.");
+    }, null, { timeout: 10000 }).catch((error) => { throw new Error(`Akbari product search did not return a visible result: ${error.message}`); });
+    assert(await page.locator('a[href^="/shop/akbari"]:visible').count() === 1, "Product search did not return Akbari.");
     await search.fill("");
   });
 
   await check("Product page gallery, inquiry link and language switch work", async () => {
     await open(page, "/shop/akbari");
     assert(await page.locator("main h1").first().isVisible(), "Product heading is missing.");
+    const secondImage = page.getByRole("button", { name: "View product image 2" });
+    await secondImage.waitFor({ state: "visible", timeout: 15000 });
     const hero = page.locator("main section img").first();
     const before = await hero.getAttribute("src");
-    const secondImage = page.getByRole("button", { name: "View product image 2" });
-    assert(await secondImage.isVisible(), "Second product image control is missing.");
     await secondImage.click();
     await page.waitForFunction((previous) => {
       const current = document.querySelector("main section img");
       return current?.getAttribute("src") !== previous;
     }, before);
     assert(await page.locator('a[href^="https://wa.me/"]').count() > 0, "WhatsApp inquiry link is missing.");
-    await page.locator('a[href="/en/shop/akbari"]').click();
-    assert(page.url().endsWith("/en/shop/akbari"), "English product route did not open.");
+    await page.locator('a[href^="/en/shop/akbari/"]').click();
+    assert(page.url().endsWith("/en/shop/akbari/"), "English product route did not open.");
     await page.waitForFunction(() => document.documentElement.lang === "en", null, { timeout: 10000 });
     assert(await page.locator("html").getAttribute("lang") === "en", "Document language did not change to English.");
   });
@@ -156,7 +164,7 @@ try {
   }
 } finally {
   await browser.close();
-  if (server?.pid) { try { process.kill(-server.pid, "SIGTERM"); } catch { server.kill("SIGTERM"); } }
+  await stopStaticPreviewServer(server);
   await fs.mkdir("reports", { recursive: true });
   await fs.writeFile("reports/interaction-audit.json", JSON.stringify({ baseUrl, results, pageErrors }, null, 2));
 }
