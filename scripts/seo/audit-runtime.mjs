@@ -166,7 +166,8 @@ try {
       }
     });
 
-    const url = `${baseUrl}${route.path}`;
+    const normalizedPath = route.path === "/" || route.path.endsWith("/") ? route.path : `${route.path}/`;
+    const url = `${baseUrl}${normalizedPath}`;
     let navigationError = null;
 
     await page.route("**/*", (route) => {
