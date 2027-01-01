@@ -4,6 +4,7 @@
     <meta charset="UTF-8" />
     <!-- Microsoft Clarity: load after the critical render path -->
     <script>
+      if (["pesteonline.com", "www.pesteonline.com"].includes(window.location.hostname)) {
       window.addEventListener("load", () => {
         const loadClarity = () => {
           (function(c,l,a,r,i,t,y){
@@ -17,9 +18,11 @@
         if ("requestIdleCallback" in window) window.requestIdleCallback(loadClarity,{timeout:4000});
         else window.setTimeout(loadClarity,1500);
       },{once:true});
+      }
     </script>
 <!-- Google tag: queue page events immediately, load the library after the critical render path -->
 <script>
+  if (["pesteonline.com", "www.pesteonline.com"].includes(window.location.hostname)) {
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
@@ -36,6 +39,7 @@
     if ("requestIdleCallback" in window) window.requestIdleCallback(loadGoogleAnalytics,{timeout:2500});
     else window.setTimeout(loadGoogleAnalytics,1000);
   },{once:true});
+  }
 </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
