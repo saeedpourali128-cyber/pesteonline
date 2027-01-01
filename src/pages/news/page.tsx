@@ -185,7 +185,9 @@ export default function NewsPage() {
                             alt={article.id.startsWith("mock-") ? "تصویر نمونه از محصولات پسته ایرانی" : article.title}
                             title={article.title}
                             className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                            loading="lazy"
+                            loading={idx === 0 ? "eager" : "lazy"}
+                            fetchPriority={idx === 0 ? "high" : "auto"}
+                            decoding="async"
                           />
                         </a>
                         <div className="absolute top-3 right-3">
