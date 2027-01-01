@@ -92,7 +92,7 @@ try {
     await page.locator('button[data-category="fandoghi"]').click();
     await page.waitForFunction(() => document.querySelector('button[data-category="fandoghi"]')?.getAttribute("aria-pressed") === "true", null, { timeout: 5000 });
     await page.waitForTimeout(500);
-    const filteredPaths = await page.locator('main a[href^="/shop/"]:visible').evaluateAll((links) => Array.from(new Set(links.map((link) => new URL(link.href).pathname.replace(/\/+$/u, "")))));
+    const filteredPaths = await page.locator('main a[href^="/shop/"]:visible').evaluateAll((links) => Array.from(new Set(links.map((link) => new URL(link.href).pathname.replace(/\/+$/u, "")).filter((path) => path !== "/shop")));
     assert(filteredPaths.length === 1 && filteredPaths[0] === "/shop/fandoghi", `Fandoghi filter did not isolate its product: ${filteredPaths.join(", ")}`);
 
     await page.getByRole("button", { name: "همه محصولات" }).click();
