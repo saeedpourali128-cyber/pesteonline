@@ -112,6 +112,13 @@ function getArticleCoverImage(id: string, title: string): string {
   return ARTICLE_MEDIA.shell;
 }
 
+const articleTitleOverrides: Record<string, string> = {
+  "hend-bozorgtarin-kharidar-peste-ahmad-aghaei": "پسته احمدآقایی در بازارهای آسیایی | Peste Online",
+  "pishbini-tolid-300-hezar-ton-peste": "کیفیت پسته؛ از باغ تا برداشت | Peste Online",
+  "saderat-peste-iran-be-chin-18-darsad-roshd": "صادرات پسته ایران به چین | Peste Online",
+  "saderat-peste-iran-be-orupa-12-darsad-roshd": "صادرات پسته ایران به اروپا | Peste Online",
+};
+
 function getBuiltInArticle(slug: string): DisplayArticle | null {
   const news = allNewsArticles.find((article) => article.slug === slug);
   if (news) {
@@ -125,7 +132,7 @@ function getBuiltInArticle(slug: string): DisplayArticle | null {
       publishedLabel: news.date,
       publishedIso: null,
       author: news.source,
-      metaTitle: `${news.title} | PesteOnline`,
+      metaTitle: articleTitleOverrides[news.slug] || `${news.title} | Peste Online`,
       metaDescription: news.summary,
       canonicalUrl: `${SITE_URL}/articles/${encodeURIComponent(news.slug)}`,
       isIndexable: true,
