@@ -8,6 +8,7 @@ on:
       - main
       - feature/international-catalog-contact
       - design/rahmani-inspired-corporate-home
+      - qa/pesteonline-ci-2027-01-01
 
 permissions:
   contents: write
