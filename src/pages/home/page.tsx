@@ -48,7 +48,7 @@ const fallbackProducts: HomeCatalogProduct[] = [
   { slug: "ahmad-aghaei", name: "پسته احمدآقایی", category: "ahmad-aghaei", short_description: "ظاهر کشیده و روشن با درجات قابل عرضه متنوع", cover_image: media.shell1, gallery_urls: [media.shell2] },
   { slug: "fandoghi", name: "پسته فندقی", category: "fandoghi", short_description: "گزینه‌ای پرکاربرد برای سفارش‌های عمده", cover_image: "/images/optimized/fandoghi.webp", gallery_urls: [media.shell1] },
   { slug: "kaleh-ghouchi", name: "پسته کله‌قوچی", category: "kaleh-ghouchi", short_description: "دانه‌های درشت و گرد با سایزبندی متنوع", cover_image: media.shell2, gallery_urls: [media.shell1] },
-  { slug: "badami", name: "پسته بادامی", category: "badami", short_description: "فرم کشیده برای مصارف و بازارهای گوناگون", cover_image: media.shell1, gallery_urls: [media.shell2] },
+  { slug: "badami-pistachio", name: "پسته بادامی", category: "badami", short_description: "فرم کشیده برای مصارف و بازارهای گوناگون", cover_image: media.shell1, gallery_urls: [media.shell2] },
   { slug: "pistachio-kernels", name: "مغز پسته", category: "pistachio-kernels", short_description: "برای صنایع غذایی و فرآوری", cover_image: media.kernel1, gallery_urls: [media.kernel2] },
 ];
 
