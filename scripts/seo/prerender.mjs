@@ -356,7 +356,13 @@ for (const article of articles) {
  const route = `/articles/${encodeURIComponent(slug)}/`;
  const language = slug.startsWith("en-") ? "en" : "fa";
  const isEnglish = language === "en";
- const title = article.meta_title || `${article.title} | Peste Online`;
+ const articleTitleOverrides = {
+  "hend-bozorgtarin-kharidar-peste-ahmad-aghaei": "پسته احمدآقایی در بازارهای آسیایی | Peste Online",
+  "pishbini-tolid-300-hezar-ton-peste": "کیفیت پسته؛ از باغ تا برداشت | Peste Online",
+  "saderat-peste-iran-be-chin-18-darsad-roshd": "صادرات پسته ایران به چین | Peste Online",
+  "saderat-peste-iran-be-orupa-12-darsad-roshd": "صادرات پسته ایران به اروپا | Peste Online",
+ };
+ const title = articleTitleOverrides[slug] || article.meta_title || `${article.title} | Peste Online`;
  const description = String(article.meta_description || article.excerpt || article.title || "").slice(0, 300);
  const content = String(article.content || article.excerpt || "");
  const paragraphs = content.split(/\n\s*\n/u).filter(Boolean);
