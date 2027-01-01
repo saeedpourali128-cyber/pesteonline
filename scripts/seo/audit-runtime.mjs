@@ -110,9 +110,9 @@ try {
         timeout: config.runtime.navigationTimeoutMs,
       });
       await page.waitForFunction(
-        (minimumLength) => (document.querySelector("#root")?.textContent?.trim().length ?? 0) >= minimumLength,
-        config.runtime.minimumRootTextLength,
-        { timeout: 10000 },
+        () => [...document.querySelectorAll("h1")].some((item) => item.getClientRects().length > 0),
+        null,
+        { timeout: 15000 },
       ).catch(() => {});
       await page.evaluate(async () => {
         const images = [...document.images];
