@@ -103,7 +103,7 @@ try {
       })));
       throw new Error(`Fandoghi category filter state was not applied: ${JSON.stringify(state)}; ${error.message}`);
     });
-    const visibleProductPaths = await page.locator('main a[href^="/shop/"]:visible').evaluateAll((links) => links.map((link) => new URL(link.href).pathname.replace(/\/+$/u, "")));
+    const visibleProductPaths = await page.locator('main a[href^="/shop/"]:visible').evaluateAll((links) => links.map((link) => new URL(link.href).pathname.replace(/\/+$/u, "")).filter((path) => path !== "/shop"));
     assert(visibleProductPaths.length === 1 && visibleProductPaths[0] === "/shop/fandoghi", `Fandoghi filter did not isolate its product: ${visibleProductPaths.join(", ")}`);
     await page.getByRole("button", { name: "همه محصولات" }).click();
     await page.waitForFunction(() => {
