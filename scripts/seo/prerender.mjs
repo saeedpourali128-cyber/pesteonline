@@ -248,7 +248,7 @@ for(const language of languages){
  const cards=products.map((p,index)=>productCard(p,language,index)).join("");
  const body=`<main lang="${language}" dir="${copy.dir}"><nav><a href="${language==="fa"?"/":"/"+language}">Peste Online</a> · <a href="${escapeHtml(route)}">${escapeHtml(copy.catalog)}</a></nav><header><p>IRANIAN PISTACHIO · WHOLESALE & EXPORT</p><h1>${escapeHtml(copy.catalog)}</h1><p>${escapeHtml(copy.intro)}</p></header><section><h2>${escapeHtml(copy.catalog)}</h2><div>${cards}</div></section><footer><a href="https://wa.me/989300299373">${escapeHtml(copy.contact)}</a></footer></main>`;
  const schema={"@context":"https://schema.org","@type":"CollectionPage","name":title,"description":copy.intro,"url":absolute(route),"inLanguage":language,"mainEntity":{"@type":"ItemList","itemListElement":products.map((p,index)=>({"@type":"ListItem","position":index+1,"name":localizedName(p,language),"url":absolute(catalogPath(language,p.slug))}))}};
- generated.push(await writeRoute(baseHtml,route,{title,description:copy.intro,language,canonical:absolute(route),body,image:firstCatalogImage,structuredData:schema,alternates:alternateLinks((lang)=>catalogPath(lang)),data:{type:"catalog",products},modulePreloads:catalogModulePreloads,imageSizes:"(min-width: 1024px) 48vw, 100vw",preserveSnapshot:true}));
+ generated.push(await writeRoute(baseHtml,route,{title,description:copy.intro,language,canonical:absolute(route),body,image:firstCatalogImage,structuredData:schema,alternates:alternateLinks((lang)=>catalogPath(lang)),data:{type:"catalog",products},modulePreloads:catalogModulePreloads,imageSizes:"(min-width: 1024px) 48vw, 100vw",preserveSnapshot:false}));
 }
 
 for(const product of products){
@@ -274,7 +274,7 @@ for(const product of products){
    {"@type":"Product","name":name,"description":fullDescription,"image":images,"category":copy.categories[product.category]||copy.categories.other,"brand":{"@type":"Brand","name":"Peste Online"},"manufacturer":{"@type":"Organization","name":"Peste Online","url":SITE_URL},"url":absolute(route)},
    {"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":copy.home,"item":absolute(language==="fa"?"/":"/"+language)},{"@type":"ListItem","position":2,"name":copy.catalog,"item":absolute(catalogPath(language))},{"@type":"ListItem","position":3,"name":name,"item":absolute(route)}]}
   ]};
-  generated.push(await writeRoute(baseHtml,route,{title:name+" | Peste Online",description,language,canonical:absolute(route),body,image:optimizedImage(images[0]),imageSizes:"(min-width: 1024px) 50vw, 100vw",structuredData:schema,alternates:alternateLinks((lang)=>catalogPath(lang,slug)),data:{type:"product",product},modulePreloads:productModulePreloads,preserveSnapshot:true}));
+  generated.push(await writeRoute(baseHtml,route,{title:name+" | Peste Online",description,language,canonical:absolute(route),body,image:optimizedImage(images[0]),imageSizes:"(min-width: 1024px) 50vw, 100vw",structuredData:schema,alternates:alternateLinks((lang)=>catalogPath(lang,slug)),data:{type:"product",product},modulePreloads:productModulePreloads,preserveSnapshot:false}));
  }
 }
 
