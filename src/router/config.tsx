@@ -26,6 +26,11 @@ const AdminSettings = lazy(() => import("../pages/admin/settings/page"));
 
 const routes: RouteObject[] = [
   { path: "/", element: <Home /> },
+  { path: "/shop/badami", element: <Navigate to="/shop/badami-pistachio" replace /> },
+  ...(["en", "ar", "ru", "zh"] as const).map((language) => ({
+    path: `/${language}/shop/badami`,
+    element: <Navigate to={`/${language}/shop/badami-pistachio`} replace />,
+  })),
   { path: "/shop", element: <Suspense fallback={<div className="flex min-h-[45vh] items-center justify-center" role="status">در حال بارگذاری...</div>}><ShopPage languageOverride="fa" /></Suspense> },
   { path: "/shop/:slug", element: <Suspense fallback={<div className="flex min-h-[45vh] items-center justify-center" role="status">در حال بارگذاری...</div>}><ShopProductPage languageOverride="fa" /></Suspense> },
   ...(["en", "ar", "ru", "zh"] as const).flatMap((language) => [
