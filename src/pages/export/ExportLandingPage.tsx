@@ -73,7 +73,7 @@ const copy: Record<Language, {
   zh: {
     navProducts: "产品", navCatalog: "完整目录", navAbout: "关于我们", navQuality: "质量与加工", navContact: "联系我们",
     eyebrow: "伊朗开心果供应商", title: "面向全球市场的伊朗开心果",
-    subtitle: "了解伊朗开心果品种，并联系我们获取产品规格、库存信息和出口报价。",
+    subtitle: "了解伊朗开心果批发品种，包括阿克巴里、艾哈迈德阿盖伊、圆粒和卡莱古奇，并联系我们咨询粒度、批次规格、样品、包装、供应数量及出口报价。",
     explore: "浏览产品", inquire: "询价", productsTitle: "开心果产品",
     productsIntro: "选择产品查看介绍，或向我们发送采购需求。",
     details: "查看产品", aboutTitle: "关于 Peste Online",
