@@ -112,6 +112,13 @@ function getArticleCoverImage(id: string, title: string): string {
   return ARTICLE_MEDIA.shell;
 }
 
+const articleTitleOverrides: Record<string, string> = {
+  "hend-bozorgtarin-kharidar-peste-ahmad-aghaei": "پسته احمدآقایی در بازارهای آسیایی | Peste Online",
+  "pishbini-tolid-300-hezar-ton-peste": "کیفیت پسته؛ از باغ تا برداشت | Peste Online",
+  "saderat-peste-iran-be-chin-18-darsad-roshd": "صادرات پسته ایران به چین | Peste Online",
+  "saderat-peste-iran-be-orupa-12-darsad-roshd": "صادرات پسته ایران به اروپا | Peste Online",
+};
+
 function getBuiltInArticle(slug: string): DisplayArticle | null {
   const news = allNewsArticles.find((article) => article.slug === slug);
   if (news) {
@@ -125,7 +132,7 @@ function getBuiltInArticle(slug: string): DisplayArticle | null {
       publishedLabel: news.date,
       publishedIso: null,
       author: news.source,
-      metaTitle: `${news.title} | PesteOnline`,
+      metaTitle: articleTitleOverrides[news.slug] || `${news.title} | Peste Online`,
       metaDescription: news.summary,
       canonicalUrl: `${SITE_URL}/articles/${encodeURIComponent(news.slug)}`,
       isIndexable: true,
@@ -149,7 +156,7 @@ function getBuiltInArticle(slug: string): DisplayArticle | null {
       metaTitle: `${headline} | PesteOnline`,
       metaDescription: analysis.content.slice(0, 165),
       canonicalUrl: `${SITE_URL}/articles/${encodeURIComponent(analysis.slug)}`,
-      isIndexable: true,
+      isIndexable: false,
       language: "fa",
     };
   }
@@ -195,7 +202,7 @@ export default function ArticlePage() {
     if (!article) return;
     document.title = article.metaTitle;
     setMeta("description", article.metaDescription);
-    setMeta("robots", article.isIndexable ? "index,follow" : "noindex,nofollow");
+    setMeta("robots", article.isIndexable ? "index,follow" : "noindex,follow");
     setCanonical(article.canonicalUrl);
     document.documentElement.lang = article.language;
     document.documentElement.dir = article.language === "en" ? "ltr" : "rtl";
@@ -340,11 +347,17 @@ export default function ArticlePage() {
 
               <ScrollReveal delay={100}>
                 <div className="mt-7 md:mt-10 rounded-2xl md:rounded-3xl bg-white border border-background-200/70 p-5 md:p-10 text-foreground-700 text-base md:text-lg leading-[2.15] shadow-sm">
-                  {paragraphs.map((paragraph, index) => (
-                    <p key={index} className="mb-6 last:mb-0 whitespace-pre-line">
-                      {paragraph}
-                    </p>
-                  ))}
+                  {paragraphs.map((paragraph, index) =>
+                    paragraph.startsWith("## ") ? (
+                      <h2 key={index} className="mb-4 mt-8 first:mt-0 text-xl md:text-2xl font-black text-foreground-950">
+                        {paragraph.slice(3)}
+                      </h2>
+                    ) : (
+                      <p key={index} className="mb-6 last:mb-0 whitespace-pre-line">
+                        {paragraph}
+                      </p>
+                    ),
+                  )}
                 </div>
               </ScrollReveal>
 

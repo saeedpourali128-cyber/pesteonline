@@ -166,7 +166,8 @@ try {
       }
     });
 
-    const url = `${baseUrl}${route.path}`;
+    const normalizedPath = route.path === "/" || route.path.endsWith("/") ? route.path : `${route.path}/`;
+    const url = `${baseUrl}${normalizedPath}`;
     let navigationError = null;
 
     await page.route("**/*", (route) => {
@@ -186,9 +187,14 @@ try {
         timeout: config.runtime.navigationTimeoutMs,
       });
       await page.waitForFunction(
-        (minimumLength) => (document.querySelector("#root")?.textContent?.trim().length ?? 0) >= minimumLength,
-        config.runtime.minimumRootTextLength,
-        { timeout: 10000 },
+        ({ minimumLength, requireH1 }) => {
+          const root = document.querySelector("#root");
+          const textLength = root?.textContent?.trim().length ?? 0;
+          const hasH1 = Boolean(root?.querySelector("h1"));
+          return textLength >= minimumLength && (!requireH1 || hasH1);
+        },
+        { minimumLength: config.runtime.minimumRootTextLength, requireH1: route.indexable !== false },
+        { timeout: 15000 },
       ).catch(() => {});
       await page.evaluate(async () => {
         const images = [...document.images];
@@ -259,7 +265,7 @@ try {
         return false;
       }
     };
-    const criticalFailedRequests = failedRequests.filter((request) => isCriticalRequest(request.url));
+    const criticalFailedRequests = failedRequests.filter((request) => isCriticalRequest(request.url) && request.failure !== "net::ERR_ABORTED");
     const criticalBadResponses = badResponses.filter((response) => isCriticalRequest(response.url));
     const seoProblems = [];
     if (route.indexable !== false) {

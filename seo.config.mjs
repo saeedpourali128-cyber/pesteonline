@@ -1,4 +1,4 @@
-const productSlugs = ["akbari", "ahmad-aghaei", "fandoghi", "kaleh-ghouchi", "badami", "pistachio-kernels"];
+const productSlugs = ["iranian-pistachio-kernal", "badami-pistachio", "akbari", "ahmad-aghaei", "fandoghi", "kaleh-ghouchi", "pistachio-kernels"];
 const languages = ["en", "ar", "ru", "zh"];
 const mainRoutes = [
   { path: "/", name: "خانه", indexable: true, lighthouse: true },

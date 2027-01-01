@@ -3,5 +3,6 @@ import { catalogPath, type CatalogLanguage } from "@/lib/catalogLocale";
 
 export default function LegacyLocalizedProductRedirect({ language }: { language: CatalogLanguage }) {
   const { slug = "" } = useParams();
-  return <Navigate to={catalogPath(language, slug)} replace />;
+  const legacySlugMap: Record<string, string> = { badami: "badami-pistachio", kernel: "pistachio-kernels", "iranian-pistachio-kernel": "iranian-pistachio-kernal" };
+  return <Navigate to={catalogPath(language, legacySlugMap[slug] || slug)} replace />;
 }

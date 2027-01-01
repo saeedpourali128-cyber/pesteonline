@@ -26,6 +26,11 @@ const AdminSettings = lazy(() => import("../pages/admin/settings/page"));
 
 const routes: RouteObject[] = [
   { path: "/", element: <Home /> },
+  { path: "/shop/badami", element: <Navigate to="/shop/badami-pistachio/" replace /> },
+  ...(["en", "ar", "ru", "zh"] as const).map((language) => ({
+    path: `/${language}/shop/badami`,
+    element: <Navigate to={`/${language}/shop/badami-pistachio/`} replace />,
+  })),
   { path: "/shop", element: <Suspense fallback={<div className="flex min-h-[45vh] items-center justify-center" role="status">در حال بارگذاری...</div>}><ShopPage languageOverride="fa" /></Suspense> },
   { path: "/shop/:slug", element: <Suspense fallback={<div className="flex min-h-[45vh] items-center justify-center" role="status">در حال بارگذاری...</div>}><ShopProductPage languageOverride="fa" /></Suspense> },
   ...(["en", "ar", "ru", "zh"] as const).flatMap((language) => [
@@ -51,7 +56,7 @@ const routes: RouteObject[] = [
   { path: "/ahmad-aghaei", element: <Navigate to="/shop/ahmad-aghaei" replace /> },
   { path: "/fandoghi", element: <Navigate to="/shop/fandoghi" replace /> },
   { path: "/kaleh-ghouchi", element: <Navigate to="/shop/kaleh-ghouchi" replace /> },
-  { path: "/badami", element: <Navigate to="/shop/badami" replace /> },
+  { path: "/badami", element: <Navigate to="/shop/badami-pistachio" replace /> },
   { path: "/kernel", element: <Navigate to="/shop/pistachio-kernels" replace /> },
   { path: "/cart", element: <Navigate to="/shop" replace /> },
   { path: "/checkout", element: <Navigate to="/shop" replace /> },
