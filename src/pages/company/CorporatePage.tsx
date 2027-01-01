@@ -61,6 +61,44 @@ contact:{heading:"联系方式",items:["WhatsApp：+98 930 029 9373","电子邮�
 }
 };
 
+const corporateMetaTitles: Record<Language, Record<Section, string>> = {
+  "fa": {
+    "about": "درباره Peste Online | تأمین عمده پسته ایرانی",
+    "quality": "کنترل کیفیت و آزمایش آفلاتوکسین پسته | Peste Online",
+    "sourcing": "تأمین مستقیم پسته از خراسان | Peste Online",
+    "export": "بسته‌بندی و هماهنگی صادرات پسته | Peste Online",
+    "contact": "تماس و استعلام خرید عمده پسته ایرانی | Peste Online"
+  },
+  "en": {
+    "about": "About Peste Online | Iranian Pistachio Supplier",
+    "quality": "Pistachio Quality Control & Aflatoxin Test",
+    "sourcing": "Iranian Pistachio Sourcing from Khorasan",
+    "export": "Pistachio Export Packaging & Logistics",
+    "contact": "Contact Peste Online | Wholesale Pistachios"
+  },
+  "ar": {
+    "about": "من نحن | Peste Online لتوريد الفستق بالجملة",
+    "quality": "مراقبة جودة الفستق وفحص الأفلاتوكسين",
+    "sourcing": "توريد الفستق الإيراني مباشرة من خراسان",
+    "export": "تعبئة الفستق الإيراني وتنسيق التصدير",
+    "contact": "اتصل بـ Peste Online | توريد الفستق بالجملة"
+  },
+  "ru": {
+    "about": "О Peste Online | Иранские фисташки оптом",
+    "quality": "Контроль качества и анализ афлатоксина фисташек",
+    "sourcing": "Поставки иранских фисташек из Хорасана",
+    "export": "Упаковка и экспортная логистика фисташек",
+    "contact": "Контакты Peste Online | Фисташки оптом"
+  },
+  "zh": {
+    "about": "关于 Peste Online | 伊朗开心果批发供应",
+    "quality": "伊朗开心果质量控制与黄曲霉毒素检测",
+    "sourcing": "呼罗珊伊朗开心果直接采购",
+    "export": "伊朗开心果出口包装与物流协调",
+    "contact": "联系 Peste Online | 伊朗开心果批发"
+  }
+};
+
 const corporateMetaDescriptions: Record<Language, Record<Section, string>> = {
   "fa": {
     "about": "تأمین‌کننده مستقل پسته ایرانی در کاشمر؛ خرید مستقیم از کشاورزان خراسان و برنامه تأمین عمده چهار رقم اصلی برای خریداران داخلی و بین‌المللی.",
@@ -333,7 +371,7 @@ export default function CorporatePage({ language, section }: { language: Languag
   const prefix = language === "fa" ? "" : `/${language}`;
     const labels = copy[language];
   useEffect(() => {
-    document.title = `${t.title} | Peste Online`;
+    document.title = corporateMetaTitles[language][section];
     document.documentElement.lang = language;
     document.documentElement.dir = rtl ? "rtl" : "ltr";
     const meta = document.querySelector('meta[name="description"]') || document.createElement("meta");
