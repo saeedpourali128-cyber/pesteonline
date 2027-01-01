@@ -63,39 +63,39 @@ contact:{heading:"联系方式",items:["WhatsApp：+98 930 029 9373","电子邮�
 
 const corporateMetaDescriptions: Record<Language, Record<Section, string>> = {
   "fa": {
-    "about": "درباره Peste Online | تأمین عمده پسته ایرانی",
-    "quality": "کنترل کیفیت و آزمایش آفلاتوکسین پسته | Peste Online",
-    "sourcing": "تأمین مستقیم پسته از خراسان | Peste Online",
-    "export": "بسته‌بندی و هماهنگی صادرات پسته | Peste Online",
-    "contact": "تماس و استعلام خرید عمده پسته ایرانی | Peste Online"
+    "about": "تأمین‌کننده مستقل پسته ایرانی در کاشمر؛ خرید مستقیم از کشاورزان خراسان و برنامه تأمین عمده چهار رقم اصلی برای خریداران داخلی و بین‌المللی.",
+    "quality": "بررسی نمونه، تعیین مشخصات محموله و هماهنگی آزمایش آفلاتوکسین در آزمایشگاه مرجعان خاتم تهران پیش از ارسال.",
+    "sourcing": "خرید عمده پسته فندقی، اکبری، احمدآقایی و کله‌قوچی از کشاورزان خراسان، همراه با انتخاب سایز، گرید و آماده‌سازی سفارش.",
+    "export": "بسته‌بندی فله، کیسه‌ای، کارتنی و اختصاصی با برند خریدار؛ آماده‌سازی سفارش و هماهنگی حمل و امور گمرکی صادرات.",
+    "contact": "برای استعلام پسته و مغز پسته ایرانی از کاشمر، مشخصات محصول، مقدار، نوع بسته‌بندی و کشور مقصد را از طریق واتساپ یا ایمیل ارسال کنید."
   },
   "en": {
-    "about": "About Peste Online | Iranian Pistachio Supplier",
-    "quality": "Pistachio Quality Control & Aflatoxin Test",
-    "sourcing": "Iranian Pistachio Sourcing from Khorasan",
-    "export": "Pistachio Export Packaging & Logistics",
-    "contact": "Contact Peste Online | Wholesale Pistachios"
+    "about": "Independent wholesale Iranian pistachio sourcing from Khorasan farmers, based in Kashmar, with recurring supply programs for international buyers.",
+    "quality": "Review samples, confirm lot specifications and coordinate aflatoxin laboratory testing through Marja'an Khatam Laboratory in Tehran before dispatch.",
+    "sourcing": "Direct farmer sourcing of Fandoghi, Akbari, Ahmad Aghaei and Kaleh Ghouchi, with buyer-defined grades, sizes and order preparation.",
+    "export": "Bulk, bag, carton and buyer-branded private-label packaging, order preparation, transport and customs coordination for wholesale enquiries.",
+    "contact": "Contact our Kashmar team for Iranian pistachios and kernels. Send your variety, grade, target quantity, packaging and destination for a wholesale enquiry."
   },
   "ar": {
-    "about": "من نحن | Peste Online لتوريد الفستق بالجملة",
-    "quality": "مراقبة جودة الفستق وفحص الأفلاتوكسين",
-    "sourcing": "توريد الفستق الإيراني مباشرة من خراسان",
-    "export": "تعبئة الفستق الإيراني وتنسيق التصدير",
-    "contact": "اتصل بـ Peste Online | توريد الفستق بالجملة"
+    "about": "مورد مستقل للفستق الإيراني من خراسان، مقره كاشمر، مع شراء مباشر من المزارعين وتنسيق التوريد للمشترين.",
+    "quality": "مراجعة العينات وتأكيد مواصفات الشحنة وتنسيق فحص الأفلاتوكسين مخبرياً لدى مختبر مرجعان خاتم في طهران قبل الإرسال.",
+    "sourcing": "شراء مباشر بالجملة لأصناف فندقي وأكبري وأحمد آقايي وكله قوچي مع تحديد الأحجام والدرجات حسب طلب المشتري.",
+    "export": "تعبئة بالجملة أو الأكياس أو الكراتين أو بعلامة المشتري، مع تجهيز الطلب وتنسيق النقل والإجراءات الجمركية.",
+    "contact": "للاستفسار عن الفستق الإيراني ولبه، أرسل الصنف والدرجة والكمية والتعبئة وبلد الوجهة إلى فريقنا في كاشمر."
   },
   "ru": {
-    "about": "О Peste Online | Иранские фисташки оптом",
-    "quality": "Контроль качества и анализ афлатоксина фисташек",
-    "sourcing": "Поставки иранских фисташек из Хорасана",
-    "export": "Упаковка и экспортная логистика фисташек",
-    "contact": "Контакты Peste Online | Фисташки оптом"
+    "about": "Независимый поставщик иранских фисташек из Хорасана, Кашмар; прямые закупки у фермеров и оптовые поставки.",
+    "quality": "Проверка образцов, согласование спецификации партии и организация лабораторного анализа афлатоксина до отгрузки.",
+    "sourcing": "Прямые закупки Фандоги, Акбари, Ахмад-Акаи и Калле-Гучи у фермеров с подбором калибра и спецификации.",
+    "export": "Оптовая упаковка в мешки, пакеты, коробки и под брендом покупателя; подготовка заказа и координация перевозки.",
+    "contact": "Свяжитесь с командой в Кашмаре по вопросам оптовых поставок иранских фисташек и ядер; укажите сорт, объем и страну назначения."
   },
   "zh": {
-    "about": "关于 Peste Online | 伊朗开心果批发供应",
-    "quality": "伊朗开心果质量控制与黄曲霉毒素检测",
-    "sourcing": "呼罗珊伊朗开心果直接采购",
-    "export": "伊朗开心果出口包装与物流协调",
-    "contact": "联系 Peste Online | 伊朗开心果批发"
+    "about": "Peste Online 位于伊朗呼罗珊卡什马尔，直接向当地农户采购圆粒、阿克巴里、艾哈迈德阿盖伊和卡莱古奇开心果，并为国际批发买家协调样品、规格和持续供货计划。",
+    "quality": "可按买方规格检查带壳开心果和果仁样品，确认粒度、开口率、颜色、破碎率及包装，并可协调发货前黄曲霉毒素实验室检测和提供对应批次证明，并按订单确认验收标准。",
+    "sourcing": "直接从伊朗呼罗珊农户采购圆粒、阿克巴里、艾哈迈德阿盖伊和卡莱古奇开心果，按买方要求确认粒度、开口率、果仁类型、颜色等级和批次样品，并协调订单准备。",
+    "export": "提供散装袋、不同净重袋装、纸箱和买方品牌包装，协助确认标签、原产地文件、目的国进口要求及出口运输和海关协调事项，并按订单逐项确认交货条件和样品验收。",
+    "contact": "联系 Peste Online 咨询伊朗开心果和果仁批发供应。请提供品种、粒度或等级、采购数量、包装要求及目的港，以便核对具体批次和交付条件。"
   }
 };
 
