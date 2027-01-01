@@ -89,7 +89,7 @@ try {
       const cards = Array.from(document.querySelectorAll('main a[href^="/shop/"]'));
       return cards.some((link) => link.getClientRects().length > 0);
     }, null, { timeout: 20000 });
-    await page.getByRole("button", { name: /پسته فندقی/ }).click();
+    await page.getByRole("button", { name: /فندقی/ }).click();
     await page.waitForFunction(() => {
       const paths = Array.from(document.querySelectorAll('main a[href^="/shop/"]'))
         .filter((link) => link.getClientRects().length > 0)
